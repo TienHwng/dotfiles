@@ -429,7 +429,7 @@ production.
    chezmoi sets target ownership from the process that writes it, so this is safe.
    `cmr cd` changes directory in the current shell instead of spawning a root shell.
 2. **Machine data.** System values live in `root/.chezmoidata/boot.yaml` (GRUB timeout,
-   theme and kernel command line, per-distro menu name and first kernel, Plymouth and SDDM
+   theme, menu resolution and kernel command line, per-distro menu name and first kernel, Plymouth and SDDM
    themes). The user instance renders `~/.config/chezmoi-root/chezmoi.toml` from
    `home/dot_config/chezmoi-root/chezmoi.toml.tmpl`; copying identity data into its `[data]`
    table waits until a system file needs it.

@@ -141,6 +141,7 @@ Include = /etc/pacman.d/mirrorlist'
   [[ "$output" == *"GRUB_THEME='/usr/share/grub/themes/blackice/theme.txt'"* ]]
   [[ "$output" == *"GRUB_CMDLINE_LINUX_DEFAULT='nowatchdog nvme_load=YES splash loglevel=3'"* ]]
   [[ "$output" == *'GRUB_DISTRIBUTOR='* ]]
+  [[ "$output" == *'GRUB_GFXMODE=1920x1080,auto'* ]]
 
   run chezmoi --source "$PROJECT_ROOT/root" execute-template <"$PROJECT_ROOT/root/etc/sddm.conf.tmpl"
   [ "$status" -eq 0 ]

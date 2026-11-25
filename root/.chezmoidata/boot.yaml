@@ -7,6 +7,9 @@ boot:
     # /usr/share/grub/themes/<theme>/theme.txt: astronaut, astronaut_orange, blackice,
     # catppuccin-{frappe,latte,macchiato,mocha}-grub-theme
     theme: blackice
+    # GRUB_GFXMODE: the menu resolution, falling back to the firmware's choice when the
+    # GOP lacks it (blackice is drawn for 1920x1080; `auto` alone often picks a lower mode)
+    gfxmode: 1920x1080,auto
     cmdline: nowatchdog nvme_load=YES splash loglevel=3
     # Per distribution (.chezmoi.osRelease.id): menu name and the kernel listed first
     distros:
