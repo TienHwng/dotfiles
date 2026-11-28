@@ -99,7 +99,9 @@ packages:
       brewCask: bitwarden
       winget: Bitwarden.Bitwarden
     - name: bitwarden-cli
-      arch: bitwarden-cli
+      # The repository package needs nodejs-lts-jod, which conflicts with current nodejs
+      # (hermes-agent needs nodejs>=26); the -bin build bundles its own runtime.
+      arch: bitwarden-cli-bin
       brew: bitwarden-cli
       scoop: bitwarden-cli
     - name: oh-my-posh
