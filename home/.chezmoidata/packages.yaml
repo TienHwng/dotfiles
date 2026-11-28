@@ -221,6 +221,8 @@ packages:
     - vivaldi
     - discord
     - visual-studio-code-bin
+    # Plasma: video wallpaper plugin, used by the lock screen (kscreenlockerrc in kde.yaml)
+    - plasma6-wallpapers-smart-video-wallpaper-reborn
 
   apt:
     - ca-certificates

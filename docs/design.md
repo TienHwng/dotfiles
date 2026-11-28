@@ -324,7 +324,9 @@ kde:
   method, Night Color, one desktop), look (Breeze Twilight, contrast, Vivaldi as browser and as
   the `mimeapps.list` handler for http/https/html), touchpad and mouse (`kcminputrc`, per
   device, only on `HwngPC`), power (display stays on while on AC), the Kuro splash
-  (`ksplashrc` keys; the theme itself is a Plasma package, see below), and the fcitx5 input methods (`kde.fcitx5`: layout, list,
+  (`ksplashrc` keys; the theme itself is a Plasma package, see below), the lock screen
+  (`kscreenlockerrc`: the SDDM Silent theme's `rei.mp4` played by the Smart Video Wallpaper
+  Reborn plugin from the manifest), and the fcitx5 input methods (`kde.fcitx5`: layout, list,
   default).
 - Plasma packages `[Implemented]` (splash and global themes from the KDE Store) are listed in
   `kde.packages` (`path`, `id`) and kept in the repository at `kde/<path>/<id>`; today the Kuro

@@ -11,7 +11,7 @@ the date when it matters. Remove what stops being true. Do not store secrets or 
 identity beyond what is already public in the repository. Current next steps belong in
 [handoff.md](handoff.md) and [roadmap.md](roadmap.md), not here.
 
-Last updated: 2026-11-03 (step names and descriptions).
+Last updated: 2026-11-28 (lock screen video).
 
 ---
 
@@ -112,6 +112,10 @@ Last updated: 2026-11-03 (step names and descriptions).
 - **Linux system:** a second chezmoi instance for `/` (`root/`), applied only by `dots system-settings`;
   all 8 boot themes no package ships are packaged in `pkgbuilds/boot-themes`; pacman options
   live in a drop-in; Plymouth themes that AUR packages ship come from the manifest.
+- **Lock screen (2026-11-28):** the SDDM Silent video (`/usr/share/sddm/themes/silent/backgrounds/rei.mp4`)
+  as the lock screen wallpaper, through the AUR plugin `plasma6-wallpapers-smart-video-wallpaper-reborn`
+  and two `kscreenlockerrc` keys in `kde.yaml`. If it is not good enough, the owner may later
+  want Silent's QML ported into a lock-screen-only look-and-feel package (not started).
 - **Plasma packages:** the Kuro splash is kept in `kde/plasma/look-and-feel/a2n.kuro` and
   copied as real files by the desktop step; never as chezmoi symlinks (section 5).
 - **Sync:** check at login and every 6 hours, notify only, with a *Sync now* button; Windows

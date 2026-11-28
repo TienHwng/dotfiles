@@ -59,6 +59,11 @@ kde:
     # Splash screen (the a2n.kuro package is in kde.packages above)
     - { file: ksplashrc, group: [KSplash], key: Engine, value: KSplashQML }
     - { file: ksplashrc, group: [KSplash], key: Theme, value: a2n.kuro }
+    # Lock screen: the SDDM Silent theme's video (configs/rei.conf), played by the Smart Video
+    # Wallpaper Reborn plugin (packages.yaml). VideoUrls takes the plugin's old one-URL-per-line
+    # form, which it still reads; the plugin's own settings page rewrites it as JSON.
+    - { file: kscreenlockerrc, group: [Greeter], key: WallpaperPlugin, value: luisbocanegra.smart.video.wallpaper.reborn }
+    - { file: kscreenlockerrc, group: [Greeter, Wallpaper, luisbocanegra.smart.video.wallpaper.reborn, General], key: VideoUrls, value: "file:///usr/share/sddm/themes/silent/backgrounds/rei.mp4" }
 
   # Per machine, keyed by .chezmoi.hostname
   machines:
