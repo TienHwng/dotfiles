@@ -154,6 +154,7 @@ packages:
     - pipewire-pulse
     - wireplumber
     - polkit-kde-agent
+    - sbctl
     # Boot splash
     - plymouth
     - plymouth-theme-colorful-loop-git
@@ -167,7 +168,9 @@ packages:
     - plymouth-theme-motion-git
     - plymouth-theme-owl-git
     - plymouth-theme-splash-git
-    # Login screen theme, selected in root/etc/sddm.conf (root/.chezmoidata/boot.yaml)
+    # Login screen: SDDM, its System Settings page, and the theme root/etc/sddm.conf selects
+    - sddm
+    - sddm-kcm
     - sddm-silent-theme
     # Hyprland session
     - hyprland
@@ -234,10 +237,52 @@ packages:
     - vivaldi
     - discord
     - visual-studio-code-bin
-    # Wallpaper Engine GUI (was linux-wallpaper-engine-ux on the AUR; pulls linux-wallpaperengine)
+    - obsidian
+    - spotify
+    - spicetify-cli
+    - superfile
+    - tailscale
+    - docker
+    # From the [cachyos] repository (not on plain Arch)
+    - claude-code
+    - claude-desktop
+    - hermes-agent
+    - hermes-agent-desktop
+    # Wallpaper Engine GUI (was linux-wallpaper-engine-ux on the AUR) and the engine it runs
     - wallpaperx-bin
+    - linux-wallpaperengine-git
     # Plasma: video wallpaper plugin, used by the lock screen (kscreenlockerrc in kde.yaml)
     - plasma6-wallpapers-smart-video-wallpaper-reborn
+    # Python: 3.11 for projects pinned to it (python311 is from [cachyos]), uv, pip
+    - python311
+    - uv
+    - python-pip
+    # PowerShell 7: the Windows scripts' Pester tests and lint run here (make test-windows)
+    - powershell-bin
+    # LaTeX: TeX Live, the whole set
+    - texlive-basic
+    - texlive-bibtexextra
+    - texlive-binextra
+    - texlive-context
+    - texlive-fontsextra
+    - texlive-fontsrecommended
+    - texlive-fontutils
+    - texlive-formatsextra
+    - texlive-games
+    - texlive-humanities
+    - texlive-langother
+    - texlive-latex
+    - texlive-latexextra
+    - texlive-latexrecommended
+    - texlive-luatex
+    - texlive-mathscience
+    - texlive-metapost
+    - texlive-music
+    - texlive-pictures
+    - texlive-plaingeneric
+    - texlive-pstricks
+    - texlive-publishers
+    - texlive-xetex
 
   apt:
     - ca-certificates
