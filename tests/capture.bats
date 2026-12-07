@@ -17,7 +17,7 @@ setup() {
   git init -q --bare "$upstream"
   git init -q "$work"
   mkdir -p "$work/scripts" "$work/docs"
-  cp -r "$PROJECT_ROOT/scripts/unix" "$work/scripts/unix"
+  cp -R "$PROJECT_ROOT/scripts/unix" "$work/scripts/unix"
   printf 'old\n' >"$work/docs/note.md"
   git -C "$work" add -A
   git -C "$work" commit -qm initial
@@ -220,10 +220,10 @@ EOF2
   command -v chezmoi >/dev/null || skip 'chezmoi is not installed'
   repo="$BATS_TEST_TMPDIR/repo"
   mkdir -p "$repo"
-  cp -r "$PROJECT_ROOT/scripts" "$PROJECT_ROOT/home" "$PROJECT_ROOT/kde" "$repo/"
+  cp -R "$PROJECT_ROOT/scripts" "$PROJECT_ROOT/home" "$PROJECT_ROOT/kde" "$repo/"
   installed="$XDG_DATA_HOME/plasma/look-and-feel/a2n.kuro"
   mkdir -p "$(dirname "$installed")"
-  cp -r "$repo/kde/plasma/look-and-feel/a2n.kuro" "$installed"
+  cp -R "$repo/kde/plasma/look-and-feel/a2n.kuro" "$installed"
 
   run bash -c 'source "$1/scripts/unix/capture.sh"; collect_kde_packages; printf "%s\n" "${items[@]}"' _ "$repo"
   [ -z "$output" ]

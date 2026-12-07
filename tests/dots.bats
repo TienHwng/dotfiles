@@ -174,7 +174,7 @@ mock_package_tools() {
   chmod +x "$mock_bin"/*
   installed="$XDG_DATA_HOME/plasma/look-and-feel/a2n.kuro"
   mkdir -p "$(dirname "$installed")"
-  cp -r "$PROJECT_ROOT/kde/plasma/look-and-feel/a2n.kuro" "$installed"
+  cp -R "$PROJECT_ROOT/kde/plasma/look-and-feel/a2n.kuro" "$installed"
   ln -sf "$PROJECT_ROOT/kde/plasma/look-and-feel/a2n.kuro/metadata.json" "$installed/metadata.json"
 
   run env PATH="$mock_bin:$PATH" bash -c 'source "$1"; doctor_plasma_packages' _ "$DOTS"

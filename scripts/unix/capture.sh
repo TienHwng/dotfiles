@@ -411,7 +411,7 @@ capture_item() {
       # Copy the installed package (following links) over the repository copy
       rm -rf -- "${ROOT_DIR:?}/kde/$payload"
       mkdir -p -- "$(dirname -- "$ROOT_DIR/kde/$payload")"
-      cp -rL -- "${XDG_DATA_HOME:-$HOME/.local/share}/$payload" "$ROOT_DIR/kde/$payload"
+      cp -RL -- "${XDG_DATA_HOME:-$HOME/.local/share}/$payload" "$ROOT_DIR/kde/$payload"
       repo_git add -A -- "kde/$payload"
       ;;
     re-add)

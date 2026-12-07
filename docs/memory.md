@@ -11,7 +11,7 @@ the date when it matters. Remove what stops being true. Do not store secrets or 
 identity beyond what is already public in the repository. Current next steps belong in
 [handoff.md](handoff.md) and [roadmap.md](roadmap.md), not here.
 
-Last updated: 2026-11-28 (lock screen video).
+Last updated: 2026-12-07 (kernel and NVIDIA hold dropped).
 
 ---
 
@@ -53,8 +53,11 @@ Last updated: 2026-11-28 (lock screen video).
 - **Dual boot:** CachyOS (KDE Plasma 6 on Wayland, GRUB, Plymouth, SDDM) and Windows 11. The
   Windows NVMe is BitLocker-encrypted, so the OSes share nothing but GitHub. Windows reads the
   hardware clock as UTC.
-- CachyOS uses the `x86-64-v3` repositories. The kernel and the NVIDIA driver are held back
-  with `IgnorePkg` (in `/etc/pacman.d/dots.conf`) and updated on purpose. A rescue kernel sits
+- CachyOS uses the `x86-64-v3` repositories. The kernel and the NVIDIA driver update with
+  everything else: the owner dropped their `IgnorePkg` hold on 2026-12-07 (kernel 7.3.7, NVIDIA
+  620.85). Both NVMe drives sit behind Intel RST remapping, so every kernel must ship the
+  `intel-nvme-remap` driver (built in on CachyOS 7.3; CachyOS issue #1054 was a kernel that
+  lacked it and could not boot). A rescue kernel sits
   in `/boot/rescue-7.2.4`; its GRUB entry was dropped from the repository (machine-specific).
 - Live state on CachyOS (2026-10-29): GRUB theme `blackice`, Plymouth `cuts`, SDDM `silent`,
   splash `a2n.kuro` (Kuro the cat), global theme Breeze Twilight, fcitx5 with Vietnamese input

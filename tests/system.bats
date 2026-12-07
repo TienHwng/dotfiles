@@ -99,6 +99,7 @@ theme_version() {
 }
 
 @test "pacman.conf gets the dots.conf include and loses the options dots.conf owns" {
+  # dots.conf sets no IgnorePkg (dropped 2026-12-07), so a distribution IgnorePkg line stays
   command -v chezmoi >/dev/null || skip 'chezmoi is not installed'
   sample="$BATS_TEST_TMPDIR/pacman.conf"
   cat >"$sample" <<'EOF'
@@ -122,6 +123,7 @@ EOF
 Include = /etc/pacman.d/dots.conf
 HoldPkg     = pacman glibc
 #Color
+IgnorePkg   =   -nvidia-open
 SigLevel    = Required DatabaseOptional
 
 [core]

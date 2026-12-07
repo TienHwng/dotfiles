@@ -443,8 +443,8 @@ production.
    distros (e.g. Ubuntu, which uses `update-grub`) can be added later.
 4. **Prefer drop-ins** (`/etc/sddm.conf.d/`, `/etc/mkinitcpio.conf.d/`, `sysctl.d`,
    `modprobe.d`, systemd `*.d/`). pacman (owner's choice): the options the owner sets
-   (`Color`, `ILoveCandy`, `VerbosePkgLists`, `DisableDownloadTimeout`, `ParallelDownloads`,
-   `IgnorePkg` for the kernel and NVIDIA) live in `/etc/pacman.d/dots.conf`;
+   (`Color`, `ILoveCandy`, `VerbosePkgLists`, `DisableDownloadTimeout`, `ParallelDownloads`;
+   no `IgnorePkg` since 2026-12-07) live in `/etc/pacman.d/dots.conf`;
    `root/etc/modify_pacman.conf` is a `chezmoi:modify-template` that keeps the distribution's
    `pacman.conf`, puts `Include = /etc/pacman.d/dots.conf` right after `[options]`, and drops
    `[options]` lines for keys that `dots.conf` sets. The distribution keeps the repository

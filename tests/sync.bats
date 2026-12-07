@@ -18,7 +18,7 @@ setup() {
   git init -q --bare "$upstream"
   git init -q "$work"
   mkdir -p "$work/scripts"
-  cp -r "$PROJECT_ROOT/scripts/unix" "$work/scripts/unix"
+  cp -R "$PROJECT_ROOT/scripts/unix" "$work/scripts/unix"
   git -C "$work" add -A
   git -C "$work" commit -qm initial
   git -C "$work" remote add origin "$upstream"

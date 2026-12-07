@@ -123,7 +123,7 @@ github_login() {
     return 0
   fi
 
-  if ! git config --get-all 'credential.https://github.com.helper' 2>/dev/null | grep -q 'auth git-credential'; then
+  if ! grep -q 'auth git-credential' <<<"$(git config --get-all 'credential.https://github.com.helper' 2>/dev/null)"; then
     log_warn "If gh asks 'Authenticate Git with your GitHub credentials?', answer No: home/dot_gitconfig.tmpl owns ~/.gitconfig. Run the dotfiles step first to avoid the question."
   fi
   gh auth login --hostname github.com --git-protocol https --web

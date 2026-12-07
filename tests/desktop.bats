@@ -49,7 +49,7 @@ set_hostname() {
 # Install a copy of every Plasma package from kde/, as the desktop step does
 install_packages() {
   mkdir -p "$XDG_DATA_HOME/plasma/look-and-feel"
-  cp -r "$PROJECT_ROOT/kde/plasma/look-and-feel/a2n.kuro" "$XDG_DATA_HOME/plasma/look-and-feel/"
+  cp -R "$PROJECT_ROOT/kde/plasma/look-and-feel/a2n.kuro" "$XDG_DATA_HOME/plasma/look-and-feel/"
 }
 
 # Store every value from kde.yaml, so nothing differs

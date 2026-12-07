@@ -16,7 +16,7 @@ Usage:
   ./scripts/unix/update.sh [--packages] [--fonts] [--dry-run]
 
 Upgrades what is installed; with neither option, both:
-  --packages  every package (paru -Syu; IgnorePkg holds still apply), then the manifest
+  --packages  every package (paru -Syu; any IgnorePkg in pacman.conf applies), then the manifest
               packages that are missing
   --fonts     reinstall the Nerd Fonts from their latest release
 
