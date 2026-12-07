@@ -86,6 +86,12 @@ packages:
       apt: python3
       brew: python
       winget: Python.Python.3.13
+    # uv manages each project's packages and Python version (it downloads a version a project
+    # pins), so no extra Python versions or pip are installed system-wide.
+    - name: uv
+      arch: uv
+      brew: uv
+      scoop: uv
     - name: pipx
       apt: pipx
       brew: pipx
@@ -253,10 +259,6 @@ packages:
     - linux-wallpaperengine-git
     # Plasma: video wallpaper plugin, used by the lock screen (kscreenlockerrc in kde.yaml)
     - plasma6-wallpapers-smart-video-wallpaper-reborn
-    # Python: 3.11 for projects pinned to it (python311 is from [cachyos]), uv, pip
-    - python311
-    - uv
-    - python-pip
     # PowerShell 7: the Windows scripts' Pester tests and lint run here (make test-windows)
     - powershell-bin
     # LaTeX: TeX Live, the whole set
