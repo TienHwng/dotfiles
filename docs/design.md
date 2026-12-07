@@ -209,7 +209,7 @@ packages:
   brew: []
   brewCask: []
   winget: [Microsoft.PowerShell]
-  scoop: [fastfetch]          # "bucket/app" adds the bucket first
+  scoop: []                   # "bucket/app" adds the bucket first
   psModules: [Terminal-Icons]   # PowerShell Gallery, per user, for the PowerShell 7 profile
   nerdFonts: [JetBrainsMono]    # Linux: release archive; Windows: Scoop nerd-fonts/<name>-NF
 ```
@@ -281,7 +281,7 @@ Rules:
   name as `.zshrc` (`OMP_THEME_NAME`, default `montys`), then (each only when present)
   Terminal-Icons, PSReadLine predictions in a list with Tab menu completion, Catppuccin Mocha
   colours for PSReadLine and `$PSStyle`, and fastfetch in a console host. The modules come from
-  the manifest's `psModules`, fastfetch from Scoop (moved in from the owner's hand-made
+  the manifest's `psModules`, fastfetch from the manifest (Scoop on Windows; moved in from the owner's hand-made
   `Microsoft.PowerShell_profile.ps1` on 2026-10-29; the shell-setup step still warns while that file
   exists).
 - Windows-only app configs, when one is managed, live under `home/AppData/…`.

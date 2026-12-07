@@ -41,6 +41,7 @@ packages:
       brew: fd
       scoop: fd
     - name: bat
+      arch: bat
       apt: bat
       brew: bat
       scoop: bat
@@ -69,15 +70,19 @@ packages:
       apt: zsh
       brew: zsh
     - name: curl
+      arch: curl
       apt: curl
       brew: curl
     - name: wget
+      arch: wget
       apt: wget
       brew: wget
     - name: rsync
+      arch: rsync
       apt: rsync
       brew: rsync
     - name: python
+      arch: python
       apt: python3
       brew: python
       winget: Python.Python.3.13
@@ -88,6 +93,10 @@ packages:
       gui: true
       arch: wl-clipboard
       apt: wl-clipboard
+    - name: fastfetch
+      arch: fastfetch
+      brew: fastfetch
+      scoop: fastfetch
     - name: gum
       arch: gum
       brew: gum
@@ -158,6 +167,8 @@ packages:
     - plymouth-theme-motion-git
     - plymouth-theme-owl-git
     - plymouth-theme-splash-git
+    # Login screen theme, selected in root/etc/sddm.conf (root/.chezmoidata/boot.yaml)
+    - sddm-silent-theme
     # Hyprland session
     - hyprland
     - hyprpaper
@@ -246,8 +257,7 @@ packages:
     - Microsoft.WindowsTerminal
     - Microsoft.PowerToys
 
-  scoop:
-    - fastfetch
+  scoop: []
 
   # PowerShell Gallery modules for the PowerShell 7 profile, installed per user
   psModules:
