@@ -223,6 +223,8 @@ packages:
     - vivaldi
     - discord
     - visual-studio-code-bin
+    # Wallpaper Engine GUI (was linux-wallpaper-engine-ux on the AUR; pulls linux-wallpaperengine)
+    - wallpaperx-bin
     # Plasma: video wallpaper plugin, used by the lock screen (kscreenlockerrc in kde.yaml)
     - plasma6-wallpapers-smart-video-wallpaper-reborn
 
