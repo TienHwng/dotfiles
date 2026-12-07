@@ -29,6 +29,28 @@ esac
 
 
 # ==============================
+# tmux on Kitty Startup
+# ==============================
+
+# Each Kitty window opens its own tmux session in the current directory.
+# The session ends when the Kitty window closes (destroy-unattached); run
+# `tmux set destroy-unattached off` in a session to keep it after detaching.
+#
+# Skipped:
+#   - outside Kitty, inside SSH, inside tmux
+#   - for a plain shell: DOTS_NO_TMUX=1 kitty
+if [[ -o interactive \
+      && -n "${KITTY_WINDOW_ID:-}" \
+      && -z "${SSH_CONNECTION:-}" \
+      && -z "${TMUX:-}" \
+      && -z "${DOTS_NO_TMUX:-}" ]] \
+   && (( $+commands[tmux] )); then
+
+  exec tmux new-session -c "$PWD" -e DOTS_FASTFETCH=1 \; set-option destroy-unattached on
+fi
+
+
+# ==============================
 # Fastfetch on Kitty Startup
 # ==============================
 
@@ -36,28 +58,28 @@ esac
 #
 #   ~/.config/fastfetch/config.jsonc
 #
-# This block only controls when Fastfetch runs.
-#
-# It runs:
-#   - in interactive Zsh
-#   - inside Kitty
-#   - outside SSH
-#   - outside tmux
-#   - once per Kitty window
+# This block only controls when Fastfetch runs:
+#   - in the first pane of a tmux session that Kitty opened (DOTS_FASTFETCH)
+#   - or once per Kitty window when tmux is skipped
+#   - never inside SSH
 #
 # It does not run again after:
 #   reloadzsh
 #   useomp
 #   usep10k
-if [[ -o interactive \
-      && -n "${KITTY_WINDOW_ID:-}" \
-      && -z "${SSH_CONNECTION:-}" \
-      && -z "${TMUX:-}" \
-      && "${FASTFETCH_SHOWN_FOR:-}" != "$KITTY_WINDOW_ID" ]] \
+if [[ -o interactive && -z "${SSH_CONNECTION:-}" ]] \
    && (( $+commands[fastfetch] )); then
 
-  export FASTFETCH_SHOWN_FOR="$KITTY_WINDOW_ID"
-  command fastfetch
+  if [[ -n "${TMUX:-}" && "${DOTS_FASTFETCH:-}" == 1 ]]; then
+    unset DOTS_FASTFETCH
+    command tmux set-environment -u DOTS_FASTFETCH 2>/dev/null
+    command fastfetch
+  elif [[ -z "${TMUX:-}" \
+          && -n "${KITTY_WINDOW_ID:-}" \
+          && "${FASTFETCH_SHOWN_FOR:-}" != "$KITTY_WINDOW_ID" ]]; then
+    export FASTFETCH_SHOWN_FOR="$KITTY_WINDOW_ID"
+    command fastfetch
+  fi
 fi
 
 
