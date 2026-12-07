@@ -11,7 +11,7 @@ the date when it matters. Remove what stops being true. Do not store secrets or 
 identity beyond what is already public in the repository. Current next steps belong in
 [handoff.md](handoff.md) and [roadmap.md](roadmap.md), not here.
 
-Last updated: 2026-12-07 (kernel and NVIDIA hold dropped).
+Last updated: 2026-12-07 (Meslo to JetBrainsMono font fallback).
 
 ---
 
@@ -194,6 +194,11 @@ General:
   the splash in `ksplashrc`, and the journal for "Path traversal" refusals. If it breaks
   anyway: `dots doctor`, then `dots desktop-settings`; if the owner reinstalls it with *Get New*,
   `dots capture` keeps that copy.
+- **Fonts (2026-12-07).** Meslo Nerd Font lacks 46 Vietnamese letters (ả, ấ, ổ, ử, ...);
+  JetBrainsMono Nerd Font has all of them, FiraCode lacks 94. VS Code (synced by Settings Sync,
+  not the repository) uses JetBrainsMono for the editor and terminal; kitty keeps Meslo, and the
+  fontconfig drop-in `conf.d/60-meslo-fallback.conf` makes JetBrainsMono its first fallback. KDE
+  System Settings rewrites `~/.config/fontconfig/fonts.conf`, so never manage that file whole.
 - When the owner reports something broken, look in the journal first
   (`journalctl --user -o cat | grep -a -i <name>`); the cause is usually logged.
 - `chezmoi diff` never clones `git-repo` externals; the apply step excludes externals (the

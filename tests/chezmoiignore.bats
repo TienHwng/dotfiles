@@ -21,7 +21,7 @@ managed_for_os() {
   [[ "$output" == *'.config/powershell/profile.ps1'* ]]
 
   local linux_only
-  for linux_only in .zshrc .oh-my-zsh .config/kitty .config/hypr .config/kwinrc \
+  for linux_only in .zshrc .oh-my-zsh .config/fontconfig .config/kitty .config/hypr .config/kwinrc \
     .config/kdeglobals .config/chezmoi-root .local/share/plasma .local/bin/dots; do
     if [[ "$output" == *"$linux_only"* ]]; then
       echo "Linux-only target managed on Windows: $linux_only"

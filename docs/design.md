@@ -526,6 +526,7 @@ already elevated. Step 4 is planned; step 5 belongs to the apps step.
 | Item | Status |
 |---|---|
 | Nerd Fonts via the manifest `nerdFonts` list (Linux: release archives; Windows: Scoop) | `[Implemented]` |
+| Linux: fontconfig drop-in `~/.config/fontconfig/conf.d/60-meslo-fallback.conf` sends glyphs Meslo lacks (46 Vietnamese letters) to JetBrainsMono Nerd Font | `[Implemented]` |
 | Wallpaper repository + chezmoi external + `wallpaper` step that sets it (KDE, Windows) | `[Implemented]` |
 | Repository `TienHwng/wallpapers` created (private) and filled; `~/Pictures/wallpaper` on CachyOS is now its clone (old upstream clone kept as `~/Pictures/wallpaper.upstream`) | Done (2026-10-28) |
 
