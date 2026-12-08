@@ -106,17 +106,19 @@ Last updated: 2026-12-08 (LazyVim, virtual desktops, KWin effects).
   plugin update and configured only Lua. `home/dot_config/nvim` is the LazyVim starter; extras
   are listed in the tracked `lazyvim.json` (`:LazyExtras` edits it through the symlink), and
   `lua/config/lazy.lua` explains why each is on. Extras: lang python, clangd, tex, markdown,
-  yaml, json, toml, git; `ui.edgy`; `editor.neo-tree` (file tree with Files/Buffers/Git tabs,
-  in edgy's left panel, replacing `snacks.explorer`); `dap.core` (debugpy, codelldb);
+  yaml, json, toml, git; `ui.edgy`; `editor.neo-tree` (file tree with Files/Buffers/Git tabs, in
+  edgy's left panel, replacing `snacks.explorer`); `dap.core` (debugpy, codelldb);
   `editor.harpoon2`; `coding.luasnip` (LaTeX snippets in `luasnippets/tex.lua`: math ones fire
   only inside math, detected by vimtex, and not after a `\`; autosnippets on in
-  `lua/plugins/luasnip.lua`); `ui.alpha` (start screen, replacing `snacks.dashboard`). Kept by choice: snacks.picker, blink.cmp, mini.pairs, ts-comments,
-  mini.icons, snacks.indent, persistence.nvim; telescope and auto-session are noted in
-  `lazy.lua` as possible later switches. Bash and SystemVerilog (verible) in
-  `lua/plugins/languages.lua`; im-select.nvim in `lua/plugins/im-select.lua` (fcitx5 to
-  `keyboard-us` on leaving insert mode, the previous input method back on entering it; skipped
-  without `fcitx5-remote`); Catppuccin Mocha to match kitty and tmux. `lazy-lock.json` stays
-  in the repository.
+  `lua/plugins/luasnip.lua`; `mk`/`dm` stay off in verbatim, listings and `\texttt{}`);
+  `ui.alpha` (start screen, replacing `snacks.dashboard`); `ui.smear-cursor` on Windows only
+  (`lua/plugins/smear-cursor.lua`; kitty draws its own trail). Kept by choice: snacks.picker,
+  blink.cmp, mini.pairs, ts-comments, mini.icons, snacks.indent, persistence.nvim; telescope and
+  auto-session are noted in `lazy.lua` as possible later switches. Bash and SystemVerilog
+  (verible) in `lua/plugins/languages.lua`; im-select.nvim in `lua/plugins/im-select.lua`
+  (fcitx5 to `keyboard-us` on leaving insert mode, the previous input method back on entering
+  it; skipped without `fcitx5-remote`); Catppuccin Mocha to match kitty and tmux.
+  `lazy-lock.json` stays in the repository.
 - **KDE panel (2026-12-09):** only the main screen's panel is managed, as `kde.panel` in
   `kde.yaml` (`scripts/unix/lib/kde-panel.sh`): `dots desktop-settings` compares it with the
   running panel and rebuilds it (remove, then build) after asking; `dots capture` writes the
@@ -224,6 +226,15 @@ General:
   add desktops after `[Desktops] Number` grows (use `/VirtualDesktopManager createDesktop`); both
   apply at the next login, and the desktop step says so. Nine desktops (copied from a friend's
   setup, with Meta+1..9) make the panel's Pager widget sprawl; the owner's panel has no Pager.
+- **kglobalaccel drops shortcuts written since the last login (2026-12-09).** KWin keeps global
+  shortcuts in memory and saves the whole `kglobalshortcutsrc` whenever one changes. Keys
+  `kwriteconfig6` wrote before the next login are then lost: rebuilding the panel (the menu
+  registers Alt+F1) reverted eight `kde.yaml` shortcuts. The desktop step rebuilds the panel
+  before writing keys; if shortcuts revert, run `dots desktop-settings` again and log out.
+- **A widget added by plasmashell script reads its settings once (2026-12-09).** Settings written
+  with `writeConfig` after `addWidget` stayed in the file but the task manager showed no
+  launchers until `reloadConfig()`; the menu's Alt+F1 is the widget's `globalShortcut`, not a
+  config key.
 - **kglobalaccel drops shortcuts written since the last login (2026-12-09).** KWin keeps global
   shortcuts in memory and saves the whole `kglobalshortcutsrc` whenever one changes. Keys
   `kwriteconfig6` wrote before the next login are then lost: rebuilding the panel (the menu

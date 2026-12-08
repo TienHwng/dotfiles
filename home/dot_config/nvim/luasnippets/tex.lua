@@ -5,8 +5,26 @@
 local function in_math()
   return vim.fn["vimtex#syntax#in_mathzone"]() == 1
 end
-local function in_text()
-  return not in_math()
+-- code where words like `mkdir` show up: verbatim, \verb, lstlisting, minted (vimtex syntax
+-- zones) and an unclosed \texttt{ earlier on the line
+local function in_code(line_to_cursor)
+  if vim.fn["vimtex#syntax#in"]("tex\\(Verb\\|Lst\\|Minted\\)Zone") == 1 then
+    return true
+  end
+  local last
+  for pos in line_to_cursor:gmatch("()\\texttt{") do
+    last = pos
+  end
+  if not last then
+    return false
+  end
+  local rest = line_to_cursor:sub(last)
+  local _, opens = rest:gsub("{", "")
+  local _, closes = rest:gsub("}", "")
+  return opens > closes
+end
+local function in_text(line_to_cursor)
+  return not in_math() and not in_code(line_to_cursor)
 end
 -- in math, and the trigger is not the end of a command typed by hand (\sum, \hat, \pm...)
 local function in_math_not_command(line_to_cursor, matched_trigger)

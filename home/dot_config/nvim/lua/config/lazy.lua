@@ -31,6 +31,7 @@ require("lazy").setup({
     --   coding.luasnip: LuaSnip instead of built-in snippets (auto-expanding, regex and
     --     math-only LaTeX snippets); own VS Code-style snippets go in snippets/
     --   ui.alpha: alpha-nvim start screen instead of snacks.dashboard
+    --   ui.smear-cursor: cursor trail, Windows only (lua/plugins/smear-cursor.lua; kitty has its own)
     -- Alternatives the owner considered and may switch to later (2026-12-08):
     --   telescope instead of snacks.picker: the editor.telescope extra
     --   auto-session instead of persistence.nvim (no LazyVim extra): add rmagatti/auto-session
