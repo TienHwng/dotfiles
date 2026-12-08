@@ -65,6 +65,7 @@ One list of everything that differs from the repository. Pick what to keep:
 | `re-add` | a dotfile chezmoi copied and you edited (Windows, and templates or private files on Linux) | copied back with `chezmoi re-add` |
 | `kde` | a KDE setting in `kde.yaml` whose value changed | the new value is written into `kde.yaml` |
 | `kde-pkg` | the Kuro splash (or another Plasma package) changed, e.g. after *Get New* | the installed copy replaces `kde/…` |
+| `kde-panel` | the panel on the main screen differs from `kde.yaml` (you moved it, resized it, added a widget) | the running panel is written into `kde.panel`; widget settings already listed there are kept |
 | `registry` | a Windows registry value in `windows.yaml` that changed | the new value is written into `windows.yaml` |
 | `packages` | apps installed outside the manifest | a second list: add them to the manifest, or uninstall them |
 
@@ -193,7 +194,7 @@ their old spelling (`--skip-packages`, `-SkipApply`, ...).
 | `fonts` | installs fonts | Nerd Fonts from the release archives | Scoop `nerd-fonts` | `packages.yaml` (`nerdFonts`) |
 | `shell-setup` | sets up the shell | zsh as login shell | `XDG_CONFIG_HOME` and the PowerShell 7 profile stub | `.chezmoidata.yaml` |
 | `dotfiles` | writes config files in your home folder | chezmoi diff, then apply (`home/`), then the zsh plugin repositories | chezmoi diff, then apply | `home/` |
-| `desktop-settings` | changes desktop settings | Kuro splash (copied from `kde/`), global theme, KDE keys (lock screen video included), fcitx5 input methods | HKCU registry values, Explorer restart | `kde.yaml` / `windows.yaml` |
+| `desktop-settings` | changes desktop settings | Kuro splash (copied from `kde/`), global theme, KDE keys (lock screen video included), fcitx5 input methods, the main screen's panel (rebuilt when it differs) | HKCU registry values, Explorer restart | `kde.yaml` / `windows.yaml` |
 | `wallpaper` | downloads and sets the wallpaper | clone or update `TienHwng/wallpapers`, set it on Plasma | same into `~\Pictures\wallpapers` (next to your own `Pictures\WALLPAPER`), set it on Windows | `.chezmoidata.yaml` (`wallpapers`) |
 | `auto-check` | turns on the update check | enable `dots-sync.timer` | register the `\dots\dots-sync` task and the *Sync now* protocol | |
 | `system-settings` | changes machine-wide settings | boot theme packages, then `/etc` from `root/` with sudo (GRUB, Plymouth, SDDM, pacman), GRUB and initramfs hooks | HKLM values (UTC clock, Fast Startup off), OpenSSH agent off, NVIDIA App, in an admin window | `root/`, `windows.yaml` |
@@ -208,7 +209,7 @@ Change the data, commit (or let `dots capture` do it), and the matching step app
 |---|---|---|
 | Apps and CLI tools | `home/.chezmoidata/packages.yaml` | `apps` |
 | Dotfiles (zsh, nvim, kitty, git, …) | files under `home/` (on Linux, editing `~/…` edits them directly) | `dotfiles` |
-| KDE settings, Plasma packages, fcitx5 | `home/.chezmoidata/kde.yaml`, `kde/` | `desktop-settings` |
+| KDE settings, the main screen's panel, Plasma packages, fcitx5 | `home/.chezmoidata/kde.yaml`, `kde/` | `desktop-settings` |
 | Windows registry, NVIDIA App pin | `home/.chezmoidata/windows.yaml` | `desktop-settings` (HKCU), `system-settings` (HKLM) |
 | Wallpaper repository and current picture | `home/.chezmoidata.yaml` (`wallpapers`) | `wallpaper` |
 | Steps to turn off on this machine | `home/.chezmoidata.yaml` (`features`) | |

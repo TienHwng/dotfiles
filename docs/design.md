@@ -375,8 +375,20 @@ kde:
   again, and offers every new or changed key (values decoded with `kreadconfig6`; localized
   keys and deletions are left out). Chosen keys are appended to `kde.settings` or to
   `kde.machines.<host>.settings` (created when missing), then committed like any capture.
-- Panel/widget layout (`plasma-org.kde.plasma.desktop-appletsrc`) is screen-specific and stays
-  manual. Scripted layouts are `[Future]`.
+- The panel on the main screen `[Implemented]` is `kde.panel` in `kde.yaml`: properties
+  (location, height, hiding, floating, lengthMode, alignment, opacity) and widgets in order,
+  each a plugin id or `{ type, config: { Group: { key: value } } }` with the widget keys to
+  keep. `scripts/unix/lib/kde-panel.sh` reads the running panel on screen 0 through
+  `qdbus6 org.kde.plasmashell /PlasmaShell evaluateScript` (keys of the `General` and
+  `Appearance` groups) and describes both as lines: the properties `kde.yaml` sets, every
+  widget's type, and the widget keys `kde.yaml` lists (other keys never count). The
+  `desktop-settings` step prints the lines that differ and, after the step's question, removes
+  the panels on screen 0 and builds `kde.panel` with a plasmashell script; widget keys it does
+  not list go back to their defaults. Without an answer from plasmashell it warns and leaves the
+  panel alone. `dots capture` offers a `kde-panel` item that writes the running panel back over
+  the `kde.panel` block, keeping the listed widget keys (a new widget gets none). A second
+  screen's panels and `plasma-org.kde.plasma.desktop-appletsrc` itself stay manual: the file
+  holds per-machine ids and Plasma rewrites it.
 - Display layout (KScreen: arrangement, refresh rate, scale) is per machine and per monitor,
   so it is not synced. Values that must be fixed per machine go into machine data
   (`kde.machines` for KDE keys).

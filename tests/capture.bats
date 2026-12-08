@@ -238,3 +238,54 @@ EOF2
   [ "$(cat "$repo/kde/plasma/look-and-feel/a2n.kuro/contents/splash/images/extra.txt")" = 'new frame' ]
   git -C "$repo" diff --cached --name-only | grep -qx 'kde/plasma/look-and-feel/a2n.kuro/contents/splash/images/extra.txt'
 }
+
+@test "a captured panel replaces kde.panel and keeps only the widget keys kde.yaml lists" {
+  command -v jq >/dev/null || skip 'jq is not installed'
+  yaml="$BATS_TEST_TMPDIR/kde.yaml"
+  cat >"$yaml" <<'YAML'
+kde:
+  # the panel
+  panel:
+    location: bottom
+    height: 30
+    widgets:
+      - type: org.kde.plasma.kickoff
+        config:
+          General: { icon: start-here }
+      - org.kde.plasma.digitalclock
+  settings:
+    - { file: kwinrc, group: [NightColor], key: Active, value: "true" }
+YAML
+  wanted='{"location":"bottom","height":30,"widgets":[{"type":"org.kde.plasma.kickoff","config":{"General":{"icon":"start-here"}}},"org.kde.plasma.digitalclock"]}'
+  running='{"location":"top","height":44,"hiding":"autohide","floating":true,"widgets":[{"type":"org.kde.plasma.kickoff","config":{"General":{"icon":"org.cachyos.hello","favoritesPortedToKAstats":"true"}}},{"type":"org.kde.plasma.icontasks","config":{"General":{"launchers":"applications:a.desktop,preferred://browser"}}}]}'
+
+  run bash -c 'source "$1/scripts/unix/capture.sh"; KDE_YAML="$2"; set_kde_panel "$3" "$4"' \
+    _ "$PROJECT_ROOT" "$yaml" "$running" "$wanted"
+
+  [ "$status" -eq 0 ]
+  [ "$(cat "$yaml")" = "$(
+    cat <<'YAML'
+kde:
+  # the panel
+  panel:
+    location: top
+    height: 44
+    hiding: autohide
+    floating: true
+    widgets:
+      - type: org.kde.plasma.kickoff
+        config:
+          General: { icon: org.cachyos.hello }
+      - org.kde.plasma.icontasks
+  settings:
+    - { file: kwinrc, group: [NightColor], key: Active, value: "true" }
+YAML
+  )" ]
+
+  # Without a panel block the panel goes in before the settings
+  printf 'kde:\n  settings:\n    - { file: a, group: [b], key: c, value: "d" }\n' >"$yaml"
+  run bash -c 'source "$1/scripts/unix/capture.sh"; KDE_YAML="$2"; set_kde_panel "$3" null' \
+    _ "$PROJECT_ROOT" "$yaml" '{"height":30,"widgets":[]}'
+  [ "$status" -eq 0 ]
+  [ "$(cat "$yaml")" = $'kde:\n  panel:\n    height: 30\n    widgets:\n  settings:\n    - { file: a, group: [b], key: c, value: "d" }' ]
+}

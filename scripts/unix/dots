@@ -111,7 +111,7 @@ step_title() {
     fonts) printf 'Install the Nerd Fonts' ;;
     shell-setup) printf 'Make %s your login shell' "$(login_shell)" ;;
     dotfiles) printf 'Link the config files from the repository into your home folder' ;;
-    desktop-settings) printf 'Change KDE Plasma settings (theme, splash, input methods)' ;;
+    desktop-settings) printf 'Change KDE Plasma settings (theme, splash, input methods, panel)' ;;
     wallpaper) printf 'Download the wallpaper collection and set the desktop wallpaper' ;;
     auto-check) printf 'Check GitHub for repository changes in the background, notify only' ;;
     system-settings) printf 'Change system files with sudo (boot themes, GRUB, Plymouth, SDDM, pacman)' ;;
@@ -180,6 +180,7 @@ print_step_detail() {
         'Applies the global theme with plasma-apply-lookandfeel when it differs.'
         'Copies the Plasma packages kept in kde/ (the Kuro splash) into ~/.local/share/plasma as real files, replacing a copy that is missing or differs.'
         'Sets the fcitx5 input methods (Vietnamese) and reloads fcitx5.'
+        'Rebuilds the panel on the main screen when it differs from kde.panel: removes it and builds the one in kde.yaml (widget settings kde.yaml does not list go back to their defaults).'
         'Deletes links in ~/.config that point to files no longer in the repository.'
       )
       never='write whole *rc files, or change settings outside kde.yaml.'

@@ -117,6 +117,11 @@ Last updated: 2026-12-08 (LazyVim, virtual desktops, KWin effects).
   `keyboard-us` on leaving insert mode, the previous input method back on entering it; skipped
   without `fcitx5-remote`); Catppuccin Mocha to match kitty and tmux. `lazy-lock.json` stays
   in the repository.
+- **KDE panel (2026-12-09):** only the main screen's panel is managed, as `kde.panel` in
+  `kde.yaml` (`scripts/unix/lib/kde-panel.sh`): `dots desktop-settings` compares it with the
+  running panel and rebuilds it (remove, then build) after asking; `dots capture` writes the
+  running one back. The second screen has no panel, by choice. The whole
+  `plasma-org.kde.plasma.desktop-appletsrc` stays ignored.
 - **Identity:** Git over HTTPS through `gh`, no commit signing. Bitwarden (bitwarden.com, US)
   serves SSH keys through its SSH agent; no secret templates yet. Testing the agent (PoC-3) is
   deferred by the owner.
@@ -219,6 +224,15 @@ General:
   add desktops after `[Desktops] Number` grows (use `/VirtualDesktopManager createDesktop`); both
   apply at the next login, and the desktop step says so. Nine desktops (copied from a friend's
   setup, with Meta+1..9) make the panel's Pager widget sprawl; the owner's panel has no Pager.
+- **kglobalaccel drops shortcuts written since the last login (2026-12-09).** KWin keeps global
+  shortcuts in memory and saves the whole `kglobalshortcutsrc` whenever one changes. Keys
+  `kwriteconfig6` wrote before the next login are then lost: rebuilding the panel (the menu
+  registers Alt+F1) reverted eight `kde.yaml` shortcuts. The desktop step rebuilds the panel
+  before writing keys; if shortcuts revert, run `dots desktop-settings` again and log out.
+- **A widget added by plasmashell script reads its settings once (2026-12-09).** Settings written
+  with `writeConfig` after `addWidget` stayed in the file but the task manager showed no
+  launchers until `reloadConfig()`; the menu's Alt+F1 is the widget's `globalShortcut`, not a
+  config key.
 - **LazyVim extras belong in `lazyvim.json`, not in `lazy.lua` imports (2026-12-08).** LazyVim
   sorts the extras it reads from `lazyvim.json` together with its default extras (alpha before
   the default `snacks_picker`, neo-tree before edgy, `dap.core` first). Imports written in

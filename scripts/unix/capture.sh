@@ -4,6 +4,8 @@ set -Eeuo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"
 # shellcheck source=scripts/unix/lib/common.sh
 source "$SCRIPT_DIR/lib/common.sh"
+# shellcheck source=scripts/unix/lib/kde-panel.sh
+source "$SCRIPT_DIR/lib/kde-panel.sh"
 
 DRY_RUN=0
 NON_INTERACTIVE="${NON_INTERACTIVE:-0}"
@@ -23,6 +25,8 @@ and pushes:
   kde       a KDE key whose value differs from home/.chezmoidata/kde.yaml
   kde-pkg   a Plasma package from kde.packages whose installed copy changed (Get New, an
             update); the installed copy replaces kde/<path>/<id>
+  kde-panel the panel on the main screen differs from kde.panel; the running one replaces it
+            (widget keys kde.yaml lists are kept, a new widget gets none)
   packages  installed packages that are not in the manifest (a second picker)
 
 --dry-run lists the items and changes nothing.
@@ -109,6 +113,36 @@ collect_kde_packages() {
     items+=("kde-pkg"$'\t'"$path/$id"$'\t'"kde-pkg   $path/$id: keep the installed copy in kde/$path/$id")
   done < <(chezmoi --source "$ROOT_DIR/home" execute-template \
     '{{ range .kde.packages }}{{ .path }}{{ "\t" }}{{ .id }}{{ "\n" }}{{ end }}' 2>/dev/null || true)
+}
+
+# The panel on the main screen (kde.panel) when the running one differs, read through plasmashell
+collect_kde_panel() {
+  local wanted current
+  has chezmoi && has jq && has qdbus6 || return 0
+  wanted="$(panel_wanted_json "$ROOT_DIR" 2>/dev/null || true)"
+  [[ -n "$wanted" ]] || return 0
+  current="$(panel_current_json 2>/dev/null || true)"
+  [[ -n "$current" && "$current" != 'null' ]] || return 0
+  [[ "$(panel_lines "$wanted" <<<"$current")" == "$(panel_lines "$wanted" <<<"$wanted")" ]] && return 0
+  # the payload is the running panel as one line of JSON
+  items+=("kde-panel"$'\t'"$current"$'\t'"kde-panel the panel on the main screen differs from kde.yaml: keep the running one")
+}
+
+# Replaces the kde.panel block of kde.yaml ("  panel:" up to the next key) with the panel in
+# $1 (JSON); $2 is kde.yaml's panel (JSON), whose widget keys are kept. Without a block, the
+# panel goes in before "  settings:".
+set_kde_panel() {
+  local block
+  block="$(panel_yaml "${2:-null}" <<<"$1")"
+  BLOCK="$block" awk '
+    BEGIN { block = ENVIRON["BLOCK"] }
+    /^  panel:/ { print block; skip = 1; done = 1; next }
+    skip && /^(  )?[^ ]/ { skip = 0 }
+    skip { next }
+    !done && /^  settings:/ { print block; done = 1 }
+    { print }
+  ' "$KDE_YAML" >"$KDE_YAML.new"
+  mv "$KDE_YAML.new" "$KDE_YAML"
 }
 
 collect_packages() {
@@ -414,6 +448,10 @@ capture_item() {
       cp -RL -- "${XDG_DATA_HOME:-$HOME/.local/share}/$payload" "$ROOT_DIR/kde/$payload"
       repo_git add -A -- "kde/$payload"
       ;;
+    kde-panel)
+      set_kde_panel "$payload" "$(panel_wanted_json "$ROOT_DIR")"
+      repo_git add -- "$KDE_YAML"
+      ;;
     re-add)
       chezmoi --source "$ROOT_DIR/home" re-add "$payload"
       source="$(chezmoi --source "$ROOT_DIR/home" source-path "$payload")"
@@ -513,6 +551,7 @@ main() {
   collect_chezmoi_drift
   collect_kde_keys
   collect_kde_packages
+  collect_kde_panel
   collect_packages
 
   if ((${#templates[@]})); then

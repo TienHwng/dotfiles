@@ -4,6 +4,8 @@ set -Eeuo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"
 # shellcheck source=scripts/unix/lib/common.sh
 source "$SCRIPT_DIR/lib/common.sh"
+# shellcheck source=scripts/unix/lib/kde-panel.sh
+source "$SCRIPT_DIR/lib/kde-panel.sh"
 
 DRY_RUN=0
 
@@ -13,9 +15,10 @@ Usage:
   ./scripts/unix/setup-desktop.sh [--dry-run]
 
 Applies the KDE Plasma settings from home/.chezmoidata/kde.yaml: Plasma packages kept in
-kde/ (copied as real files), the global theme (plasma-apply-lookandfeel), each listed key (kwriteconfig6) and the fcitx5 input method list
-(over D-Bus when fcitx5 runs, else its profile). Prints current -> new
-for every key that differs; with --dry-run it changes nothing.
+kde/ (copied as real files), the global theme (plasma-apply-lookandfeel), each listed key
+(kwriteconfig6), the fcitx5 input method list (over D-Bus when fcitx5 runs, else its profile)
+and the panel on the main screen (rebuilt through plasmashell when it differs). Prints
+current -> new for everything that differs; with --dry-run it changes nothing.
 EOF
 }
 
@@ -125,6 +128,28 @@ if [[ -n "$fcitx5_wanted" ]]; then
   fi
 fi
 
+# The panel on the main screen (kde.panel): compare the running one, read through plasmashell
+panel_changed=0
+panel_wanted="$(panel_wanted_json "$ROOT_DIR")"
+if [[ -n "$panel_wanted" ]]; then
+  panel_current=''
+  if has jq && has qdbus6; then
+    panel_current="$(panel_current_json 2>/dev/null || true)"
+  fi
+  if [[ -z "$panel_current" ]]; then
+    log_warn 'plasmashell does not answer (or jq is missing); the panel is left alone.'
+  else
+    panel_diff="$(diff <(panel_lines "$panel_wanted" <<<"$panel_current") \
+      <(panel_lines "$panel_wanted" <<<"$panel_wanted") || true)"
+    if [[ -n "$panel_diff" ]]; then
+      printf '  panel on the main screen (removed, then built again from kde.yaml):\n'
+      grep -E '^[<>]' <<<"$panel_diff" | sed -e 's/^< /    - /' -e 's/^> /    + /'
+      panel_changed=1
+      changes=$((changes + 1))
+    fi
+  fi
+fi
+
 # Collect the keys that differ: file, groups, key, value per entry
 pending=()
 while IFS=$'\t' read -r file groups key value; do
@@ -170,6 +195,20 @@ if ((theme_changed)); then
     run_or_print plasma-apply-lookandfeel --apply "$look_and_feel"
   else
     log_warn "plasma-apply-lookandfeel not found; pick $look_and_feel in System Settings."
+  fi
+fi
+
+# Plasma has no call to edit a panel in place: remove it and build kde.yaml's. Widget settings
+# kde.yaml does not list go back to their defaults. This comes before the keys: the menu's new
+# shortcut makes kglobalaccel save kglobalshortcutsrc from memory, which drops shortcuts
+# written to the file since the last login.
+if ((panel_changed)); then
+  if [[ "$DRY_RUN" == '1' ]]; then
+    printf '+ qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript %s\n' \
+      '<script: remove the panel on screen 0, build kde.panel>'
+  else
+    qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript \
+      "$(panel_build_script "$panel_wanted")" >/dev/null
   fi
 fi
 

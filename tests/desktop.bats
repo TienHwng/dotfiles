@@ -28,6 +28,17 @@ EOF
   for tool in kwriteconfig6 plasma-apply-lookandfeel qdbus6; do
     printf '#!/usr/bin/env bash\nprintf "%%s %%s\\n" %q "$*" >>%q\n' "$tool" "$calls" >"$mock_bin/$tool"
   done
+  # plasmashell's panel read answers from $panel (the running panel as JSON), and fails when
+  # that file is missing, as when plasmashell is not running; other qdbus6 calls are logged
+  panel="$BATS_TEST_TMPDIR/panel.json"
+  cat >"$mock_bin/qdbus6" <<EOF
+#!/usr/bin/env bash
+if [[ "\$*" == *evaluateScript*JSON.stringify* ]]; then
+  cat '$panel' 2>/dev/null
+  exit
+fi
+printf 'qdbus6 %s\n' "\$*" >>'$calls'
+EOF
   # busctl answers NameHasOwner from FCITX5_RUNNING and logs every other call
   cat >"$mock_bin/busctl" <<EOF
 #!/usr/bin/env bash
@@ -70,6 +81,12 @@ fcitx5/profile|Groups/0|Default Layout={{ .layout }}
 fcitx5/profile|Groups/0|DefaultIM={{ .default }}
 {{ range $i, $im := .inputMethods }}fcitx5/profile|Groups/0/Items/{{ $i }}|Name={{ $im }}
 {{ end }}{{ end }}' >>"$store"
+  store_panel
+}
+
+# The running panel is the one in kde.yaml
+store_panel() {
+  chezmoi --source "$PROJECT_ROOT/home" execute-template '{{ toJson .kde.panel }}' >"$panel"
 }
 
 # Replace the stored fcitx5 profile with a stock one: keyboard-us and pinyin, two extra items
@@ -307,4 +324,57 @@ store_stock_fcitx5() {
   run env PATH="$mock_bin:$PATH" "$DESKTOP"
   [[ "$output" == *'installed copy differs'* ]]
   diff -q "$PROJECT_ROOT/kde/plasma/look-and-feel/a2n.kuro/metadata.json" "$installed/metadata.json"
+}
+
+@test "desktop step rebuilds the panel only when it differs from kde.yaml" {
+  command -v chezmoi >/dev/null || skip 'chezmoi is not installed'
+  command -v jq >/dev/null || skip 'jq is not installed'
+  store_all_current
+  # The clock's own settings are not listed in kde.yaml, so they do not count
+  jq '.widgets |= map(if . == "org.kde.plasma.digitalclock" then { type: ., config: { Appearance: { fontWeight: "400" } } } else . end)' \
+    "$panel" >"$panel.new" && mv "$panel.new" "$panel"
+
+  run env PATH="$mock_bin:$PATH" "$DESKTOP"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'already match kde.yaml'* ]]
+  [ ! -e "$calls" ]
+
+  jq '.height = 20 | .widgets[0].config.General.icon = "start-here"' "$panel" >"$panel.new" && mv "$panel.new" "$panel"
+  run env PATH="$mock_bin:$PATH" "$DESKTOP" --dry-run
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'- height: 20'* ]]
+  [[ "$output" == *'+ height: 36'* ]]
+  [[ "$output" == *'- widget 1 [General] icon: start-here'* ]]
+  [[ "$output" == *'<script: remove the panel on screen 0, build kde.panel>'* ]]
+  [ ! -e "$calls" ]
+
+  run env PATH="$mock_bin:$PATH" "$DESKTOP"
+  [ "$status" -eq 0 ]
+  grep -q 'evaluateScript var wanted = ' "$calls"
+  grep -q 'old\[i\].remove()' "$calls"
+  grep -q 'p.addWidget(spec.type)' "$calls"
+}
+
+@test "desktop step leaves the panel alone when plasmashell does not answer" {
+  command -v chezmoi >/dev/null || skip 'chezmoi is not installed'
+  store_all_current
+  rm -f "$panel"
+
+  run env PATH="$mock_bin:$PATH" "$DESKTOP"
+
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'the panel is left alone'* ]]
+  [ ! -e "$calls" ]
+}
+
+@test "panel lines compare listed widget keys only, and a missing panel shows none" {
+  command -v jq >/dev/null || skip 'jq is not installed'
+  wanted='{"height":36,"widgets":[{"type":"a","config":{"General":{"icon":"x"}}},"b"]}'
+  running='{"height":36,"location":"top","widgets":[{"type":"a","config":{"General":{"icon":"y","other":"1"}}},{"type":"c","config":{"General":{"icon":"x"}}}]}'
+
+  run bash -c 'source "$1/scripts/unix/lib/kde-panel.sh"; panel_lines "$2" <<<"$3"; panel_lines "$2" <<<null' \
+    _ "$PROJECT_ROOT" "$wanted" "$running"
+
+  [ "$status" -eq 0 ]
+  [ "$output" = $'height: 36\nwidget 1: a\nwidget 1 [General] icon: y\nwidget 2: c' ]
 }

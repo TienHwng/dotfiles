@@ -8,7 +8,8 @@
 # machines:    extra settings for one machine, keyed by its hostname (.chezmoi.hostname): hardware
 #              such as one laptop's touchpad. They come after the shared settings; an entry with
 #              the same file, group and key replaces the shared one on that machine.
-# Screen-specific state (panels, tiling, display layout) stays manual.
+# panel:       the panel on the main screen, rebuilt through plasmashell when it differs.
+# Screen-specific state (tiling, display layout, a second screen's panels) stays manual.
 # packages:    Plasma packages kept in the repository at kde/<path>/<id>; the desktop-settings step
 #              copies them as real files to ~/.local/share/<path>/<id> (Plasma refuses files
 #              that are symlinks out of the package). dots capture copies an installed copy
@@ -34,6 +35,34 @@ kde:
     layout: us
     inputMethods: [keyboard-us, bamboo, lotus, unikey]
     default: lotus
+  # The panel on the main screen (screen 0). The desktop-settings step reads the running panel
+  # through plasmashell and, when it differs, removes it and builds this one (after the step's
+  # preview and question); dots capture writes the running panel back. Properties: location
+  # (bottom, top, left, right), height, hiding (none, autohide, dodgewindows, windowsgobelow),
+  # floating, lengthMode (fill, fit, custom), alignment, opacity (adaptive, opaque,
+  # translucent). Widgets in order: a plugin id, or { type, shortcut, config: { Group: { key:
+  # value } } } with its global shortcut (the menu's Alt+F1, which Meta also opens) and the
+  # keys to keep (other keys keep the widget's defaults). The second screen has none.
+  panel:
+    location: bottom
+    height: 36
+    hiding: autohide
+    floating: true
+    lengthMode: fill
+    alignment: center
+    opacity: adaptive
+    widgets:
+      - type: org.kde.plasma.kickoff
+        shortcut: Alt+F1
+        config:
+          General: { icon: org.cachyos.hello }
+      - type: org.kde.plasma.icontasks
+        config:
+          General: { launchers: "applications:systemsettings.desktop,applications:org.kde.plasma-systemmonitor.desktop,preferred://filemanager,preferred://browser" }
+      - org.kde.plasma.marginsseparator
+      - org.kde.plasma.systemtray
+      - org.kde.plasma.digitalclock
+      - org.kde.plasma.showdesktop
   settings:
     # Global shortcuts (take effect after the next login)
     - { file: kglobalshortcutsrc, group: [ksmserver], key: Shut Down, value: "Meta+U,none,Shut Down" }
