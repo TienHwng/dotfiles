@@ -108,8 +108,9 @@ Last updated: 2026-12-08 (LazyVim, virtual desktops, KWin effects).
   `lua/config/lazy.lua` explains why each is on. Extras: lang python, clangd, tex, markdown,
   yaml, json, toml, git; `ui.edgy`; `editor.neo-tree` (file tree with Files/Buffers/Git tabs,
   in edgy's left panel, replacing `snacks.explorer`); `dap.core` (debugpy, codelldb);
-  `editor.harpoon2`; `coding.luasnip` (for LaTeX snippets); `ui.alpha` (start screen, replacing
-  `snacks.dashboard`). Kept by choice: snacks.picker, blink.cmp, mini.pairs, ts-comments,
+  `editor.harpoon2`; `coding.luasnip` (LaTeX snippets in `luasnippets/tex.lua`: math ones fire
+  only inside math, detected by vimtex, and not after a `\`; autosnippets on in
+  `lua/plugins/luasnip.lua`); `ui.alpha` (start screen, replacing `snacks.dashboard`). Kept by choice: snacks.picker, blink.cmp, mini.pairs, ts-comments,
   mini.icons, snacks.indent, persistence.nvim; telescope and auto-session are noted in
   `lazy.lua` as possible later switches. Bash and SystemVerilog (verible) in
   `lua/plugins/languages.lua`; im-select.nvim in `lua/plugins/im-select.lua` (fcitx5 to
