@@ -70,7 +70,9 @@ Then they open Claude Code in that folder. From there:
    the computer before its preview (since 2026-11-03); the steps were renamed then too. Steps
    and what to check:
    - `apps`: winget, Scoop, then PowerShell Gallery modules. Armoury Crate from the BIOS
-     shows as installed (Store package, `appx:` in the manifest).
+     shows as installed (Store package, `appx:` in the manifest). Since 2026-12-09 Scoop
+     also brings btop, eza, delta, yazi and lazygit (lazygit from the `extras` bucket), the
+     terminal tools the owner uses on CachyOS; their configs are Linux-only for now.
    - `git-config`, `github-login`: `gh auth login` over HTTPS. Bitwarden is optional for now (PoC-3 is
      deferred); if the owner skips it, the github-login step warns and continues.
    - `fonts`, `shell-setup` (`XDG_CONFIG_HOME`, profile stub), `dotfiles`.

@@ -107,6 +107,31 @@ packages:
       arch: gum
       brew: gum
       scoop: gum
+    # Terminal tools the owner uses every day (eza backs the ls aliases in dot_zshrc).
+    # apt: lazygit and yazi are not in Ubuntu 24.04, so they have no apt key.
+    - name: btop
+      arch: btop
+      apt: btop
+      brew: btop
+      scoop: btop
+    - name: eza
+      arch: eza
+      apt: eza
+      brew: eza
+      scoop: eza
+    - name: delta
+      arch: git-delta
+      apt: git-delta
+      brew: git-delta
+      scoop: delta
+    - name: lazygit
+      arch: lazygit
+      brew: lazygit
+      scoop: extras/lazygit
+    - name: yazi
+      arch: yazi
+      brew: yazi
+      scoop: yazi
     # Secrets and SSH keys (L1): desktop app serves the SSH agent, bw renders templates
     - name: bitwarden
       gui: true
@@ -246,6 +271,7 @@ packages:
     - obsidian
     - okular
     - libreoffice-fresh
+    - libreoffice-fresh-vi
     - spotify
     - spicetify-cli
     - superfile
