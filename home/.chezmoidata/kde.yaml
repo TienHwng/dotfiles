@@ -102,6 +102,7 @@ kde:
     - { file: mimeapps.list, group: [Default Applications], key: x-scheme-handler/http, value: vivaldi-stable.desktop }
     - { file: mimeapps.list, group: [Default Applications], key: x-scheme-handler/https, value: vivaldi-stable.desktop }
     - { file: mimeapps.list, group: [Default Applications], key: text/html, value: vivaldi-stable.desktop }
+    - { file: mimeapps.list, group: [Default Applications], key: application/pdf, value: org.kde.okular.desktop }
     # Power: on AC, never turn the display off (takes effect after the next login)
     - { file: powerdevilrc, group: [AC, Display], key: TurnOffDisplayWhenIdle, value: "false" }
     - { file: powerdevilrc, group: [AC, Display], key: TurnOffDisplayIdleTimeoutSec, value: "-1" }

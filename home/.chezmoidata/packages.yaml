@@ -244,6 +244,8 @@ packages:
     - discord
     - visual-studio-code-bin
     - obsidian
+    - okular
+    - libreoffice-fresh
     - spotify
     - spicetify-cli
     - superfile
