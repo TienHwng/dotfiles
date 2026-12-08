@@ -143,6 +143,11 @@ while IFS=$'\t' read -r file groups key value; do
   changes=$((changes + 1))
   [[ "$file" == 'kwinrc' ]] && kwin_changed=1
   [[ "$file" =~ ^(kglobalshortcutsrc|kcminputrc|powerdevilrc)$ ]] && login_needed=1
+  # KWin's reconfigure neither adds virtual desktops nor loads an effect that was just enabled
+  if [[ "$file" == 'kwinrc' ]]; then
+    [[ "$groups" == 'Desktops' && "$key" == 'Number' ]] && login_needed=1
+    [[ "$groups" == 'Plugins' && "$key" == *Enabled ]] && login_needed=1
+  fi
 done <<<"$settings"
 
 if ((changes == 0)); then
@@ -211,7 +216,7 @@ if ((kwin_changed)) && has qdbus6 && qdbus6 org.kde.KWin >/dev/null 2>&1; then
   run_or_print qdbus6 org.kde.KWin /KWin reconfigure
 fi
 if ((login_needed)); then
-  log_warn 'Global shortcuts, input devices and power settings take effect after the next login.'
+  log_warn 'Global shortcuts, input devices, power settings, the number of virtual desktops and KWin effects take effect after the next login.'
 fi
 
 log_success 'KDE settings step complete'

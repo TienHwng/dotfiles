@@ -56,7 +56,12 @@ install_packages() {
 store_all_current() {
   install_packages
   chezmoi --source "$PROJECT_ROOT" execute-template <"$PROJECT_ROOT/scripts/kde-settings.tmpl" \
-    | awk -F'\t' '{ gsub("\037", "/", $2); print $1 "|" $2 "|" $3 "=" $4 }' >"$store"
+    | awk -F'\t' '{
+        gsub("\037", "/", $2)
+        value = $4 # a shortcut value may hold tabs ("Ctrl+F1<TAB>Meta+F1")
+        for (i = 5; i <= NF; i++) value = value "\t" $i
+        print $1 "|" $2 "|" $3 "=" value
+      }' >"$store"
   printf 'kdeglobals|KDE|LookAndFeelPackage=%s\n' \
     "$(chezmoi --source "$PROJECT_ROOT/home" execute-template '{{ .kde.lookAndFeel }}')" >>"$store"
   # shellcheck disable=SC2016 # $i and $im are template variables, not shell ones
@@ -100,6 +105,30 @@ store_stock_fcitx5() {
   [[ "$output" == *'global theme: <unset> -> org.kde.breezetwilight.desktop'* ]]
   [[ "$output" == *'+ kwriteconfig6 --notify --file ksplashrc --group KSplash --key Theme a2n.kuro'* ]]
   [ ! -e "$calls" ]
+}
+
+@test "desktop step asks for a new login when the desktop count or a KWin effect changes" {
+  command -v chezmoi >/dev/null || skip 'chezmoi is not installed'
+  store_all_current
+  sed -i 's/^kwinrc|Desktops|Number=.*/kwinrc|Desktops|Number=1/' "$store"
+  sed -i 's/^kwinrc|Plugins|wobblywindowsEnabled=.*/kwinrc|Plugins|wobblywindowsEnabled=false/' "$store"
+
+  run env PATH="$mock_bin:$PATH" "$DESKTOP" --dry-run
+
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'kwinrc [Desktops] Number: 1 -> 9'* ]]
+  [[ "$output" == *'number of virtual desktops and KWin effects take effect after the next login'* ]]
+}
+
+@test "desktop step does not ask for a new login for other KWin keys" {
+  command -v chezmoi >/dev/null || skip 'chezmoi is not installed'
+  store_all_current
+  sed -i 's/^kwinrc|NightColor|Active=.*/kwinrc|NightColor|Active=false/' "$store"
+
+  run env PATH="$mock_bin:$PATH" "$DESKTOP" --dry-run
+
+  [ "$status" -eq 0 ]
+  [[ "$output" != *'after the next login'* ]]
 }
 
 @test "desktop step writes only the differing keys, nested groups included" {

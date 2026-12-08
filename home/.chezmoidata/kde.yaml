@@ -37,15 +37,64 @@ kde:
   settings:
     # Global shortcuts (take effect after the next login)
     - { file: kglobalshortcutsrc, group: [ksmserver], key: Shut Down, value: "Meta+U,none,Shut Down" }
+    - { file: kglobalshortcutsrc, group: [ksmserver], key: LogOut, value: "Meta+Shift+L,none,Log Out" }
     - { file: kglobalshortcutsrc, group: [kwin], key: Edit Tiles, value: "none,Meta+T,Toggle Tiles Editor" }
-    - { file: kglobalshortcutsrc, group: [plasmashell], key: next activity, value: "Meta+A,none,Walk through activities" }
-    - { file: kglobalshortcutsrc, group: [plasmashell], key: previous activity, value: "Meta+Shift+A,none,Walk through activities (Reverse)" }
+    - { file: kglobalshortcutsrc, group: [plasmashell], key: next activity, value: "Meta+S,none,Walk through activities" }
+    - { file: kglobalshortcutsrc, group: [plasmashell], key: previous activity, value: "Meta+Shift+S,none,Walk through activities (Reverse)" }
     - { file: kglobalshortcutsrc, group: [services, kitty.desktop], key: _launch, value: "Meta+T" }
+    # Meta+Q closes, Meta+F maximizes, Meta+B opens a browser window. The activity switcher moves
+    # from Meta+Q to Meta+A (Meta+S / Meta+Shift+S walk through activities, above); the power
+    # profile switch from Meta+B to Meta+Shift+P
+    - { file: kglobalshortcutsrc, group: [kwin], key: Window Close, value: "Alt+F4\tMeta+Q,Alt+F4,Close Window" }
+    - { file: kglobalshortcutsrc, group: [kwin], key: Window Maximize, value: "Meta+F\tMeta+PgUp,Meta+PgUp,Maximize Window" }
+    - { file: kglobalshortcutsrc, group: [services, vivaldi-stable.desktop], key: new-window, value: "Meta+B" }
+    - { file: kglobalshortcutsrc, group: [plasmashell], key: manage activities, value: "Meta+A,Meta+Q,Show Activity Switcher" }
+    - { file: kglobalshortcutsrc, group: [org_kde_powerdevil], key: powerProfile, value: "Battery\tMeta+Shift+P,Battery\tMeta+B,Switch Power Profile" }
+    # Virtual desktops: Meta+1..9 switches, Meta+Shift+1..9 moves the window (Meta+! is Meta+Shift+1);
+    # the task manager gives up its default Meta+1..9
+    - { file: kglobalshortcutsrc, group: [kwin], key: Switch to Desktop 1, value: "Meta+1,Ctrl+F1\tMeta+F1,Switch to Desktop 1" }
+    - { file: kglobalshortcutsrc, group: [kwin], key: Switch to Desktop 2, value: "Meta+2,Ctrl+F2\tMeta+F2,Switch to Desktop 2" }
+    - { file: kglobalshortcutsrc, group: [kwin], key: Switch to Desktop 3, value: "Meta+3,Ctrl+F3\tMeta+F3,Switch to Desktop 3" }
+    - { file: kglobalshortcutsrc, group: [kwin], key: Switch to Desktop 4, value: "Meta+4,Ctrl+F4\tMeta+F4,Switch to Desktop 4" }
+    - { file: kglobalshortcutsrc, group: [kwin], key: Switch to Desktop 5, value: "Meta+5,none,Switch to Desktop 5" }
+    - { file: kglobalshortcutsrc, group: [kwin], key: Switch to Desktop 6, value: "Meta+6,none,Switch to Desktop 6" }
+    - { file: kglobalshortcutsrc, group: [kwin], key: Switch to Desktop 7, value: "Meta+7,none,Switch to Desktop 7" }
+    - { file: kglobalshortcutsrc, group: [kwin], key: Switch to Desktop 8, value: "Meta+8,none,Switch to Desktop 8" }
+    - { file: kglobalshortcutsrc, group: [kwin], key: Switch to Desktop 9, value: "Meta+9,none,Switch to Desktop 9" }
+    - { file: kglobalshortcutsrc, group: [kwin], key: Window to Desktop 1, value: "Meta+!,none,Window to Desktop 1" }
+    - { file: kglobalshortcutsrc, group: [kwin], key: Window to Desktop 2, value: "Meta+@,none,Window to Desktop 2" }
+    - { file: kglobalshortcutsrc, group: [kwin], key: Window to Desktop 3, value: "Meta+#,none,Window to Desktop 3" }
+    - { file: kglobalshortcutsrc, group: [kwin], key: Window to Desktop 4, value: "Meta+$,none,Window to Desktop 4" }
+    - { file: kglobalshortcutsrc, group: [kwin], key: Window to Desktop 5, value: "Meta+%,none,Window to Desktop 5" }
+    - { file: kglobalshortcutsrc, group: [kwin], key: Window to Desktop 6, value: "Meta+^,none,Window to Desktop 6" }
+    - { file: kglobalshortcutsrc, group: [kwin], key: Window to Desktop 7, value: "Meta+&,none,Window to Desktop 7" }
+    - { file: kglobalshortcutsrc, group: [kwin], key: Window to Desktop 8, value: "Meta+*,none,Window to Desktop 8" }
+    - { file: kglobalshortcutsrc, group: [kwin], key: Window to Desktop 9, value: "Meta+(,none,Window to Desktop 9" }
+    # Meta+* (Meta+Shift+8) belongs to Window to Desktop 8, not to the mouse click animation
+    - { file: kglobalshortcutsrc, group: [kwin], key: ToggleMouseClick, value: "none,Meta+*,Toggle Mouse Click Animation" }
+    - { file: kglobalshortcutsrc, group: [plasmashell], key: activate task manager entry 1, value: "none,Meta+1,Activate Task Manager Entry 1" }
+    - { file: kglobalshortcutsrc, group: [plasmashell], key: activate task manager entry 2, value: "none,Meta+2,Activate Task Manager Entry 2" }
+    - { file: kglobalshortcutsrc, group: [plasmashell], key: activate task manager entry 3, value: "none,Meta+3,Activate Task Manager Entry 3" }
+    - { file: kglobalshortcutsrc, group: [plasmashell], key: activate task manager entry 4, value: "none,Meta+4,Activate Task Manager Entry 4" }
+    - { file: kglobalshortcutsrc, group: [plasmashell], key: activate task manager entry 5, value: "none,Meta+5,Activate Task Manager Entry 5" }
+    - { file: kglobalshortcutsrc, group: [plasmashell], key: activate task manager entry 6, value: "none,Meta+6,Activate Task Manager Entry 6" }
+    - { file: kglobalshortcutsrc, group: [plasmashell], key: activate task manager entry 7, value: "none,Meta+7,Activate Task Manager Entry 7" }
+    - { file: kglobalshortcutsrc, group: [plasmashell], key: activate task manager entry 8, value: "none,Meta+8,Activate Task Manager Entry 8" }
+    - { file: kglobalshortcutsrc, group: [plasmashell], key: activate task manager entry 9, value: "none,Meta+9,Activate Task Manager Entry 9" }
     # KWin
     - { file: kwinrc, group: [Wayland], key: InputMethod, value: /usr/share/applications/fcitx5-wayland-launcher.desktop }
     - { file: kwinrc, group: [NightColor], key: Active, value: "true" }
-    - { file: kwinrc, group: [Desktops], key: Number, value: "1" }
+    # Nine virtual desktops in one row; switching one switches every screen (KWin's default,
+    # written so a per-screen setting from elsewhere is undone)
+    - { file: kwinrc, group: [Desktops], key: Number, value: "9" }
     - { file: kwinrc, group: [Desktops], key: Rows, value: "1" }
+    - { file: kwinrc, group: [Windows], key: PerOutputVirtualDesktops, value: "false" }
+    # Effects: windows wobble and turn translucent while dragged
+    - { file: kwinrc, group: [Plugins], key: wobblywindowsEnabled, value: "true" }
+    - { file: kwinrc, group: [Plugins], key: translucencyEnabled, value: "true" }
+    - { file: kwinrc, group: [Effect-translucency], key: MoveResize, value: "90" }
+    # No glow where the cursor nears a screen edge or corner that has an action
+    - { file: kwinrc, group: [Plugins], key: screenedgeEnabled, value: "false" }
     # Look and default apps
     - { file: kdeglobals, group: [KDE], key: contrast, value: "4" }
     - { file: kdeglobals, group: [KDE], key: frameContrast, value: "0.2" }

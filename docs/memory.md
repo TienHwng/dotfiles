@@ -199,6 +199,11 @@ General:
   not the repository) uses JetBrainsMono for the editor and terminal; kitty keeps Meslo, and the
   fontconfig drop-in `conf.d/60-meslo-fallback.conf` makes JetBrainsMono its first fallback. KDE
   System Settings rewrites `~/.config/fontconfig/fonts.conf`, so never manage that file whole.
+- **KWin reconfigure is not enough (2026-12-08).** `qdbus6 org.kde.KWin /KWin reconfigure` does
+  not load an effect just enabled in `kwinrc [Plugins]` (use `/Effects loadEffect <name>`) nor
+  add desktops after `[Desktops] Number` grows (use `/VirtualDesktopManager createDesktop`); both
+  apply at the next login, and the desktop step says so. Nine desktops (copied from a friend's
+  setup, with Meta+1..9) make the panel's Pager widget sprawl; the owner's panel has no Pager.
 - When the owner reports something broken, look in the journal first
   (`journalctl --user -o cat | grep -a -i <name>`); the cause is usually logged.
 - `chezmoi diff` never clones `git-repo` externals; the apply step excludes externals (the
