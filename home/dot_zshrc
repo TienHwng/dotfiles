@@ -67,18 +67,45 @@ fi
 #   reloadzsh
 #   useomp
 #   usep10k
+
+# Draw fastfetch with the logo centred on the info block: the padding above
+# the logo is half the difference between the info lines and the logo rows,
+# so it stays centred when modules are added to or removed from the config.
+#
+# Inside tmux the Kitty graphics escapes fastfetch writes are dropped, so the
+# logo goes through `kitten icat` (Unicode placeholders, needs tmux's
+# allow-passthrough), which needs the width in cells: it comes from the cell
+# size tmux reports. icat draws smaller, so it gets 20 rows instead of the 18
+# of logo.height in config.jsonc.
+_dots_fastfetch() {
+  local -a args cell
+  local rows=18 cols info pad
+
+  if [[ -n "${TMUX:-}" ]] && (( $+commands[kitten] )); then
+    rows=20 cols=40
+    cell=(${(s:x:)$(command tmux display -p '#{client_cell_width}x#{client_cell_height}' 2>/dev/null)})
+    (( ${cell[1]:-0} > 0 && ${cell[2]:-0} > 0 )) \
+      && cols=$(( (rows * cell[2] + cell[1] / 2) / cell[1] ))
+    args=(--logo-type kitty-icat --logo-height $rows --logo-width $cols)
+  fi
+
+  info=$(command fastfetch --logo none 2>/dev/null | wc -l)
+  pad=$(( info > rows ? (info - rows) / 2 : 0 ))
+  command fastfetch "${args[@]}" --logo-padding-top $pad
+}
+
 if [[ -o interactive && -z "${SSH_CONNECTION:-}" ]] \
    && (( $+commands[fastfetch] )); then
 
   if [[ -n "${TMUX:-}" && "${DOTS_FASTFETCH:-}" == 1 ]]; then
     unset DOTS_FASTFETCH
     command tmux set-environment -u DOTS_FASTFETCH 2>/dev/null
-    command fastfetch
+    _dots_fastfetch
   elif [[ -z "${TMUX:-}" \
           && -n "${KITTY_WINDOW_ID:-}" \
           && "${FASTFETCH_SHOWN_FOR:-}" != "$KITTY_WINDOW_ID" ]]; then
     export FASTFETCH_SHOWN_FOR="$KITTY_WINDOW_ID"
-    command fastfetch
+    _dots_fastfetch
   fi
 fi
 
