@@ -11,7 +11,7 @@ the date when it matters. Remove what stops being true. Do not store secrets or 
 identity beyond what is already public in the repository. Current next steps belong in
 [handoff.md](handoff.md) and [roadmap.md](roadmap.md), not here.
 
-Last updated: 2026-12-07 (Meslo to JetBrainsMono font fallback).
+Last updated: 2026-12-08 (LazyVim, virtual desktops, KWin effects).
 
 ---
 
@@ -102,6 +102,20 @@ Last updated: 2026-12-07 (Meslo to JetBrainsMono font fallback).
 - **Shells and tools:** PowerShell 7 on Windows (scripts still run on 5.1), Windows Terminal
   for now (WezTerm or Alacritty maybe later), oh-my-posh theme `montys` on both OSes, no Cursor,
   VS Code with its own sync.
+- **Neovim: LazyVim (2026-12-08)**, replacing an untouched kickstart.nvim that broke on any
+  plugin update and configured only Lua. `home/dot_config/nvim` is the LazyVim starter; extras
+  are listed in the tracked `lazyvim.json` (`:LazyExtras` edits it through the symlink), and
+  `lua/config/lazy.lua` explains why each is on. Extras: lang python, clangd, tex, markdown,
+  yaml, json, toml, git; `ui.edgy`; `editor.neo-tree` (file tree with Files/Buffers/Git tabs,
+  in edgy's left panel, replacing `snacks.explorer`); `dap.core` (debugpy, codelldb);
+  `editor.harpoon2`; `coding.luasnip` (for LaTeX snippets); `ui.alpha` (start screen, replacing
+  `snacks.dashboard`). Kept by choice: snacks.picker, blink.cmp, mini.pairs, ts-comments,
+  mini.icons, snacks.indent, persistence.nvim; telescope and auto-session are noted in
+  `lazy.lua` as possible later switches. Bash and SystemVerilog (verible) in
+  `lua/plugins/languages.lua`; im-select.nvim in `lua/plugins/im-select.lua` (fcitx5 to
+  `keyboard-us` on leaving insert mode, the previous input method back on entering it; skipped
+  without `fcitx5-remote`); Catppuccin Mocha to match kitty and tmux. `lazy-lock.json` stays
+  in the repository.
 - **Identity:** Git over HTTPS through `gh`, no commit signing. Bitwarden (bitwarden.com, US)
   serves SSH keys through its SSH agent; no secret templates yet. Testing the agent (PoC-3) is
   deferred by the owner.
@@ -204,6 +218,20 @@ General:
   add desktops after `[Desktops] Number` grows (use `/VirtualDesktopManager createDesktop`); both
   apply at the next login, and the desktop step says so. Nine desktops (copied from a friend's
   setup, with Meta+1..9) make the panel's Pager widget sprawl; the owner's panel has no Pager.
+- **LazyVim extras belong in `lazyvim.json`, not in `lazy.lua` imports (2026-12-08).** LazyVim
+  sorts the extras it reads from `lazyvim.json` together with its default extras (alpha before
+  the default `snacks_picker`, neo-tree before edgy, `dap.core` first). Imports written in
+  `lazy.lua` load after the defaults: `ui.alpha` then failed at start ("attempt to call field
+  'button'"), shown only as a notification. Check start-up with a real terminal
+  (`script -qc nvim`) and `Snacks.notifier.get_history()`; headless runs never show the start screen.
+- **Neovim headless installs (2026-12-08).** mason-lspconfig skips `ensure_installed` when
+  Neovim runs headless, so `nvim --headless` installs plugins and Mason tools but no language
+  servers; the first real start installs them (or install them through `mason-registry`:
+  `get_package(name):install({}, callback)` and `vim.wait` for the callback; `:MasonInstall`
+  is not defined yet in `+cmd` arguments, and exiting early aborts the install).
+  `Lazy! sync` updates every plugin and rewrites the tracked `lazy-lock.json`; use
+  `Lazy! restore` to install exactly the locked versions. LazyVim installs the tree-sitter CLI
+  through Mason; parsers need a C compiler (gcc on CachyOS; on Windows, see handoff.md).
 - When the owner reports something broken, look in the journal first
   (`journalctl --user -o cat | grep -a -i <name>`); the cause is usually logged.
 - `chezmoi diff` never clones `git-repo` externals; the apply step excludes externals (the

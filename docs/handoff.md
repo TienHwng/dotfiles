@@ -102,9 +102,16 @@ Then they open Claude Code in that folder. From there:
    `-Silent -CreateRestorePoint`; never `-RunDefaults`, never `irm | iex`; run it as step 4 of
    the Windows admin step (design L5). Tweaks that are plain registry values can go into
    `windows.yaml` instead.
-7. **Capture once for real:** `dots capture -DryRun`, then `dots capture` if something should
+7. **Neovim is LazyVim now (2026-12-08).** `home/dot_config/nvim` is shared through
+   `XDG_CONFIG_HOME`. On first start it installs plugins, Mason tools and language servers.
+   nvim-treesitter compiles parsers and needs a C compiler on `PATH` (for example Scoop `gcc`
+   or `zig`); if parsers fail, add one to the manifest's Scoop list. `verible` may have no
+   Windows build in Mason; remove it from `lua/plugins/languages.lua` on Windows if it errors.
+   The debugger extra fetches debugpy and codelldb through Mason (check `:Mason`); the
+   fcitx5 input method plugin is skipped on Windows by design.
+8. **Capture once for real:** `dots capture -DryRun`, then `dots capture` if something should
    go back (winget/Scoop packages outside the manifest are offered too).
-8. **Record the results:** update the deferred table and phase rows in `docs/roadmap.md`, and
+9. **Record the results:** update the deferred table and phase rows in `docs/roadmap.md`, and
    section 2 of this file; commit to `main` and push. Report to the owner in Vietnamese.
 
 ## 4. Decisions already made
