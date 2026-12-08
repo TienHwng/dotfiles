@@ -1,0 +1,8 @@
+# Hardware settings per machine (keyed by .chezmoi.hostname), applied by `dots system-settings`.
+# chargeLimit: the battery stops charging at this percent (ASUS laptops, through asusctl; asusd
+# keeps it across boots, which the kernel alone does not). For a trip, charge to 100 once with
+# `asusctl battery oneshot` or in ROG Control Center; the limit comes back after that charge.
+hardware:
+  machines:
+    HwngPC:
+      chargeLimit: 80

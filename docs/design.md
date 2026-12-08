@@ -432,6 +432,7 @@ production.
 | `cmr` review flow (status + diff + confirm), `cmr edit` (edit repo copy as the user, diff, confirm), `cmr capture` (fzf pick of files changed in `/`, `re-add`, templates listed for manual edit) | `[Implemented]` |
 | `dots system-settings` on Linux (`scripts/unix/setup-system.sh`): boot theme packages, then status + diff + confirm + apply of `root/` with sudo | `[Implemented]` |
 | `root/.chezmoidata/boot.yaml`, GRUB/SDDM/Plymouth templates, pacman drop-in, `run_onchange_after_` hooks, `pkgbuilds/boot-themes` | `[Implemented]` |
+| Battery charge limit per machine (`root/.chezmoidata/hardware.yaml`, `hardware.machines.<host>.chargeLimit`), set by `dots system-settings` with `asusctl battery limit` when it differs (ASUS; asusd keeps it across boots, no sudo); `asusctl` and `rog-control-center` are `vendor: ASUS` manifest entries | `[Implemented]` |
 | Machine data from the user config copied into the system config | `[Planned]` (no system file needs it yet) |
 
 1. **Separate state.** chezmoi keeps `chezmoistate.boltdb` next to its config file, so the

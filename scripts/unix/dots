@@ -208,9 +208,10 @@ print_step_detail() {
         'Uses sudo. Builds the boot theme packages in pkgbuilds/boot-themes as you (makepkg) and installs them with pacman -U.'
         'Applies root/ to / with a second chezmoi instance: GRUB (/etc/default/grub, /etc/grub.d/40_custom), Plymouth (/etc/plymouth/plymouthd.conf), SDDM (/etc/sddm.conf), pacman options (/etc/pacman.d/dots.conf, included from /etc/pacman.conf). It shows the status and diff, asks, then applies.'
         'Regenerates /boot/grub/grub.cfg and the initramfs when their inputs changed. The changes show after a reboot.'
+        'Sets the battery charge limit listed for this machine in root/.chezmoidata/hardware.yaml with asusctl (ASUS laptops): charging stops there, which keeps the battery healthy.'
       )
       never='write into /usr outside packages, or run without a terminal.'
-      undo='restore a file from the diff, then sudo grub-mkconfig -o /boot/grub/grub.cfg and sudo mkinitcpio -P; sudo pacman -R <theme package>.'
+      undo='restore a file from the diff, then sudo grub-mkconfig -o /boot/grub/grub.cfg and sudo mkinitcpio -P; sudo pacman -R <theme package>; asusctl battery limit 100.'
       ;;
   esac
 

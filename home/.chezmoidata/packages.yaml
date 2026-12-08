@@ -157,6 +157,15 @@ packages:
       vendor: ASUS
       winget: Asus.ArmouryCrate
       appx: B9ECED6F.ArmouryCrate
+    # asusd and its CLI on Linux: fan profiles, keyboard light, battery charge limit
+    - name: asusctl
+      vendor: ASUS
+      arch: asusctl
+    # Armoury Crate's counterpart on Linux, a window over asusctl
+    - name: rog-control-center
+      gui: true
+      vendor: ASUS
+      arch: rog-control-center
     # Repository validation (make validate, pre-commit secret scan)
     - name: shellcheck
       arch: shellcheck

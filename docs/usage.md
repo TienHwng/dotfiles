@@ -197,7 +197,7 @@ their old spelling (`--skip-packages`, `-SkipApply`, ...).
 | `desktop-settings` | changes desktop settings | Kuro splash (copied from `kde/`), global theme, KDE keys (lock screen video included), fcitx5 input methods, the main screen's panel (rebuilt when it differs) | HKCU registry values, Explorer restart | `kde.yaml` / `windows.yaml` |
 | `wallpaper` | downloads and sets the wallpaper | clone or update `TienHwng/wallpapers`, set it on Plasma | same into `~\Pictures\wallpapers` (next to your own `Pictures\WALLPAPER`), set it on Windows | `.chezmoidata.yaml` (`wallpapers`) |
 | `auto-check` | turns on the update check | enable `dots-sync.timer` | register the `\dots\dots-sync` task and the *Sync now* protocol | |
-| `system-settings` | changes machine-wide settings | boot theme packages, then `/etc` from `root/` with sudo (GRUB, Plymouth, SDDM, pacman), GRUB and initramfs hooks | HKLM values (UTC clock, Fast Startup off), OpenSSH agent off, NVIDIA App, in an admin window | `root/`, `windows.yaml` |
+| `system-settings` | changes machine-wide settings | boot theme packages, the battery charge limit (asusctl), then `/etc` from `root/` with sudo (GRUB, Plymouth, SDDM, pacman), GRUB and initramfs hooks | HKLM values (UTC clock, Fast Startup off), OpenSSH agent off, NVIDIA App, in an admin window | `root/`, `windows.yaml` |
 
 ---
 
@@ -214,6 +214,7 @@ Change the data, commit (or let `dots capture` do it), and the matching step app
 | Wallpaper repository and current picture | `home/.chezmoidata.yaml` (`wallpapers`) | `wallpaper` |
 | Steps to turn off on this machine | `home/.chezmoidata.yaml` (`features`) | |
 | GRUB, Plymouth, SDDM themes | `root/.chezmoidata/boot.yaml` | `system-settings` |
+| Battery charge limit (ASUS) | `root/.chezmoidata/hardware.yaml` | `system-settings` |
 | pacman options | `root/etc/pacman.d/dots.conf` | `system-settings` |
 | Your Git name and email | `~/.config/chezmoi/chezmoi.toml` (local, never committed) | `git-config` |
 

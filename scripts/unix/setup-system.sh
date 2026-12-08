@@ -17,7 +17,9 @@ Usage:
 The Linux system step (L5, sudo), run by `dots system-settings`:
   1. Boot theme packages from pkgbuilds/boot-themes (makepkg as you, pacman -U with sudo)
      when one is missing or older than the PKGBUILD.
-  2. The system chezmoi instance (source root/, target /): status and diff, then apply
+  2. The battery charge limit from root/.chezmoidata/hardware.yaml for this machine, through
+     asusctl (ASUS laptops; no sudo).
+  3. The system chezmoi instance (source root/, target /): status and diff, then apply
      after you confirm. Its hooks regenerate grub.cfg and the initramfs when needed.
 
 --dry-run previews both without sudo (a throwaway chezmoi state, so every hook shows as
@@ -116,6 +118,29 @@ install_theme_packages() {
   log_success "Installed the boot theme packages ($wanted)"
 }
 
+# The battery charge limit for this machine (hardware.machines.<host>.chargeLimit), set through
+# asusd, which keeps it across boots; ASUS firmware resets the kernel's value to 100 at boot
+set_charge_limit() {
+  local wanted current
+  wanted="$(chezmoi --source "$SYSTEM_SOURCE" execute-template \
+    '{{ dig "machines" .chezmoi.hostname "chargeLimit" "" .hardware }}' 2>/dev/null || true)"
+  if [[ -z "$wanted" ]]; then
+    log_success 'No battery charge limit for this machine'
+    return 0
+  fi
+  if ! has asusctl; then
+    log_warn "asusctl is not installed; the battery charge limit ($wanted%) is left alone."
+    return 0
+  fi
+  current="$(asusctl battery info 2>/dev/null | grep -oE '[0-9]+' | tail -1 || true)"
+  if [[ "$current" == "$wanted" ]]; then
+    log_success "Battery charge limit is $wanted%"
+    return 0
+  fi
+  printf '  battery charge limit: %s -> %s%%\n' "${current:-?}${current:+%}" "$wanted"
+  run_or_print asusctl battery limit "$wanted"
+}
+
 # Preview as this user: the real state file is root's, so a throwaway one stands in
 preview_system_instance() {
   local state
@@ -163,6 +188,13 @@ fi
 
 log_step 'Boot theme packages (pkgbuilds/boot-themes)'
 install_theme_packages
+
+log_step 'Battery charge limit (root/.chezmoidata/hardware.yaml)'
+if has chezmoi; then
+  set_charge_limit
+else
+  log_warn 'chezmoi is unavailable; the battery charge limit cannot be read.'
+fi
 
 log_step "System instance ($SYSTEM_SOURCE -> /)"
 if ! has chezmoi; then

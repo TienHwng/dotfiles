@@ -119,6 +119,16 @@ Last updated: 2026-12-08 (LazyVim, virtual desktops, KWin effects).
   (fcitx5 to `keyboard-us` on leaving insert mode, the previous input method back on entering
   it; skipped without `fcitx5-remote`); Catppuccin Mocha to match kitty and tmux.
   `lazy-lock.json` stays in the repository.
+- **ASUS on Linux (2026-12-09):** `asusctl` and ROG Control Center (`vendor: ASUS`); battery
+  charge limit 80% on HwngPC (`root/.chezmoidata/hardware.yaml`, set by `dots system-settings`
+  through asusd, no sudo; `asusctl battery oneshot` for a full charge before a trip). Meta+V
+  already opens the clipboard history (KDE default). Klassy, rounded corners, Timeshift, a
+  drop-down kitty on F12, Krohnkite and Atuin were offered: the owner reads up first and asks
+  later.
+- **Office and PDF (2026-12-09):** Okular, LibreOffice and its Vietnamese interface pack
+  (`libreoffice-fresh-vi`; the interface still follows the `en_US` locale until switched in
+  Tools > Options > Language Settings) on Arch only; Windows installs neither (the owner's
+  choice).
 - **KDE panel (2026-12-09):** only the main screen's panel is managed, as `kde.panel` in
   `kde.yaml` (`scripts/unix/lib/kde-panel.sh`): `dots desktop-settings` compares it with the
   running panel and rebuilds it (remove, then build) after asking; `dots capture` writes the
@@ -226,15 +236,6 @@ General:
   add desktops after `[Desktops] Number` grows (use `/VirtualDesktopManager createDesktop`); both
   apply at the next login, and the desktop step says so. Nine desktops (copied from a friend's
   setup, with Meta+1..9) make the panel's Pager widget sprawl; the owner's panel has no Pager.
-- **kglobalaccel drops shortcuts written since the last login (2026-12-09).** KWin keeps global
-  shortcuts in memory and saves the whole `kglobalshortcutsrc` whenever one changes. Keys
-  `kwriteconfig6` wrote before the next login are then lost: rebuilding the panel (the menu
-  registers Alt+F1) reverted eight `kde.yaml` shortcuts. The desktop step rebuilds the panel
-  before writing keys; if shortcuts revert, run `dots desktop-settings` again and log out.
-- **A widget added by plasmashell script reads its settings once (2026-12-09).** Settings written
-  with `writeConfig` after `addWidget` stayed in the file but the task manager showed no
-  launchers until `reloadConfig()`; the menu's Alt+F1 is the widget's `globalShortcut`, not a
-  config key.
 - **kglobalaccel drops shortcuts written since the last login (2026-12-09).** KWin keeps global
   shortcuts in memory and saves the whole `kglobalshortcutsrc` whenever one changes. Keys
   `kwriteconfig6` wrote before the next login are then lost: rebuilding the panel (the menu

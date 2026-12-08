@@ -167,3 +167,42 @@ Include = /etc/pacman.d/mirrorlist'
   run chezmoi --source "$PROJECT_ROOT/root" execute-template <"$PROJECT_ROOT/root/etc/plymouth/plymouthd.conf.tmpl"
   [[ "$output" == *'Theme=cuts'* ]]
 }
+
+@test "system step sets this machine's battery charge limit through asusctl" {
+  # chezmoi answers the charge limit; asusctl reports $limit and logs the rest
+  limit="$BATS_TEST_TMPDIR/limit"
+  printf '100\n' >"$limit"
+  cat >"$mock_bin/chezmoi" <<EOF
+#!/usr/bin/env bash
+[[ "\$*" == *chargeLimit* ]] && { echo 80; exit 0; }
+printf 'chezmoi %s\n' "\$*" >>'$calls'
+EOF
+  cat >"$mock_bin/asusctl" <<EOF
+#!/usr/bin/env bash
+if [[ "\$*" == 'battery info' ]]; then
+  echo "Current battery charge limit: \$(cat '$limit')%"
+  exit 0
+fi
+printf 'asusctl %s\n' "\$*" >>'$calls'
+EOF
+  chmod +x "$mock_bin/chezmoi" "$mock_bin/asusctl"
+
+  run env PATH="$mock_bin:$PATH" CI=true "$SYSTEM" --dry-run
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'battery charge limit: 100% -> 80%'* ]]
+  [[ "$output" == *'+ asusctl battery limit 80'* ]]
+  run grep -q '^asusctl' "$calls"
+  [ "$status" -eq 1 ]
+
+  printf '80\n' >"$limit"
+  run env PATH="$mock_bin:$PATH" CI=true "$SYSTEM" --dry-run
+  [[ "$output" == *'Battery charge limit is 80%'* ]]
+}
+
+@test "hardware data renders a charge limit for this laptop only" {
+  command -v chezmoi >/dev/null || skip 'chezmoi is not installed'
+  run chezmoi --source "$PROJECT_ROOT/root" execute-template \
+    '{{ dig "machines" "HwngPC" "chargeLimit" "" .hardware }}/{{ dig "machines" "Other" "chargeLimit" "" .hardware }}'
+  [ "$status" -eq 0 ]
+  [ "$output" = '80/' ]
+}
