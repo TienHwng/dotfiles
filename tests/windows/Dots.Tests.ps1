@@ -206,11 +206,30 @@ Describe 'Windows step scripts in a dry run' {
             return
         }
 
+        # The machine running the tests may have the fonts already. The script defines the
+        # function itself (lib/Common.ps1); this stub only gives Mock something to replace.
+        function Test-NerdFontRegistered([string]$Font) { $false }
+        Mock Test-NerdFontRegistered { $false }
         $output = & (Join-Path $WindowsScripts 'install-fonts.ps1') -DryRun *>&1 | Out-String
 
         $output | Should -Match '\+ scoop bucket add nerd-fonts'
         $output | Should -Match '\+ scoop install nerd-fonts/JetBrainsMono-NF'
         Test-Path -LiteralPath $env:SCOOP | Should -BeFalse
+    }
+
+    It 'install-fonts leaves a Nerd Font installed outside Scoop alone, even with -Force' {
+        if (-not $HasChezmoi) {
+            Set-ItResult -Skipped -Because 'chezmoi is not installed'
+            return
+        }
+
+        function Test-NerdFontRegistered([string]$Font) { $false }
+        Mock Test-NerdFontRegistered { $Font -eq 'JetBrainsMono' }
+        $output = & (Join-Path $WindowsScripts 'install-fonts.ps1') -DryRun -Force *>&1 | Out-String
+
+        $output | Should -Match 'JetBrainsMono Nerd Font is already installed \(outside Scoop\)'
+        $output | Should -Not -Match 'nerd-fonts/JetBrainsMono-NF'
+        $output | Should -Match '\+ scoop install nerd-fonts/Meslo-NF'
     }
 
     It 'setup-shell leaves the profile and XDG_CONFIG_HOME alone' {

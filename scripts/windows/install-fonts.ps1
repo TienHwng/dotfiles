@@ -33,6 +33,11 @@ foreach ($font in $fonts) {
         Write-Success "$font Nerd Font is already installed"
         continue
     }
+    # Not Scoop's to update either (-Force, dots update): Scoop would fail on the open files
+    if (-not $installed -and (Test-NerdFontRegistered $font)) {
+        Write-Success "$font Nerd Font is already installed (outside Scoop)"
+        continue
+    }
 
     $arguments = if ($installed) { @('update', $app) } else { @('install', "nerd-fonts/$app") }
     Write-Step "Installing Nerd Font $font..."

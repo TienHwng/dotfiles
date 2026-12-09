@@ -202,6 +202,32 @@ function Test-ScoopApp([string]$Name) {
     return Test-Path -LiteralPath (Join-Path (Get-ScoopRoot) "apps\$app\current")
 }
 
+# Names of the fonts Windows has registered, for this user and for all users
+# ("JetBrainsMono Nerd Font Bold (TrueType)", ...)
+function Get-RegisteredFontName {
+    $keys = @(
+        'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts',
+        'HKLM:\Software\Microsoft\Windows NT\CurrentVersion\Fonts'
+    )
+    foreach ($key in $keys) {
+        $item = Get-ItemProperty -LiteralPath $key -ErrorAction SilentlyContinue
+        if ($null -eq $item) {
+            continue
+        }
+        $item.PSObject.Properties | Where-Object { $_.Name -notlike 'PS*' } | ForEach-Object { $_.Name }
+    }
+}
+
+# True when a Nerd Font (release name such as JetBrainsMono or Meslo) is already installed
+# outside Scoop, by hand or by another tool. Windows registers it as <name>[variant] Nerd Font
+# or <name>[variant] NF/NFM/NFP (MesloLGS Nerd Font Mono, JetBrainsMono NF). Scoop cannot
+# install over such a font while an application holds its files open (install-fonts.sh does
+# the same check with fc-list).
+function Test-NerdFontRegistered([string]$Font) {
+    $pattern = '^' + [regex]::Escape($Font) + '[A-Za-z]* (Nerd Font|NF[MP]?)\b'
+    return [bool](@(Get-RegisteredFontName) | Where-Object { $_ -match $pattern } | Select-Object -First 1)
+}
+
 # Scoop installs per user and refuses an elevated shell
 function Install-Scoop {
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingInvokeExpression', '', Justification = 'The official Scoop installer is a script.')]

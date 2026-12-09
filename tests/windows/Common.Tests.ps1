@@ -112,3 +112,19 @@ Describe 'Test-ScoopApp' {
         Test-ScoopApp 'fd' | Should -BeFalse
     }
 }
+
+Describe 'Test-NerdFontRegistered' {
+    It 'finds a Nerd Font installed outside Scoop by its family name' {
+        Mock Get-RegisteredFontName {
+            'Arial (TrueType)'
+            'JetBrainsMono NF Bold (TrueType)'
+            'MesloLGS Nerd Font Mono Regular (TrueType)'
+            'FiraCodeNFX Regular (TrueType)'
+        }
+
+        Test-NerdFontRegistered 'JetBrainsMono' | Should -BeTrue
+        Test-NerdFontRegistered 'Meslo' | Should -BeTrue
+        Test-NerdFontRegistered 'FiraCode' | Should -BeFalse
+        Test-NerdFontRegistered 'Arial' | Should -BeFalse
+    }
+}

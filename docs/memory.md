@@ -334,3 +334,10 @@ PowerShell:
 - A child `pwsh` on Windows takes `$HOME` from the profile folder, not `$env:HOME`: tests
   that run a script in a child process are not isolated from the real profile there.
 - WinRT toasts work only in Windows PowerShell 5.1; PowerShell 7 has no WinRT projection.
+- **Scoop cannot install a Nerd Font installed by hand (2026-12-09).** The owner's JetBrainsMono
+  and Meslo were already in `%LOCALAPPDATA%\Microsoft\Windows\Fonts`; `scoop install
+  nerd-fonts/JetBrainsMono-NF` failed copying a file an open app held, and `dots fonts` stopped.
+  `install-fonts.ps1` now skips a font Windows has registered (`Test-NerdFontRegistered`, also
+  under `-Force`). Windows registers Nerd Fonts as `JetBrainsMono NF ...` as well as
+  `MesloLGS Nerd Font ...`. Never `scoop uninstall` such a half-installed font: its uninstaller
+  deletes the same file names from the user Fonts folder.
