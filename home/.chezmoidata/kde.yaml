@@ -64,7 +64,7 @@ kde:
       - org.kde.plasma.digitalclock
       - org.kde.plasma.showdesktop
   settings:
-    # Global shortcuts (take effect after the next login)
+    # Global shortcuts (sent to the running kglobalaccel too, so they work at once)
     - { file: kglobalshortcutsrc, group: [ksmserver], key: Shut Down, value: "Meta+U,none,Shut Down" }
     - { file: kglobalshortcutsrc, group: [ksmserver], key: LogOut, value: "Meta+Shift+L,none,Log Out" }
     - { file: kglobalshortcutsrc, group: [kwin], key: Edit Tiles, value: "none,Meta+T,Toggle Tiles Editor" }

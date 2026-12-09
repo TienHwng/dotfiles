@@ -247,11 +247,14 @@ General:
   add desktops after `[Desktops] Number` grows (use `/VirtualDesktopManager createDesktop`); both
   apply at the next login, and the desktop step says so. Nine desktops (copied from a friend's
   setup, with Meta+1..9) make the panel's Pager widget sprawl; the owner's panel has no Pager.
-- **kglobalaccel drops shortcuts written since the last login (2026-12-09).** KWin keeps global
-  shortcuts in memory and saves the whole `kglobalshortcutsrc` whenever one changes. Keys
-  `kwriteconfig6` wrote before the next login are then lost: rebuilding the panel (the menu
-  registers Alt+F1) reverted eight `kde.yaml` shortcuts. The desktop step rebuilds the panel
-  before writing keys; if shortcuts revert, run `dots desktop-settings` again and log out.
+- **Global shortcuts written only to `kglobalshortcutsrc` never last (2026-12-09/10).** KWin's
+  kglobalaccel keeps them in memory and saves the whole file whenever one changes and at logout:
+  rebuilding the panel (the menu registers Alt+F1) reverted eight `kde.yaml` shortcuts, and
+  after the rerun the logout reverted them again. The desktop step now also sends each one to
+  kglobalaccel (`busctl ... setForeignShortcutKeys 'asa(ai)'`, Qt key codes: modifiers
+  Shift 0x02000000, Ctrl 0x04000000, Alt 0x08000000, Meta 0x10000000 plus the key; read them
+  back with `shortcutKeys`), freeing the changed ones first since kglobalaccel refuses a key
+  another action holds. They work at once, no login.
 - **A widget added by plasmashell script reads its settings once (2026-12-09).** Settings written
   with `writeConfig` after `addWidget` stayed in the file but the task manager showed no
   launchers until `reloadConfig()`; the menu's Alt+F1 is the widget's `globalShortcut`, not a

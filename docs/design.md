@@ -362,8 +362,13 @@ kde:
   `file [group] key: current -> new` for the ones that differ, then applies the global theme
   first (it rewrites colors) and writes each key with `kwriteconfig6 --notify` (nested groups:
   repeated `--group`). It reloads KWin with `qdbus6 org.kde.KWin /KWin reconfigure` when a
-  `kwinrc` key changed. Global shortcuts, input devices and power settings take effect after
-  the next login (Plasma 6 runs kglobalaccel inside KWin, with no service to restart). Without Plasma 6 the step does nothing.
+  `kwinrc` key changed. Global shortcuts (`kglobalshortcutsrc`) also go to the running
+  kglobalaccel over D-Bus (`setForeignShortcutKeys`, keys as Qt key codes from `qt_key_code`;
+  the changed ones are freed first so they can trade keys) and work at once: written only to
+  the file, kglobalaccel, which keeps them in memory, saves its own copy over them. A shortcut
+  it cannot take (kglobalaccel not running, an unknown key name), input devices and power
+  settings take effect after the next login (Plasma 6 runs kglobalaccel inside KWin, with no
+  service to restart). Without Plasma 6 the step does nothing.
   First it removes links in `~/.config` that dangle into `home/` (whole `*rc` files that
   chezmoi symlinked before P5a): `kwriteconfig6` writes nothing through them yet exits 0.
   The owner chose a dots step over a `run_onchange_` script so every change is previewed and

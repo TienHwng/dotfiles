@@ -16,10 +16,74 @@ Usage:
 
 Applies the KDE Plasma settings from home/.chezmoidata/kde.yaml: Plasma packages kept in
 kde/ (copied as real files), the global theme (plasma-apply-lookandfeel), each listed key
-(kwriteconfig6), the fcitx5 input method list (over D-Bus when fcitx5 runs, else its profile)
-and the panel on the main screen (rebuilt through plasmashell when it differs). Prints
+(kwriteconfig6; global shortcuts also through kglobalaccel, so they work at once), the fcitx5
+input method list (over D-Bus when fcitx5 runs, else its profile) and the panel on the main screen (rebuilt through plasmashell when it differs). Prints
 current -> new for everything that differs; with --dry-run it changes nothing.
 EOF
+}
+
+# The Qt key code of one key such as Meta+Shift+L, as kglobalaccel takes it over D-Bus: the
+# modifier flags plus the key. Fails for a key name it does not know.
+qt_key_code() {
+  local spec="$1" name prefix code mods=0 mod
+  name="${spec##*+}"
+  prefix="${spec%+*}"
+  if [[ -z "$name" ]]; then # the key is "+" itself
+    name='+'
+    prefix="${spec%++}"
+  fi
+  [[ "$prefix" == "$spec" ]] && prefix=''
+  local -a mod_list=()
+  [[ -n "$prefix" ]] && IFS='+' read -r -a mod_list <<<"$prefix"
+  for mod in "${mod_list[@]}"; do
+    case "$mod" in
+      Shift) mods=$((mods | 0x02000000)) ;;
+      Ctrl) mods=$((mods | 0x04000000)) ;;
+      Alt) mods=$((mods | 0x08000000)) ;;
+      Meta) mods=$((mods | 0x10000000)) ;;
+      Num) mods=$((mods | 0x20000000)) ;;
+      *) return 1 ;;
+    esac
+  done
+  case "$name" in
+    ?) code="$(printf '%d' "'${name^^}")" ;;
+    F[1-9] | F[1-3][0-9]) code=$((0x01000030 + ${name#F} - 1)) ;;
+    Space) code=$((0x20)) ;;
+    Esc) code=$((0x01000000)) ;;
+    Tab) code=$((0x01000001)) ;;
+    Backspace) code=$((0x01000003)) ;;
+    Return) code=$((0x01000004)) ;;
+    Enter) code=$((0x01000005)) ;;
+    Ins) code=$((0x01000006)) ;;
+    Del) code=$((0x01000007)) ;;
+    Pause) code=$((0x01000008)) ;;
+    Print) code=$((0x01000009)) ;;
+    Home) code=$((0x01000010)) ;;
+    End) code=$((0x01000011)) ;;
+    Left) code=$((0x01000012)) ;;
+    Up) code=$((0x01000013)) ;;
+    Right) code=$((0x01000014)) ;;
+    Down) code=$((0x01000015)) ;;
+    PgUp) code=$((0x01000016)) ;;
+    PgDown) code=$((0x01000017)) ;;
+    Battery) code=$((0x010000fe)) ;;
+    *) return 1 ;;
+  esac
+  printf '%d\n' $((mods | code))
+}
+
+# busctl arguments for kglobalaccel's setForeignShortcutKeys: the action, then the active keys
+# (the value's first field, tab-separated, "none" for none). $1 component, $2 action, $3 value.
+shortcut_dbus_args() {
+  local active="${3%%,*}" key code
+  local -a keys=() codes=()
+  [[ "$active" == 'none' ]] && active=''
+  [[ -n "$active" ]] && IFS=$'\t' read -r -a keys <<<"$active"
+  for key in "${keys[@]}"; do
+    code="$(qt_key_code "$key")" || return 1
+    codes+=(4 "$code" 0 0 0)
+  done
+  printf '%s\n' 'asa(ai)' 4 "$1" "$2" '' '' "${#keys[@]}" "${codes[@]}"
 }
 
 while (($#)); do
@@ -167,7 +231,7 @@ while IFS=$'\t' read -r file groups key value; do
   pending+=("$file"$'\t'"$groups"$'\t'"$key"$'\t'"$value")
   changes=$((changes + 1))
   [[ "$file" == 'kwinrc' ]] && kwin_changed=1
-  [[ "$file" =~ ^(kglobalshortcutsrc|kcminputrc|powerdevilrc)$ ]] && login_needed=1
+  [[ "$file" =~ ^(kcminputrc|powerdevilrc)$ ]] && login_needed=1
   # KWin's reconfigure neither adds virtual desktops nor loads an effect that was just enabled
   if [[ "$file" == 'kwinrc' ]]; then
     [[ "$groups" == 'Desktops' && "$key" == 'Number' ]] && login_needed=1
@@ -220,6 +284,35 @@ for entry in "${pending[@]}"; do
     group_args+=(--group "$group")
   done
   run_or_print kwriteconfig6 --notify --file "$file" "${group_args[@]}" --key "$key" "$value"
+done
+
+# A global shortcut written only to kglobalshortcutsrc is lost: kglobalaccel keeps the shortcuts
+# in memory and saves them over the file whenever one changes and at logout. So each one also
+# goes to the running kglobalaccel, like System Settings does, and works at once. A shortcut it
+# cannot take (kglobalaccel not running, a key name qt_key_code does not know) waits for a login.
+kglobalaccel_owner="$(busctl --user call org.freedesktop.DBus /org/freedesktop/DBus \
+  org.freedesktop.DBus NameHasOwner s org.kde.kglobalaccel 2>/dev/null || true)"
+live_shortcuts=()
+for entry in "${pending[@]}"; do
+  IFS=$'\t' read -r file groups key value <<<"$entry"
+  [[ "$file" == 'kglobalshortcutsrc' ]] || continue
+  component="${groups##*$'\x1f'}" # [services][kitty.desktop] is the component kitty.desktop
+  if [[ "$kglobalaccel_owner" == 'b true' ]] && shortcut_dbus_args "$component" "$key" "$value" >/dev/null; then
+    live_shortcuts+=("$component"$'\t'"$key"$'\t'"$value")
+  else
+    login_needed=1
+  fi
+done
+# kglobalaccel refuses a key another action holds, and the shortcuts here often trade keys
+# (Meta+Q goes from the activity switcher to closing windows): free them all, then assign
+for pass in free assign; do
+  for entry in "${live_shortcuts[@]}"; do
+    IFS=$'\t' read -r component key value <<<"$entry"
+    [[ "$pass" == 'free' ]] && value='none'
+    mapfile -t dbus_list < <(shortcut_dbus_args "$component" "$key" "$value")
+    run_or_print busctl --user call org.kde.kglobalaccel /kglobalaccel org.kde.KGlobalAccel \
+      setForeignShortcutKeys "${dbus_list[@]}"
+  done
 done
 
 # A running fcitx5 keeps the list in memory and saves it over the profile, so it gets the list

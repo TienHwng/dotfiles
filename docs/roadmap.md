@@ -96,7 +96,7 @@ Fedora support, Chocolatey.
 | ID | Question | How to check | Fallback |
 |---|---|---|---|
 | PoC-1 (P4) | ~~Does a chezmoi `git-repo` external fetch LFS objects?~~ Dropped: the wallpaper repository does not use LFS. | — | — |
-| PoC-2 (P5) | Does `kwriteconfig6` take effect without logging out? | Partly answered: KWin keys reload with `qdbus6 org.kde.KWin /KWin reconfigure`; global shortcuts need a new login (no kglobalaccel service in Plasma 6). Still to watch: look-and-feel and `kdeglobals` keys live | The step prints a notice for shortcuts |
+| PoC-2 (P5) | Does `kwriteconfig6` take effect without logging out? | Partly answered: KWin keys reload with `qdbus6 org.kde.KWin /KWin reconfigure`; global shortcuts go live through kglobalaccel's `setForeignShortcutKeys` over D-Bus (2026-12-10; the file alone is overwritten from kglobalaccel's memory). Still to watch: look-and-feel and `kdeglobals` keys live | The step prints a notice for shortcuts |
 | PoC-3 (P3) | Does the Bitwarden SSH agent work on CachyOS (native package) and Windows together with git? | `ssh-add -l`, `git push`. **Deferred** by the owner (2026-10-28); steps in README "Machine-specific values and secrets" | Render a key from Bitwarden to disk with mode 600 |
 | PoC-4 (P2) | Does the PowerShell profile stub land in the right place when OneDrive redirects `Documents`? | Toggle Known Folder Move in a VM | Set the profile path via environment variable |
 | PoC-5 (P5) | Are the pinned Win11Debloat parameters stable across releases? | Read release notes on every bump | Move the needed tweaks into `windows.yaml` |

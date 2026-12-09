@@ -39,9 +39,14 @@ if [[ "\$*" == *evaluateScript*JSON.stringify* ]]; then
 fi
 printf 'qdbus6 %s\n' "\$*" >>'$calls'
 EOF
-  # busctl answers NameHasOwner from FCITX5_RUNNING and logs every other call
+  # busctl answers NameHasOwner from KGLOBALACCEL_RUNNING (kglobalaccel) or FCITX5_RUNNING, and
+  # logs every other call
   cat >"$mock_bin/busctl" <<EOF
 #!/usr/bin/env bash
+if [[ "\$*" == *NameHasOwner*kglobalaccel* ]]; then
+  echo "b \${KGLOBALACCEL_RUNNING:-false}"
+  exit 0
+fi
 if [[ "\$*" == *NameHasOwner* ]]; then
   echo "b \${FCITX5_RUNNING:-false}"
   exit 0
@@ -377,4 +382,41 @@ store_stock_fcitx5() {
 
   [ "$status" -eq 0 ]
   [ "$output" = $'height: 36\nwidget 1: a\nwidget 1 [General] icon: y\nwidget 2: c' ]
+}
+
+@test "desktop step sends changed global shortcuts to a running kglobalaccel, freed first" {
+  command -v chezmoi >/dev/null || skip 'chezmoi is not installed'
+  store_all_current
+  sed -i -e 's/^kglobalshortcutsrc|kwin|Window Close=.*/kglobalshortcutsrc|kwin|Window Close=Alt+F4,Alt+F4,Close Window/' \
+    -e 's/^kglobalshortcutsrc|plasmashell|manage activities=.*/kglobalshortcutsrc|plasmashell|manage activities=Meta+Q,Meta+Q,Show Activity Switcher/' "$store"
+
+  run env PATH="$mock_bin:$PATH" KGLOBALACCEL_RUNNING=true "$DESKTOP"
+
+  [ "$status" -eq 0 ]
+  [[ "$output" != *'take effect after the next login'* ]]
+  set_call='busctl --user call org.kde.kglobalaccel /kglobalaccel org.kde.KGlobalAccel setForeignShortcutKeys asa(ai) 4'
+  # Alt+F4 and Meta+Q close windows, Meta+A opens the activity switcher; both are freed first
+  run grep -F 'setForeignShortcutKeys' "$calls"
+  [ "${#lines[@]}" -eq 4 ]
+  [ "${lines[0]}" = "$set_call kwin Window Close   0" ]
+  [ "${lines[1]}" = "$set_call plasmashell manage activities   0" ]
+  [ "${lines[2]}" = "$set_call kwin Window Close   2 4 150994995 0 0 0 4 268435537 0 0 0" ]
+  [ "${lines[3]}" = "$set_call plasmashell manage activities   1 4 268435521 0 0 0" ]
+
+  # Without kglobalaccel the file alone is written, and the step says a login is needed
+  rm -f "$calls"
+  run env PATH="$mock_bin:$PATH" "$DESKTOP"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'take effect after the next login'* ]]
+  run grep -c 'setForeignShortcutKeys' "$calls"
+  [ "$output" = '0' ]
+}
+
+@test "Qt key codes of KDE shortcut names" {
+  run bash -c 'eval "$(sed -n "/^qt_key_code()/,/^}/p" "$1")"
+    for k in Alt+F4 Meta+Q Meta+Shift+L Meta+PgUp "Meta+*" Meta+! Battery Ctrl++ Hyper+X; do
+      printf "%s=%s\n" "$k" "$(qt_key_code "$k" || echo fail)"; done' _ "$PROJECT_ROOT/scripts/unix/setup-desktop.sh"
+
+  [ "$status" -eq 0 ]
+  [ "$output" = $'Alt+F4=150994995\nMeta+Q=268435537\nMeta+Shift+L=301989964\nMeta+PgUp=285212694\nMeta+*=268435498\nMeta+!=268435489\nBattery=16777470\nCtrl++=67108907\nHyper+X=fail' ]
 }
