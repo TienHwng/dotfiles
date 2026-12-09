@@ -89,19 +89,17 @@ config.mouse_bindings = {
 }
 
 -- No title bar and no tab bar (psmux draws the bar), so Alt+drag moves the window, as
--- Meta+drag does on KDE; WezTerm's own Ctrl+Shift+drag too. Each binding is listed twice:
--- psmux turns on mouse reporting (tmux.conf `mouse on`), and while a program in the pane
--- reports the mouse WezTerm only looks at bindings marked mouse_reporting = true, so without
--- them the drag went to psmux, which entered copy mode
-for _, mods in ipairs({ "ALT", "CTRL|SHIFT" }) do
-  for _, reporting in ipairs({ false, true }) do
-    table.insert(config.mouse_bindings, {
-      event = { Drag = { streak = 1, button = "Left" } },
-      mods = mods,
-      mouse_reporting = reporting,
-      action = act.StartWindowDrag,
-    })
-  end
+-- Meta+drag does on KDE. It is listed twice: psmux turns on mouse reporting (tmux.conf
+-- `mouse on`), and while a program in the pane reports the mouse WezTerm only looks at bindings
+-- marked mouse_reporting = true, so without it the drag went to psmux, which entered copy mode.
+-- Ctrl+Shift+drag, also tried, did not move the window with psmux running (2026-12-09).
+for _, reporting in ipairs({ false, true }) do
+  table.insert(config.mouse_bindings, {
+    event = { Drag = { streak = 1, button = "Left" } },
+    mods = "ALT",
+    mouse_reporting = reporting,
+    action = act.StartWindowDrag,
+  })
 end
 
 return config

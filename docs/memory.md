@@ -121,8 +121,9 @@ Last updated: 2026-12-09 (WezTerm + psmux on Windows).
   `editor.harpoon2`; `coding.luasnip` (LaTeX snippets in `luasnippets/tex.lua`: math ones fire
   only inside math, detected by vimtex, and not after a `\`; autosnippets on in
   `lua/plugins/luasnip.lua`; `mk`/`dm` stay off in verbatim, listings and `\texttt{}`);
-  `ui.alpha` (start screen, replacing `snacks.dashboard`); `ui.smear-cursor` on Windows only
-  (`lua/plugins/smear-cursor.lua`; kitty draws its own trail). Kept by choice: snacks.picker,
+  `ui.alpha` (start screen, replacing `snacks.dashboard`); `ui.smear-cursor` on Windows only and
+  never inside psmux, where it left stray characters on screen (`lua/plugins/smear-cursor.lua`;
+  kitty draws its own trail). Kept by choice: snacks.picker,
   blink.cmp, mini.pairs, ts-comments, mini.icons, snacks.indent, persistence.nvim; telescope and
   auto-session are noted in `lazy.lua` as possible later switches. Bash and SystemVerilog
   (verible) in `lua/plugins/languages.lua`; im-select.nvim in `lua/plugins/im-select.lua`
