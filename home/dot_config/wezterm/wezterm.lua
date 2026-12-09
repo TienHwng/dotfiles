@@ -81,6 +81,10 @@ config.mouse_bindings = {
   },
   { event = { Up = { streak = 1, button = "Left" } }, mods = "CTRL", action = act.OpenLinkAtMouseCursor },
   { event = { Down = { streak = 1, button = "Left" } }, mods = "CTRL", action = act.Nop },
+  -- No title bar and no tab bar (psmux draws the bar), so Alt+drag moves the window, as
+  -- Meta+drag does on KDE; WezTerm's own Ctrl+Shift+drag still works too
+  { event = { Drag = { streak = 1, button = "Left" } }, mods = "ALT", action = act.StartWindowDrag },
+  { event = { Drag = { streak = 1, button = "Left" } }, mods = "CTRL|SHIFT", action = act.StartWindowDrag },
 }
 
 return config

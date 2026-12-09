@@ -232,6 +232,10 @@ on Linux (prefix `Ctrl+A`). WezTerm itself only has kitty's keys:
 | `Ctrl+Shift+PgUp` / `PgDn` | scroll a page |
 | `Ctrl+=` `-` `0` | font size |
 | `Ctrl`+click | open a link |
+| `Alt`+drag (or `Ctrl+Shift`+drag) | move the window (there is no title bar) |
+| drag an edge or corner | resize the window |
+| `Win+Up` / `Win+Down` | maximize / restore, then minimize (Windows' own keys) |
+| `Alt+Enter` | full screen on and off |
 
 `$env:DOTS_NO_TMUX = 1` before starting WezTerm (or in a WezTerm `set_environment_variables`)
 gives a plain pwsh without psmux.

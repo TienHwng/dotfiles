@@ -338,6 +338,10 @@ PowerShell:
   screen; `wezterm.lua` sets 200. `front_end = "WebGpu"` drew the window opaque grey on Windows
   (no 0.85 opacity), so the default OpenGL stays. psmux adds a second ConPTY hop to every key;
   compare with `$env:DOTS_NO_TMUX = '1'; wezterm start` when judging lag.
+- **No frosted glass in WezTerm yet (2026-12-09).** `win32_system_backdrop` Acrylic, Mica and
+  Tabbed all came out light grey, whatever the opacity and `win32_acrylic_accent_color`: Windows
+  had `AppsUseLightTheme=1`, while `windows.yaml` wants 0 (dark), so `dots desktop-settings` had
+  not been applied. Retry Acrylic after it is (kitty's `background_blur` is the target).
 - **Two `tmux.exe` on Windows (2026-12-09).** The owner had installed `arndawg.tmux-windows`
   (winget, 2026-07-12) before psmux; its `tmux.exe` came first on `PATH`, so `tmux ls` inside a
   psmux session said "no server running on /tmp/psmux-<pid>/default" (it reads psmux's `$TMUX`
