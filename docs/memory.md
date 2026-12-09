@@ -334,6 +334,11 @@ PowerShell:
 - A child `pwsh` on Windows takes `$HOME` from the profile folder, not `$env:HOME`: tests
   that run a script in a child process are not isolated from the real profile there.
 - WinRT toasts work only in Windows PowerShell 5.1; PowerShell 7 has no WinRT projection.
+- **Two `tmux.exe` on Windows (2026-12-09).** The owner had installed `arndawg.tmux-windows`
+  (winget, 2026-07-12) before psmux; its `tmux.exe` came first on `PATH`, so `tmux ls` inside a
+  psmux session said "no server running on /tmp/psmux-<pid>/default" (it reads psmux's `$TMUX`
+  but cannot talk to its server). psmux ships its own `tmux.exe`; only it may be on `PATH`
+  (Neovim's smart-splits calls `tmux` too). Check with `where.exe tmux`.
 - **Scoop cannot install a Nerd Font installed by hand (2026-12-09).** The owner's JetBrainsMono
   and Meslo were already in `%LOCALAPPDATA%\Microsoft\Windows\Fonts`; `scoop install
   nerd-fonts/JetBrainsMono-NF` failed copying a file an open app held, and `dots fonts` stopped.
