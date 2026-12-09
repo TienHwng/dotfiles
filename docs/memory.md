@@ -104,7 +104,7 @@ Last updated: 2026-12-09 (WezTerm + psmux on Windows).
 - **Terminal (2026-12-09):** the same chain on both OSes: terminal → tmux → shell → fastfetch.
   Linux: kitty → tmux (from `.zshrc`). Windows: **WezTerm in kitty's place only**
   (`wezterm.lua` copies kitty: Catppuccin Mocha, Meslo 11 with JetBrainsMono fallback, 0.85
-  opacity without Acrylic, which greys it, no title bar, kitty keys) → **psmux** (native tmux for
+  opacity with Acrylic blur, no title bar, kitty keys) → **psmux** (native tmux for
   Windows, winget `marlocarlo.psmux`), started by the PowerShell profile and reading the owner's
   `tmux.conf` through `~/.psmux.conf`. The first Windows attempt (2026-12-09) rebuilt tmux inside
   WezTerm (leader key, tab bar) and never used the riced tmux.conf; the owner wanted the real
@@ -338,10 +338,11 @@ PowerShell:
   screen; `wezterm.lua` sets 200. `front_end = "WebGpu"` drew the window opaque grey on Windows
   (no 0.85 opacity), so the default OpenGL stays. psmux adds a second ConPTY hop to every key;
   compare with `$env:DOTS_NO_TMUX = '1'; wezterm start` when judging lag.
-- **No frosted glass in WezTerm yet (2026-12-09).** `win32_system_backdrop` Acrylic, Mica and
-  Tabbed all came out light grey, whatever the opacity and `win32_acrylic_accent_color`: Windows
-  had `AppsUseLightTheme=1`, while `windows.yaml` wants 0 (dark), so `dots desktop-settings` had
-  not been applied. Retry Acrylic after it is (kitty's `background_blur` is the target).
+- **WezTerm blur (2026-12-09).** Plain 0.85 opacity let text in windows underneath show through
+  sharp, which the owner found hard to read: kitty blurs what is behind. So `wezterm.lua` uses
+  `win32_system_backdrop = "Acrylic"` (blur) with the 0.85 opacity. Acrylic adds a Windows tint:
+  light grey while `AppsUseLightTheme=1` (Windows had it; `windows.yaml` wants 0, applied by
+  `dots desktop-settings`). `win32_acrylic_accent_color` made no visible difference in a test.
 - **Two `tmux.exe` on Windows (2026-12-09).** The owner had installed `arndawg.tmux-windows`
   (winget, 2026-07-12) before psmux; its `tmux.exe` came first on `PATH`, so `tmux ls` inside a
   psmux session said "no server running on /tmp/psmux-<pid>/default" (it reads psmux's `$TMUX`

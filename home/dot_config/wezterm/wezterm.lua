@@ -8,7 +8,8 @@
 --   Ctrl+C copies a selection, Ctrl+F searches, Ctrl+Shift+PgUp/PgDn scroll, Ctrl+=/-/0 zoom,
 --   Ctrl+click opens links.
 -- Not available here: kitty's cursor trail (Neovim draws one with smear-cursor on Windows) and
--- kitty's blur (Windows Acrylic tints the window flat grey instead).
+-- the exact colour of kitty's blur: Windows Acrylic adds its own tint (light while Windows apps
+-- use light mode).
 
 local wezterm = require("wezterm")
 local act = wezterm.action
@@ -25,6 +26,10 @@ config.font = wezterm.font_with_fallback({
 config.font_size = 11.0
 config.default_cursor_style = "BlinkingBar"
 config.window_background_opacity = 0.85
+-- Blur what is behind the window, like kitty's background_blur, so text in a window underneath
+-- does not show through. Plain opacity without it showed that text sharp and hard to read.
+config.win32_system_backdrop = "Acrylic"
+config.win32_acrylic_accent_color = "#11111b"
 config.macos_window_background_blur = 20
 -- Start at a size fastfetch fits in: the first pane prints before the window can be resized
 config.initial_cols = 140
