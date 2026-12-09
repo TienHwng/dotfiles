@@ -391,6 +391,11 @@ PowerShell:
   (`%APPDATA%\powershell\Community\Terminal-Icons\*.xml`) on every import; one came out
   half-written (2026-12-09 23:17) and every shell then failed with "Import-Clixml: Element 'En'
   ... was not found". The profile deletes the cache and imports again when the import fails.
+- **psmux warns about tmux-only options (2026-12-10).** psmux reads the Linux `tmux.conf` and
+  printed 8 "unknown option" warnings at every start (`terminal-features`, `extended-keys`,
+  `display-panes-*`, `menu-*`; also logged in `~/.psmux/config-warnings.log`). psmux ignores
+  `set -q`, but honours `%if`: those lines sit in `%if "#{m:*psmux*,#{socket_path}}"` / `%else`
+  blocks (psmux's socket is under `~/.psmux`). Put any new tmux-only option in such a block.
 - **Two `tmux.exe` on Windows (2026-12-09).** The owner had installed `arndawg.tmux-windows`
   (winget, 2026-07-12) before psmux; its `tmux.exe` came first on `PATH`, so `tmux ls` inside a
   psmux session said "no server running on /tmp/psmux-<pid>/default" (it reads psmux's `$TMUX`
