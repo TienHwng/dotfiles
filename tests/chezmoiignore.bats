@@ -19,6 +19,10 @@ managed_for_os() {
   [[ "$output" == *'.config/nvim/init.lua'* ]]
   [[ "$output" == *'.gitconfig'* ]]
   [[ "$output" == *'.config/powershell/profile.ps1'* ]]
+  # psmux reads the Linux tmux.conf through .psmux.conf; fastfetch shares its config
+  [[ "$output" == *'.config/tmux/tmux.conf'* ]]
+  [[ "$output" == *'.psmux.conf'* ]]
+  [[ "$output" == *'.config/fastfetch/config.jsonc'* ]]
 
   local linux_only
   for linux_only in .zshrc .oh-my-zsh .config/fontconfig .config/kitty .config/hypr .config/kwinrc \
@@ -43,4 +47,6 @@ managed_for_os() {
   [[ "$output" == *'.config/nvim/init.lua'* ]]
   [[ "$output" == *'.local/bin/dots'* ]]
   [[ "$output" != *'.config/powershell'* ]]
+  [[ "$output" != *'.psmux.conf'* ]]
+  [[ "$output" == *'.config/tmux/tmux.conf'* ]]
 }

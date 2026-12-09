@@ -61,10 +61,13 @@ packages:
     - name: github-cli
       arch: github-cli
       scoop: gh
+    # tmux on Windows is psmux, a native tmux that reads the same tmux.conf (through ~/.psmux.conf);
+    # from winget because Scoop has it only in the project's own bucket
     - name: tmux
       arch: tmux
       apt: tmux
       brew: tmux
+      winget: marlocarlo.psmux
     - name: zsh
       arch: zsh
       apt: zsh
@@ -352,3 +355,6 @@ packages:
   # (Linux: release archive; Windows: Scoop nerd-fonts/<name>-NF)
   nerdFonts:
     - JetBrainsMono
+    # MesloLGS Nerd Font Mono, the terminal font (kitty, WezTerm); JetBrainsMono is its fallback
+    # for the Vietnamese letters Meslo lacks
+    - Meslo

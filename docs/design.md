@@ -20,7 +20,7 @@ These decisions were made with the owner. Do not change them without asking.
 | Windows usage | Admin rights; also used for gaming. Game launchers (e.g. Steam) are installed from the manifest; signing in is a manual checklist item; game saves are personal data and out of scope. |
 | Editors | VS Code only, with its own Settings Sync; its settings are not in the repository. Cursor is not used. |
 | Prompt | oh-my-posh on zsh and PowerShell 7, one theme for both (today the built-in `montys`). |
-| Terminal | Linux: kitty + tmux. Windows: WezTerm (decided 2026-12-09), configured to look and behave like kitty + tmux: tmux does not run natively on Windows, so WezTerm's tabs, panes, leader key and status bar stand in for it. Windows Terminal stays installed (the *Sync now* button opens it); its settings are not managed. |
+| Terminal | Same chain on both OSes: terminal → tmux → shell → fastfetch in the first pane. Linux: kitty → tmux (`.zshrc` starts it) → zsh. Windows: WezTerm (decided 2026-12-09) in kitty's place only (`wezterm.lua` copies `kitty.conf` and `mapping.conf`) → psmux, a native tmux for Windows (winget `marlocarlo.psmux`, the manifest's `tmux` entry), started by the PowerShell profile and reading the same `~/.config/tmux/tmux.conf` through `~/.psmux.conf` → pwsh. `.config/tmux` and `.config/fastfetch` are deployed on both OSes. Windows Terminal stays installed (the *Sync now* button opens it); its settings are not managed. |
 | Packages | One manifest with per-OS name mapping for cross-platform apps; niche apps in per-manager lists. Windows uses **winget** (GUI/system apps) and **Scoop** (CLI tools, Nerd Fonts). No Chocolatey. |
 | Windows OS settings | Registry tweaks, debloat/privacy, CLI tools and fonts, NVIDIA and ASUS tools. |
 | Interaction | Step-by-step with confirmation, driven by a terminal UI (TUI). |
@@ -280,9 +280,12 @@ Rules:
   to `profile.ps1.bak-<timestamp>` first. The shared profile defines the `dots` function. That profile starts oh-my-posh with the same theme
   name as `.zshrc` (`OMP_THEME_NAME`, default `montys`), then (each only when present)
   Terminal-Icons, PSReadLine predictions in a list with Tab menu completion, Catppuccin Mocha
-  colours for PSReadLine and `$PSStyle`, and fastfetch in a console host (in WezTerm only in a
-  window's first pane, which `wezterm.lua` marks with `DOTS_FASTFETCH=1`; the profile also
-  reports the current folder to WezTerm with OSC 7 from `LocationChangedAction`). The modules come from
+  colours for PSReadLine and `$PSStyle`, and fastfetch. Like `.zshrc`, an interactive pwsh in
+  WezTerm (`TERM_PROGRAM=WezTerm`, not inside psmux, not over SSH, no `DOTS_NO_TMUX`) first starts
+  `psmux new-session -c <folder> -e DOTS_FASTFETCH=1 ; set-option destroy-unattached on` and exits
+  with it; fastfetch then runs in the session's first pane (`DOTS_FASTFETCH`, cleared from the
+  session) with a chafa logo, since the console host drops image escapes, and in any window outside
+  psmux. The profile also reports the current folder with OSC 7 from `LocationChangedAction`. The modules come from
   the manifest's `psModules`, fastfetch from the manifest (Scoop on Windows; moved in from the owner's hand-made
   `Microsoft.PowerShell_profile.ps1` on 2026-10-29; the shell-setup step still warns while that file
   exists).

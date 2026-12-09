@@ -16,7 +16,9 @@ mock_package_tools() {
   mkdir -p "$mock_bin"
   printf '#!/usr/bin/env bash\nexit 0\n' >"$mock_bin/pacman"
   printf '#!/usr/bin/env bash\ntouch %q\n' "$paru_marker" >"$mock_bin/paru"
-  chmod +x "$mock_bin/pacman" "$mock_bin/paru"
+  # No system fonts: the font step must not depend on what this machine has installed
+  printf '#!/usr/bin/env bash\nexit 0\n' >"$mock_bin/fc-list"
+  chmod +x "$mock_bin/pacman" "$mock_bin/paru" "$mock_bin/fc-list"
 }
 
 @test "dots help lists every command and unknown commands fail" {

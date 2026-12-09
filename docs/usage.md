@@ -218,24 +218,23 @@ Change the data, commit (or let `dots capture` do it), and the matching step app
 | pacman options | `root/etc/pacman.d/dots.conf` | `system-settings` |
 | Your Git name and email | `~/.config/chezmoi/chezmoi.toml` (local, never committed) | `git-config` |
 
-### The terminal on Windows (WezTerm)
+### The terminal on Windows (WezTerm + psmux)
 
-On Windows, WezTerm stands in for kitty + tmux (`home/dot_config/wezterm/wezterm.lua`, applied
-by `dotfiles`; it reloads by itself when the file changes). Same look as kitty and the same keys
-as tmux, with the leader `Ctrl+A` in place of the tmux prefix:
+Windows runs the same chain as Linux, with WezTerm in kitty's place: WezTerm opens pwsh, the
+PowerShell profile starts psmux (tmux for Windows) with your `tmux.conf`, and fastfetch shows in
+the first pane. So the tmux keys, bar and `Ctrl+h/j/k/l` between Neovim and panes are the same as
+on Linux (prefix `Ctrl+A`). WezTerm itself only has kitty's keys:
 
 | Keys | Does |
 |---|---|
-| `Ctrl+A` then `\|` / `-` | split right / down |
-| `Ctrl+A` then `h` `j` `k` `l` | resize the pane (keep pressing to repeat) |
-| `Ctrl+A` then arrows | move to the pane in that direction |
-| `Ctrl+A` then `m` (or `z`) | zoom the pane |
-| `Ctrl+A` then `c`, `1`..`9`, `n`/`p`, `Tab` | new tab, go to tab N, next/previous, last tab |
-| `Ctrl+A` then `,` | rename the tab |
-| `Ctrl+A` then `[` | copy mode (vi keys: `v` select, `Ctrl+V` block, `y` copy) |
-| `Ctrl+A` then `x` / `r` | close the pane / reload the config |
-| `Ctrl+C` / `Ctrl+F` / `Ctrl+=` `-` `0` | copy the selection (else interrupt) / search / font size |
+| `Ctrl+C` | copy the selection, else interrupt |
+| `Ctrl+F` | search the scrollback |
+| `Ctrl+Shift+PgUp` / `PgDn` | scroll a page |
+| `Ctrl+=` `-` `0` | font size |
 | `Ctrl`+click | open a link |
+
+`$env:DOTS_NO_TMUX = 1` before starting WezTerm (or in a WezTerm `set_environment_variables`)
+gives a plain pwsh without psmux.
 
 ---
 
@@ -250,6 +249,7 @@ as tmux, with the leader `Ctrl+A` in place of the tmux prefix:
 | `DOTFILES_PLATFORM` | Override the detected package platform (`arch`, `apt`, `brew`). |
 | `DOTFILES_BACKUP_DIR` | Default destination of `dots backup`. |
 | `TERMINAL` | Terminal the *Sync now* button opens on Linux (default kitty, then konsole). |
+| `DOTS_NO_TMUX=1` | kitty (zsh) or WezTerm (pwsh) opens a plain shell instead of tmux / psmux. |
 
 ---
 

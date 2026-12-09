@@ -32,7 +32,7 @@ Describe 'Get-ManifestList' {
         $winget | Should -Not -Contain 'ripgrep'
         $scoop | Should -Contain 'ripgrep'
         $scoop | Should -Contain 'oh-my-posh'
-        @(Get-ManifestList 'nerdFonts') | Should -Be @('JetBrainsMono')
+        @(Get-ManifestList 'nerdFonts') | Should -Be @('JetBrainsMono', 'Meslo')
         @(Get-ManifestList 'psModules') | Should -Contain 'Terminal-Icons'
     }
 

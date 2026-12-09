@@ -4,6 +4,27 @@
 # Terminal-Icons and Catppuccin come from the manifest (psModules), fastfetch from Scoop;
 # each part is skipped while its module or command is missing.
 
+# An interactive console shell: not VS Code's host, not `pwsh -File/-Command` (scripts load this
+# profile too unless they pass -NoProfile)
+$dotsInteractive = $Host.Name -eq 'ConsoleHost' -and -not (
+    [Environment]::GetCommandLineArgs() | Where-Object { $_ -match '^-(c|command|f|file|e|ec|encodedcommand|noninteractive)$' }
+)
+
+# tmux on WezTerm startup, as .zshrc does it on kitty: each WezTerm window opens its own session
+# of psmux (the native tmux for Windows, reading the same tmux.conf through ~/.psmux.conf) in the
+# current folder, gone when the window closes. Skipped inside psmux, over SSH, outside WezTerm,
+# and for a plain shell: DOTS_NO_TMUX=1. It comes first so this outer pwsh loads nothing else;
+# if psmux fails, the shell stays.
+if ($dotsInteractive -and $env:TERM_PROGRAM -eq 'WezTerm' -and -not $env:TMUX -and
+    -not $env:SSH_CONNECTION -and -not $env:DOTS_NO_TMUX -and
+    (Get-Command psmux -ErrorAction SilentlyContinue)) {
+    psmux new-session -c (Get-Location).ProviderPath -e DOTS_FASTFETCH=1 ';' set-option destroy-unattached on
+    # Leave like zsh's exec: `exit` in a profile only stops the profile script
+    if ($LASTEXITCODE -eq 0) {
+        [Environment]::Exit(0)
+    }
+}
+
 # The dots CLI lives in the repository
 function dots {
     & '{{ joinPath .chezmoi.workingTree "scripts" "windows" "dots.ps1" | replace "'" "''" }}' @args
@@ -80,10 +101,10 @@ if ((Get-Module PSReadLine) -and (Get-Module -ListAvailable -Name Catppuccin)) {
     }
 }
 
-# WezTerm: report the current folder (OSC 7) at start and after every cd, so the bar shows it
-# and new tabs and splits open there. A location hook, not a prompt wrapper: wrapping the
-# oh-my-posh prompt would hide the last command's status from it.
-if ($env:WEZTERM_PANE -and $ExecutionContext.SessionState.InvokeCommand.PSObject.Properties['LocationChangedAction']) {
+# WezTerm and psmux: report the current folder (OSC 7) at start and after every cd, so new panes
+# open there. A location hook, not a prompt wrapper: wrapping the oh-my-posh prompt would hide the
+# last command's status from it.
+if (($env:WEZTERM_PANE -or $env:TMUX) -and $ExecutionContext.SessionState.InvokeCommand.PSObject.Properties['LocationChangedAction']) {
     function global:Send-WezTermDirectory {
         $location = $ExecutionContext.SessionState.Path.CurrentLocation
         if ($location.Provider.Name -eq 'FileSystem') {
@@ -96,12 +117,27 @@ if ($env:WEZTERM_PANE -and $ExecutionContext.SessionState.InvokeCommand.PSObject
     Send-WezTermDirectory
 }
 
-# fastfetch once per terminal window: in WezTerm only the window's first pane has
-# DOTS_FASTFETCH=1 (wezterm.lua); it is cleared so a pwsh started inside stays quiet.
-# Other terminals always show it.
-$showFastfetch = if ($env:WEZTERM_PANE) { $env:DOTS_FASTFETCH -eq '1' } else { $true }
-Remove-Item Env:\DOTS_FASTFETCH -ErrorAction SilentlyContinue
-if ($showFastfetch -and $Host.Name -eq 'ConsoleHost' -and (Get-Command fastfetch -ErrorAction SilentlyContinue)) {
-    fastfetch
+# fastfetch, as .zshrc does it: in the first pane of a psmux session that WezTerm opened
+# (DOTS_FASTFETCH, then cleared from the session so later panes stay quiet), and in any terminal
+# window outside psmux. The logo is centred on the info block: the padding above it is half the
+# difference between the info lines and the 18 logo rows (logo.height in config.jsonc). Inside
+# psmux the Windows console host drops image escapes, so the logo is drawn with chafa (fastfetch
+# shows its built-in logo when its chafa library is missing).
+$showFastfetch = if ($env:TMUX) { $env:DOTS_FASTFETCH -eq '1' } else { $true }
+if ($env:DOTS_FASTFETCH) {
+    Remove-Item Env:\DOTS_FASTFETCH -ErrorAction SilentlyContinue
+    if ($env:TMUX -and (Get-Command psmux -ErrorAction SilentlyContinue)) {
+        psmux set-environment -u DOTS_FASTFETCH 2>$null
+    }
 }
-Remove-Variable showFastfetch
+if ($showFastfetch -and $dotsInteractive -and -not $env:SSH_CONNECTION -and (Get-Command fastfetch -ErrorAction SilentlyContinue)) {
+    $fastfetchArgs = @()
+    if ($env:TMUX) {
+        $fastfetchArgs = @('--logo-type', 'chafa')
+    }
+    $infoLines = @(fastfetch --logo none 2>$null).Count
+    $logoPad = if ($infoLines -gt 18) { [Math]::Floor(($infoLines - 18) / 2) } else { 0 }
+    fastfetch @fastfetchArgs --logo-padding-top $logoPad
+    Remove-Variable fastfetchArgs, infoLines, logoPad
+}
+Remove-Variable showFastfetch, dotsInteractive

@@ -76,6 +76,12 @@ Then they open Claude Code in that folder. From there:
    - `git-config`, `github-login`: `gh auth login` over HTTPS. Bitwarden is optional for now (PoC-3 is
      deferred); if the owner skips it, the github-login step warns and continues.
    - `fonts`, `shell-setup` (`XDG_CONFIG_HOME`, profile stub), `dotfiles`.
+   - Terminal check (2026-12-09): `apps` installs psmux (winget `marlocarlo.psmux`), `fonts`
+     installs Meslo. Open WezTerm: it should start psmux with the Linux tmux bar on top and
+     fastfetch in the first pane; `Ctrl+A |` splits, `Ctrl+h/j/k/l` crosses Neovim splits and
+     panes. To check: psmux's `config-warnings.log` for
+     tmux.conf lines psmux ignores; whether the fastfetch logo draws (chafa) inside psmux; that
+     smart-splits finds `tmux.exe` (psmux ships it). Not tested on Windows yet.
    - `desktop-settings`: HKCU values from `home/.chezmoidata/windows.yaml` (file extensions, hidden
      files, dark apps); Explorer restarts.
    - `wallpaper`: clones the private `TienHwng/wallpapers` into `~\Pictures\wallpapers` through the gh

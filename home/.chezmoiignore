@@ -1,17 +1,16 @@
 *.md
 
-{{- /* Linux-only targets: shell, terminal, compositor, KDE, and the system instance config */}}
+{{- /* Linux-only targets: shell, terminal, compositor, KDE, and the system instance config.
+       tmux.conf and fastfetch are shared: on Windows psmux reads the same tmux.conf */}}
 {{- if ne .chezmoi.os "linux" }}
 .zshrc
 .oh-my-zsh
 .config/chezmoi-root
 .config/environment.d
-.config/fastfetch
 .config/fontconfig
 .config/hypr
 .config/kitty
 .config/systemd
-.config/tmux
 {{- end }}
 
 {{- /* KDE *rc files are managed per key from .chezmoidata/kde.yaml (dots desktop-settings step);
@@ -33,6 +32,7 @@
 
 {{- /* Windows-only targets */}}
 {{- if ne .chezmoi.os "windows" }}
+.psmux.conf
 AppData
 Documents/PowerShell
 .config/powershell

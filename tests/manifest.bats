@@ -54,7 +54,7 @@ manifest_list() {
 
   run manifest_list nerdFonts
   [ "$status" -eq 0 ]
-  [ "$output" = 'JetBrainsMono' ]
+  [ "$output" = $'JetBrainsMono\nMeslo' ]
 }
 
 @test "headless machines skip GUI entries" {
@@ -141,10 +141,17 @@ EOF
   [ "$output" = 'leftover-app' ]
 }
 
-@test "font dry-run reads Nerd Fonts from the manifest" {
+@test "font dry-run reads Nerd Fonts from the manifest and skips system fonts" {
   command -v chezmoi >/dev/null || skip 'chezmoi is not installed'
+  mock_bin="$BATS_TEST_TMPDIR/bin"
+  mkdir -p "$mock_bin"
+  # fontconfig knows Meslo from a distribution package, not JetBrainsMono
+  printf '#!/usr/bin/env bash\nprintf "MesloLGS Nerd Font Mono\\nDejaVu Sans\\n"\n' >"$mock_bin/fc-list"
+  chmod +x "$mock_bin/fc-list"
 
-  run "$PROJECT_ROOT/scripts/unix/install-fonts.sh" --dry-run
+  run env PATH="$mock_bin:$PATH" "$PROJECT_ROOT/scripts/unix/install-fonts.sh" --dry-run
   [ "$status" -eq 0 ]
   [[ "$output" == *'install Nerd Font JetBrainsMono'* ]]
+  [[ "$output" == *'Meslo is already installed (system font)'* ]]
+  [[ "$output" != *'install Nerd Font Meslo'* ]]
 }

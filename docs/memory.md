@@ -11,7 +11,7 @@ the date when it matters. Remove what stops being true. Do not store secrets or 
 identity beyond what is already public in the repository. Current next steps belong in
 [handoff.md](handoff.md) and [roadmap.md](roadmap.md), not here.
 
-Last updated: 2026-12-09 (WezTerm on Windows).
+Last updated: 2026-12-09 (WezTerm + psmux on Windows).
 
 ---
 
@@ -101,13 +101,15 @@ Last updated: 2026-12-09 (WezTerm on Windows).
   `vendor:` (Armoury Crate only on ASUS).
 - **Shells and tools:** PowerShell 7 on Windows (scripts still run on 5.1), oh-my-posh theme
   `montys` on both OSes, no Cursor, VS Code with its own sync.
-- **Terminal (2026-12-09):** kitty + tmux on Linux; **WezTerm on Windows**, chosen over
-  Alacritty because tmux does not run natively on Windows and Alacritty has no tabs, splits or
-  bar. `home/dot_config/wezterm/wezterm.lua` copies kitty (Catppuccin Mocha, Meslo 11 with
-  JetBrainsMono fallback, 0.85 opacity without Acrylic, which greys it, no title bar, kitty keys) and tmux (leader
-  Ctrl+A with the same keys, slanted Catppuccin bar on top). No cursor trail in WezTerm.
-  Windows Terminal stays installed for the *Sync now* button. Meslo on Windows was installed
-  by hand, not from the manifest; WezTerm falls back to JetBrainsMono without it.
+- **Terminal (2026-12-09):** the same chain on both OSes: terminal → tmux → shell → fastfetch.
+  Linux: kitty → tmux (from `.zshrc`). Windows: **WezTerm in kitty's place only**
+  (`wezterm.lua` copies kitty: Catppuccin Mocha, Meslo 11 with JetBrainsMono fallback, 0.85
+  opacity without Acrylic, which greys it, no title bar, kitty keys) → **psmux** (native tmux for
+  Windows, winget `marlocarlo.psmux`), started by the PowerShell profile and reading the owner's
+  `tmux.conf` through `~/.psmux.conf`. The first Windows attempt (2026-12-09) rebuilt tmux inside
+  WezTerm (leader key, tab bar) and never used the riced tmux.conf; the owner wanted the real
+  one. Meslo is in `nerdFonts` for both OSes. No cursor trail in WezTerm. Windows Terminal stays
+  installed for the *Sync now* button.
 - **Neovim: LazyVim (2026-12-08)**, replacing an untouched kickstart.nvim that broke on any
   plugin update and configured only Lua. `home/dot_config/nvim` is the LazyVim starter; extras
   are listed in the tracked `lazyvim.json` (`:LazyExtras` edits it through the symlink), and
