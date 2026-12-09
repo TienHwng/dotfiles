@@ -5,10 +5,14 @@
 # each part is skipped while its module or command is missing.
 
 # An interactive console shell: not VS Code's host, not `pwsh -File/-Command` (scripts load this
-# profile too unless they pass -NoProfile)
-$dotsInteractive = $Host.Name -eq 'ConsoleHost' -and -not (
-    [Environment]::GetCommandLineArgs() | Where-Object { $_ -match '^-(c|command|f|file|e|ec|encodedcommand|noninteractive)$' }
+# profile too unless they pass -NoProfile). `-NoExit -Command` stays interactive: psmux starts
+# every pane's shell that way and dot-sources this profile from the command.
+$dotsArgs = [Environment]::GetCommandLineArgs()
+$dotsInteractive = $Host.Name -eq 'ConsoleHost' -and (
+    ($dotsArgs | Where-Object { $_ -match '^-noe(x|xi|xit)?$' }) -or
+    -not ($dotsArgs | Where-Object { $_ -match '^-(c|command|f|file|e|ec|encodedcommand|noninteractive)$' })
 )
+Remove-Variable dotsArgs
 
 # tmux on WezTerm startup, as .zshrc does it on kitty: each WezTerm window opens its own session
 # of psmux (the native tmux for Windows, reading the same tmux.conf through ~/.psmux.conf) in the
@@ -43,8 +47,19 @@ if (Get-Command oh-my-posh -ErrorAction SilentlyContinue) {
     Remove-Variable ompTheme
 }
 
+# Terminal-Icons rewrites its theme cache (%APPDATA%\powershell\Community\Terminal-Icons\*.xml) on
+# every import, so two shells starting at once can leave a half-written file, and every later
+# import fails ("Import-Clixml: Element 'En' ... was not found"). The files are only a cache:
+# remove them and import again, which writes them anew.
 if (Get-Module -ListAvailable -Name Terminal-Icons) {
-    Import-Module Terminal-Icons
+    try {
+        Import-Module Terminal-Icons -ErrorAction Stop
+    } catch {
+        $iconCache = Join-Path $env:APPDATA 'powershell\Community\Terminal-Icons'
+        Remove-Item -Path (Join-Path $iconCache '*.xml') -ErrorAction SilentlyContinue
+        Import-Module Terminal-Icons -ErrorAction SilentlyContinue
+        Remove-Variable iconCache
+    }
 }
 
 # Predictions from history and plugins in a list, Tab cycles through a menu

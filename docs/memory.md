@@ -352,6 +352,13 @@ PowerShell:
   delete them and install again. The language servers were never installed by
   mason-lspconfig on Windows; they were installed through `mason-registry` (bashls, clangd,
   jsonls, marksman, pyright, ruff, taplo, texlab, verible, yamlls; verible has a Windows build).
+- **psmux panes load the profile from `-Command` (2026-12-09).** psmux starts each pane as
+  `pwsh -NoProfile -NoExit -Command "... . $PROFILE.CurrentUserAllHosts ..."`, so a check for
+  `-Command` in the arguments took every pane for a script and skipped fastfetch. The profile
+  counts `-NoExit` as interactive. Terminal-Icons rewrites its cache
+  (`%APPDATA%\powershell\Community\Terminal-Icons\*.xml`) on every import; one came out
+  half-written (2026-12-09 23:17) and every shell then failed with "Import-Clixml: Element 'En'
+  ... was not found". The profile deletes the cache and imports again when the import fails.
 - **Two `tmux.exe` on Windows (2026-12-09).** The owner had installed `arndawg.tmux-windows`
   (winget, 2026-07-12) before psmux; its `tmux.exe` came first on `PATH`, so `tmux ls` inside a
   psmux session said "no server running on /tmp/psmux-<pid>/default" (it reads psmux's `$TMUX`
