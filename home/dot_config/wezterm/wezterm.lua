@@ -2,7 +2,7 @@
 -- The Windows counterpart of kitty + tmux on CachyOS (home/dot_config/kitty, home/dot_config/tmux):
 -- tmux does not run natively on Windows, so WezTerm's own tabs, panes and leader key play its part.
 --   kitty: Catppuccin Mocha, MesloLGS Nerd Font Mono 11 with JetBrainsMono for the Vietnamese
---          letters Meslo lacks, 0.85 opacity with blur, no title bar, beam cursor, padding 10,
+--          letters Meslo lacks, 0.85 opacity, no title bar, beam cursor, padding 10,
 --          Ctrl+C copies a selection, Ctrl+F searches, Ctrl+=/-/0 zoom, Ctrl+click opens links.
 --   tmux:  leader Ctrl+A, | and - split, h/j/k/l resize (repeatable), m zooms, Tab last tab,
 --          c new tab, [ copy mode (vi keys), r reloads; the bar sits on top with slanted
@@ -56,9 +56,13 @@ config.font = wezterm.font_with_fallback({
 })
 config.font_size = 11.0
 config.default_cursor_style = "BlinkingBar"
+-- Plain opacity, no Windows Acrylic: Acrylic tints the window flat grey and hides the wallpaper,
+-- while kitty's light blur still shows it
 config.window_background_opacity = 0.85
-config.win32_system_backdrop = "Acrylic"
 config.macos_window_background_blur = 20
+-- Start at a size fastfetch fits in: the first pane prints before the window can be resized
+config.initial_cols = 140
+config.initial_rows = 38
 config.window_decorations = "RESIZE"
 config.window_padding = { left = 10, right = 10, top = 10, bottom = 10 }
 config.window_close_confirmation = "NeverPrompt"

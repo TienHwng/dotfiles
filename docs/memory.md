@@ -104,7 +104,7 @@ Last updated: 2026-12-09 (WezTerm on Windows).
 - **Terminal (2026-12-09):** kitty + tmux on Linux; **WezTerm on Windows**, chosen over
   Alacritty because tmux does not run natively on Windows and Alacritty has no tabs, splits or
   bar. `home/dot_config/wezterm/wezterm.lua` copies kitty (Catppuccin Mocha, Meslo 11 with
-  JetBrainsMono fallback, 0.85 opacity + Acrylic, no title bar, kitty keys) and tmux (leader
+  JetBrainsMono fallback, 0.85 opacity without Acrylic, which greys it, no title bar, kitty keys) and tmux (leader
   Ctrl+A with the same keys, slanted Catppuccin bar on top). No cursor trail in WezTerm.
   Windows Terminal stays installed for the *Sync now* button. Meslo on Windows was installed
   by hand, not from the manifest; WezTerm falls back to JetBrainsMono without it.
