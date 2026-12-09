@@ -70,4 +70,12 @@ return {
       presets = { lsp_doc_border = true },
     },
   },
+
+  -- Side panels (neo-tree, outline...) open at once. edgy's default slide (30 fps, 120 cells a
+  -- second) took 0.3 s and looked like lag; sped up to 0.05 s it looked no different from none
+  {
+    "folke/edgy.nvim",
+    optional = true,
+    opts = { animate = { enabled = false } },
+  },
 }

@@ -113,7 +113,8 @@ Last updated: 2026-12-09 (WezTerm on Windows).
   are listed in the tracked `lazyvim.json` (`:LazyExtras` edits it through the symlink), and
   `lua/config/lazy.lua` explains why each is on. Extras: lang python, clangd, tex, markdown,
   yaml, json, toml, git; `ui.edgy`; `editor.neo-tree` (file tree with Files/Buffers/Git tabs, in
-  edgy's left panel, replacing `snacks.explorer`); `dap.core` (debugpy, codelldb);
+  edgy's left panel, replacing `snacks.explorer`; edgy's slide animation is off in `ui.lua`: the
+  30 fps default felt like lag, and sped up it looked no different from none); `dap.core` (debugpy, codelldb);
   `editor.harpoon2`; `coding.luasnip` (LaTeX snippets in `luasnippets/tex.lua`: math ones fire
   only inside math, detected by vimtex, and not after a `\`; autosnippets on in
   `lua/plugins/luasnip.lua`; `mk`/`dm` stay off in verbatim, listings and `\texttt{}`);

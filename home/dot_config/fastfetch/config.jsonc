@@ -269,6 +269,7 @@
         {
             "type": "users",
             "myselfOnly": true,                               // Only show current user
+            "format": "{name} · {login-time~0,16}",            // no session (tmux adds its pane id), no seconds: fits the box
             "keyIcon": "",
             "key": "║{#magenta}│ {icon}  Login     │{$4}│{#keys}║{$2}"
         },
