@@ -135,51 +135,29 @@ if (($env:WEZTERM_PANE -or $env:TMUX) -and $ExecutionContext.SessionState.Invoke
 # fastfetch, as .zshrc does it: in the first pane of a psmux session that WezTerm opened
 # (DOTS_FASTFETCH, then cleared from the session so later panes stay quiet), and in any terminal
 # window outside psmux. The logo is centred on the info block: the padding above it is half the
-# difference between the info lines and the 18 logo rows (logo.height in config.jsonc). Inside
-# psmux the Windows console host drops image escapes, so chafa.exe (Scoop) draws the logo from
-# config.jsonc as coloured text, which fastfetch prints as a raw file; fastfetch's own chafa
-# support needs a libchafa DLL its Windows build does not ship. Without chafa: the built-in logo.
-# Draws logo.source from config.jsonc with chafa into a temporary file; returns the fastfetch
-# arguments for it, or nothing when chafa, the config or the picture is missing
-function Set-DotsChafaLogo {
-    param([int]$Rows)
-    if (-not (Get-Command chafa -ErrorAction SilentlyContinue)) {
-        return
-    }
+# difference between the info lines and the logo rows.
+#
+# Inside psmux the logo is ASCII art, not the picture in config.jsonc: the inbox console host
+# under every pane drops image escapes, and psmux 3.4.0 cannot draw sixel. psmux's main branch
+# can (sixel on, conpty-host auto); see docs/handoff.md. The art lives in
+# ~/.config/fastfetch/logo/ascii/<name>.txt, picked by DOTS_FASTFETCH_LOGO (default kuro); its
+# $1..$9 are the Catppuccin Mocha colours below.
+# Returns @{ Args; Rows } for the ASCII logo, or nothing when the file is missing
+function Get-DotsAsciiLogo {
     $configDir = if ($env:XDG_CONFIG_HOME) { $env:XDG_CONFIG_HOME } else { Join-Path $HOME '.config' }
-    $config = Join-Path $configDir 'fastfetch\config.jsonc'
-    if (-not (Test-Path -LiteralPath $config)) {
+    $name = if ($env:DOTS_FASTFETCH_LOGO) { $env:DOTS_FASTFETCH_LOGO } else { 'kuro' }
+    $file = Join-Path $configDir "fastfetch\logo\ascii\$name.txt"
+    if (-not (Test-Path -LiteralPath $file)) {
         return
     }
-    try {
-        $source = (Get-Content -Raw -LiteralPath $config | ConvertFrom-Json).logo.source
-    } catch {
-        return
+    # mauve, pink, blue, sapphire, lavender, peach, yellow, text, overlay
+    $palette = @('203;166;247', '245;194;231', '137;180;250', '116;199;236', '180;190;254',
+        '250;179;135', '249;226;175', '205;214;244', '108;112;134')
+    $logoArgs = @('--logo-type', 'file', '--logo', $file)
+    for ($i = 0; $i -lt $palette.Count; $i++) {
+        $logoArgs += @("--logo-color-$($i + 1)", "38;2;$($palette[$i])")
     }
-    if (-not $source) {
-        return
-    }
-    $source = $source -replace '^~', $HOME
-    if (-not (Test-Path -LiteralPath $source)) {
-        return
-    }
-    # chafa writes UTF-8; PowerShell decodes a native command's output with the console's code
-    # page (437 in a psmux pane), which turned the block characters into "Γûê"
-    $encoding = [Console]::OutputEncoding
-    try {
-        [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
-        $art = @(chafa --format symbols --symbols block --colors full --polite on --animate off --size "$($Rows * 3)x$Rows" $source 2>$null)
-    } finally {
-        [Console]::OutputEncoding = $encoding
-    }
-    if ($LASTEXITCODE -ne 0 -or $art.Count -eq 0) {
-        return
-    }
-    $esc = [char]27
-    $width = ($art | ForEach-Object { ($_ -replace "$esc\[[0-9;?]*[A-Za-z]", '').Length } | Measure-Object -Maximum).Maximum
-    $file = Join-Path ([IO.Path]::GetTempPath()) 'dots-fastfetch-logo.txt'
-    [IO.File]::WriteAllText($file, ($art -join "`n") + "$esc[0m")
-    , @('--logo-type', 'file-raw', '--logo', $file, '--logo-width', $width, '--logo-height', $art.Count)
+    @{ Args = $logoArgs; Rows = @(Get-Content -LiteralPath $file).Count }
 }
 
 $showFastfetch = if ($env:TMUX) { $env:DOTS_FASTFETCH -eq '1' } else { $true }
@@ -190,16 +168,18 @@ if ($env:DOTS_FASTFETCH) {
     }
 }
 if ($showFastfetch -and $dotsInteractive -and -not $env:SSH_CONNECTION -and (Get-Command fastfetch -ErrorAction SilentlyContinue)) {
-    $fastfetchArgs = @()
-    $logoRows = 18
+    # logo.height in config.jsonc
+    $logo = @{ Args = @(); Rows = 18 }
     if ($env:TMUX) {
-        $fastfetchArgs = @('--logo-type', 'builtin')
-        Set-DotsChafaLogo -Rows $logoRows | ForEach-Object { $fastfetchArgs = $_ }
+        $ascii = Get-DotsAsciiLogo
+        $logo = if ($ascii) { $ascii } else { @{ Args = @('--logo-type', 'builtin'); Rows = 18 } }
+        Remove-Variable ascii
     }
     $infoLines = @(fastfetch --logo none 2>$null).Count
-    $logoPad = if ($infoLines -gt $logoRows) { [Math]::Floor(($infoLines - $logoRows) / 2) } else { 0 }
-    fastfetch @fastfetchArgs --logo-padding-top $logoPad
-    Remove-Variable fastfetchArgs, logoRows, infoLines, logoPad
+    $logoPad = if ($infoLines -gt $logo.Rows) { [Math]::Floor(($infoLines - $logo.Rows) / 2) } else { 0 }
+    $logoArgs = $logo.Args
+    fastfetch @logoArgs --logo-padding-top $logoPad
+    Remove-Variable logo, logoArgs, infoLines, logoPad
 }
 Remove-Variable showFastfetch, dotsInteractive
-Remove-Item Function:\Set-DotsChafaLogo
+Remove-Item Function:\Get-DotsAsciiLogo

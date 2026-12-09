@@ -339,6 +339,10 @@ PowerShell:
   screen; `wezterm.lua` sets 200. `front_end = "WebGpu"` drew the window opaque grey on Windows
   (no 0.85 opacity), so the default OpenGL stays. psmux adds a second ConPTY hop to every key;
   compare with `$env:DOTS_NO_TMUX = '1'; wezterm start` when judging lag.
+- **WezTerm opacity (2026-12-10).** At kitty's 0.85 on top of Acrylic nothing behind the window
+  could be made out (Acrylic blurs harder than KWin and tints); 0.7 now.
+- **No real picture inside psmux yet (2026-12-10).** The owner chose ASCII art logos
+  (`fastfetch/logo/ascii`) until a psmux release has sixel and `conpty-host`; see handoff.md.
 - **WezTerm blur (2026-12-09).** Plain 0.85 opacity let text in windows underneath show through
   sharp, which the owner found hard to read: kitty blurs what is behind. So `wezterm.lua` uses
   `win32_system_backdrop = "Acrylic"` (blur) with the 0.85 opacity. Acrylic adds a Windows tint:

@@ -222,7 +222,9 @@ Change the data, commit (or let `dots capture` do it), and the matching step app
 
 Windows runs the same chain as Linux, with WezTerm in kitty's place: WezTerm opens pwsh, the
 PowerShell profile starts psmux (tmux for Windows) with your `tmux.conf`, and fastfetch shows in
-the first pane. So the tmux keys, bar and `Ctrl+h/j/k/l` between Neovim and panes are the same as
+the first pane. Inside psmux its logo is ASCII art, since Windows cannot pass a real picture
+through psmux yet: pick it with `$env:DOTS_FASTFETCH_LOGO` (`kuro`, `night` or `hwng`, the files in
+`~/.config/fastfetch/logo/ascii`; set it in `$PROFILE` to keep it). So the tmux keys, bar and `Ctrl+h/j/k/l` between Neovim and panes are the same as
 on Linux (prefix `Ctrl+A`). WezTerm itself only has kitty's keys:
 
 | Keys | Does |

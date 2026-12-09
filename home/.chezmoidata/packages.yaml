@@ -106,8 +106,8 @@ packages:
       arch: fastfetch
       brew: fastfetch
       scoop: fastfetch
-    # Windows: draws the fastfetch logo inside psmux (the console host drops image escapes, and
-    # fastfetch's Windows build cannot load chafa as a library, so the profile runs chafa.exe)
+    # Windows: images in the terminal. The fastfetch logo inside psmux is ASCII art for now; chafa
+    # draws the real picture as sixel once psmux ships sixel (docs/handoff.md)
     - name: chafa
       scoop: chafa
     - name: gum

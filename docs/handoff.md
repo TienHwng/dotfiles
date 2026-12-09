@@ -80,7 +80,7 @@ Then they open Claude Code in that folder. From there:
      installs Meslo. Open WezTerm: it should start psmux with the Linux tmux bar on top and
      fastfetch in the first pane; `Ctrl+A |` splits, `Ctrl+h/j/k/l` crosses Neovim splits and
      panes. To check: psmux's `config-warnings.log` for
-     tmux.conf lines psmux ignores; whether the fastfetch logo draws inside psmux (the profile runs `chafa.exe` from Scoop; without it fastfetch shows its built-in logo); that
+     tmux.conf lines psmux ignores; that
      smart-splits finds `tmux.exe` (psmux ships it). Not tested on Windows yet.
    - `desktop-settings`: HKCU values from `home/.chezmoidata/windows.yaml` (file extensions, hidden
      files, dark apps); Explorer restarts.
@@ -117,9 +117,20 @@ Then they open Claude Code in that folder. From there:
    Windows build in Mason; remove it from `lua/plugins/languages.lua` on Windows if it errors.
    The debugger extra fetches debugpy and codelldb through Mason (check `:Mason`); the
    fcitx5 input method plugin is skipped on Windows by design.
-8. **Capture once for real:** `dots capture -DryRun`, then `dots capture` if something should
+8. **A real picture as the fastfetch logo inside psmux (waiting, 2026-12-10).** psmux 3.4.0
+   (winget, the latest release) cannot show images: the inbox console host under every pane
+   drops sixel. psmux's main branch can: `set -g sixel on` (or `auto`: WezTerm's DA1 lists
+   sixel) and `set -s conpty-host auto`, which hosts panes on the OpenConsole 1.25 that VS Code
+   ships (also cuts pwsh keystroke latency from about 17 ms to 3 ms; WezTerm's own OpenConsole is
+   too old). Untested here. When a release has them: add both where only psmux reads them
+   (`~/.psmux.conf` before it sources tmux.conf: `conpty-host` is psmux-only and Linux tmux would
+   reject it), and let the profile draw
+   `config.jsonc`'s picture with `chafa -f sixels` instead of the ASCII art. The owner chose to
+   wait rather than build psmux from source. The old `arndawg.tmux-windows` cannot do it either:
+   its panes also run on the inbox console host.
+9. **Capture once for real:** `dots capture -DryRun`, then `dots capture` if something should
    go back (winget/Scoop packages outside the manifest are offered too).
-9. **Record the results:** update the deferred table and phase rows in `docs/roadmap.md`, and
+10. **Record the results:** update the deferred table and phase rows in `docs/roadmap.md`, and
    section 2 of this file; commit to `main` and push. Report to the owner in Vietnamese.
 
 ## 4. Decisions already made

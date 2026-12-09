@@ -4,7 +4,7 @@
 -- Windows, with the same tmux.conf (bar, prefix Ctrl+A, keys, Ctrl+h/j/k/l with Neovim) and then
 -- fastfetch. So this file copies kitty.conf and mapping.conf and nothing of tmux:
 --   Catppuccin Mocha, MesloLGS Nerd Font Mono 11 with JetBrainsMono for the Vietnamese letters
---   Meslo lacks, 0.85 opacity, no title bar, beam cursor, padding 10, no close prompt,
+--   Meslo lacks, 0.7 opacity, no title bar, beam cursor, padding 10, no close prompt,
 --   Ctrl+C copies a selection, Ctrl+F searches, Ctrl+Shift+PgUp/PgDn scroll, Ctrl+=/-/0 zoom,
 --   Ctrl+click opens links.
 -- Not available here: kitty's cursor trail (Neovim draws one with smear-cursor on Windows) and
@@ -25,7 +25,9 @@ config.font = wezterm.font_with_fallback({
 })
 config.font_size = 11.0
 config.default_cursor_style = "BlinkingBar"
-config.window_background_opacity = 0.85
+-- 0.7, not kitty's 0.85: Acrylic blurs harder than KWin and adds its own tint, so at 0.85 nothing
+-- behind the window could be made out (2026-12-10)
+config.window_background_opacity = 0.7
 -- Blur what is behind the window, like kitty's background_blur, so text in a window underneath
 -- does not show through. Plain opacity without it showed that text sharp and hard to read.
 config.win32_system_backdrop = "Acrylic"

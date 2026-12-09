@@ -284,9 +284,10 @@ Rules:
   WezTerm (`TERM_PROGRAM=WezTerm`, not inside psmux, not over SSH, no `DOTS_NO_TMUX`) first starts
   `psmux new-session -c <folder> -e DOTS_FASTFETCH=1 ; set-option destroy-unattached on` and exits
   with it; fastfetch then runs in the session's first pane (`DOTS_FASTFETCH`, cleared from the
-  session) with its logo drawn by `chafa.exe` (Scoop) into a text file fastfetch prints raw, since the
-  console host drops image escapes and fastfetch's Windows build ships no libchafa, and in any window outside
-  psmux. The profile also reports the current folder with OSC 7 from `LocationChangedAction`. The modules come from
+  session) with an ASCII art logo (`~/.config/fastfetch/logo/ascii/<name>.txt`, `DOTS_FASTFETCH_LOGO`,
+  default `kuro`, coloured Catppuccin Mocha by the profile), since the console host under every pane
+  drops image escapes and psmux 3.4.0 draws no sixel, and in any window outside psmux. A real picture
+  inside psmux waits for a psmux release with sixel and `conpty-host` [Future]. The profile also reports the current folder with OSC 7 from `LocationChangedAction`. The modules come from
   the manifest's `psModules`, fastfetch from the manifest (Scoop on Windows; moved in from the owner's hand-made
   `Microsoft.PowerShell_profile.ps1` on 2026-10-29; the shell-setup step still warns while that file
   exists).
