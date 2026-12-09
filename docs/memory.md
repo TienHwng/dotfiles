@@ -334,6 +334,10 @@ PowerShell:
 - A child `pwsh` on Windows takes `$HOME` from the profile folder, not `$env:HOME`: tests
   that run a script in a child process are not isolated from the real profile there.
 - WinRT toasts work only in Windows PowerShell 5.1; PowerShell 7 has no WinRT projection.
+- **WezTerm smoothness (2026-12-09).** The default `max_fps` 60 felt laggy on the 200 Hz external
+  screen; `wezterm.lua` sets 200. `front_end = "WebGpu"` drew the window opaque grey on Windows
+  (no 0.85 opacity), so the default OpenGL stays. psmux adds a second ConPTY hop to every key;
+  compare with `$env:DOTS_NO_TMUX = '1'; wezterm start` when judging lag.
 - **Two `tmux.exe` on Windows (2026-12-09).** The owner had installed `arndawg.tmux-windows`
   (winget, 2026-07-12) before psmux; its `tmux.exe` came first on `PATH`, so `tmux ls` inside a
   psmux session said "no server running on /tmp/psmux-<pid>/default" (it reads psmux's `$TMUX`

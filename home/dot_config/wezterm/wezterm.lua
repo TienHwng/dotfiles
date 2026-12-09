@@ -33,6 +33,11 @@ config.window_decorations = "RESIZE"
 config.window_padding = { left = 10, right = 10, top = 10, bottom = 10 }
 config.window_close_confirmation = "NeverPrompt"
 config.enable_kitty_graphics = true
+-- Smoothness: WezTerm draws at most 60 frames a second by default, which looks laggy on the
+-- 200 Hz external screen. The front end stays the default OpenGL: WebGpu (tried 2026-12-09)
+-- drew the window opaque grey on Windows, losing the 0.85 opacity.
+config.max_fps = 200
+config.animation_fps = 60
 -- tmux (psmux) draws the bar, as on Linux; WezTerm's own tabs stay hidden until there are two
 config.enable_tab_bar = true
 config.hide_tab_bar_if_only_one_tab = true
