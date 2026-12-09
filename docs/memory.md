@@ -343,6 +343,15 @@ PowerShell:
   `win32_system_backdrop = "Acrylic"` (blur) with the 0.85 opacity. Acrylic adds a Windows tint:
   light grey while `AppsUseLightTheme=1` (Windows had it; `windows.yaml` wants 0, applied by
   `dots desktop-settings`). `win32_acrylic_accent_color` made no visible difference in a test.
+- **Neovim on Windows, first setup (2026-12-09).** Errors on every `:` command ("Query error at
+  113:4. Invalid node type \"tab\"", from noice's cmdline highlighting) came from tree-sitter
+  parsers older than the queries after `Lazy! restore`; they rebuild only once Mason's
+  `tree-sitter-cli` exists. Mason installs kept ending "Installation was aborted": several nvim
+  windows were open at once, and headless runs quit early. An aborted install leaves links
+  (`mason/bin/codelldb.cmd`, `mason/opt/lldb`) that block the next one ("is already linked");
+  delete them and install again. The language servers were never installed by
+  mason-lspconfig on Windows; they were installed through `mason-registry` (bashls, clangd,
+  jsonls, marksman, pyright, ruff, taplo, texlab, verible, yamlls; verible has a Windows build).
 - **Two `tmux.exe` on Windows (2026-12-09).** The owner had installed `arndawg.tmux-windows`
   (winget, 2026-07-12) before psmux; its `tmux.exe` came first on `PATH`, so `tmux ls` inside a
   psmux session said "no server running on /tmp/psmux-<pid>/default" (it reads psmux's `$TMUX`
