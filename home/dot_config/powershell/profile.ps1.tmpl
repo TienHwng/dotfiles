@@ -121,8 +121,44 @@ if (($env:WEZTERM_PANE -or $env:TMUX) -and $ExecutionContext.SessionState.Invoke
 # (DOTS_FASTFETCH, then cleared from the session so later panes stay quiet), and in any terminal
 # window outside psmux. The logo is centred on the info block: the padding above it is half the
 # difference between the info lines and the 18 logo rows (logo.height in config.jsonc). Inside
-# psmux the Windows console host drops image escapes, so the logo is drawn with chafa (fastfetch
-# shows its built-in logo when its chafa library is missing).
+# psmux the Windows console host drops image escapes, so chafa.exe (Scoop) draws the logo from
+# config.jsonc as coloured text, which fastfetch prints as a raw file; fastfetch's own chafa
+# support needs a libchafa DLL its Windows build does not ship. Without chafa: the built-in logo.
+# Draws logo.source from config.jsonc with chafa into a temporary file; returns the fastfetch
+# arguments for it, or nothing when chafa, the config or the picture is missing
+function Set-DotsChafaLogo {
+    param([int]$Rows)
+    if (-not (Get-Command chafa -ErrorAction SilentlyContinue)) {
+        return
+    }
+    $configDir = if ($env:XDG_CONFIG_HOME) { $env:XDG_CONFIG_HOME } else { Join-Path $HOME '.config' }
+    $config = Join-Path $configDir 'fastfetch\config.jsonc'
+    if (-not (Test-Path -LiteralPath $config)) {
+        return
+    }
+    try {
+        $source = (Get-Content -Raw -LiteralPath $config | ConvertFrom-Json).logo.source
+    } catch {
+        return
+    }
+    if (-not $source) {
+        return
+    }
+    $source = $source -replace '^~', $HOME
+    if (-not (Test-Path -LiteralPath $source)) {
+        return
+    }
+    $art = @(chafa --format symbols --colors full --polite on --animate off --size "$($Rows * 3)x$Rows" $source 2>$null)
+    if ($LASTEXITCODE -ne 0 -or $art.Count -eq 0) {
+        return
+    }
+    $esc = [char]27
+    $width = ($art | ForEach-Object { ($_ -replace "$esc\[[0-9;?]*[A-Za-z]", '').Length } | Measure-Object -Maximum).Maximum
+    $file = Join-Path ([IO.Path]::GetTempPath()) 'dots-fastfetch-logo.txt'
+    [IO.File]::WriteAllText($file, ($art -join "`n") + "$esc[0m")
+    , @('--logo-type', 'file-raw', '--logo', $file, '--logo-width', $width, '--logo-height', $art.Count)
+}
+
 $showFastfetch = if ($env:TMUX) { $env:DOTS_FASTFETCH -eq '1' } else { $true }
 if ($env:DOTS_FASTFETCH) {
     Remove-Item Env:\DOTS_FASTFETCH -ErrorAction SilentlyContinue
@@ -132,12 +168,15 @@ if ($env:DOTS_FASTFETCH) {
 }
 if ($showFastfetch -and $dotsInteractive -and -not $env:SSH_CONNECTION -and (Get-Command fastfetch -ErrorAction SilentlyContinue)) {
     $fastfetchArgs = @()
+    $logoRows = 18
     if ($env:TMUX) {
-        $fastfetchArgs = @('--logo-type', 'chafa')
+        $fastfetchArgs = @('--logo-type', 'builtin')
+        Set-DotsChafaLogo -Rows $logoRows | ForEach-Object { $fastfetchArgs = $_ }
     }
     $infoLines = @(fastfetch --logo none 2>$null).Count
-    $logoPad = if ($infoLines -gt 18) { [Math]::Floor(($infoLines - 18) / 2) } else { 0 }
+    $logoPad = if ($infoLines -gt $logoRows) { [Math]::Floor(($infoLines - $logoRows) / 2) } else { 0 }
     fastfetch @fastfetchArgs --logo-padding-top $logoPad
-    Remove-Variable fastfetchArgs, infoLines, logoPad
+    Remove-Variable fastfetchArgs, logoRows, infoLines, logoPad
 }
 Remove-Variable showFastfetch, dotsInteractive
+Remove-Item Function:\Set-DotsChafaLogo

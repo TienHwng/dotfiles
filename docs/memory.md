@@ -109,7 +109,8 @@ Last updated: 2026-12-09 (WezTerm + psmux on Windows).
   `tmux.conf` through `~/.psmux.conf`. The first Windows attempt (2026-12-09) rebuilt tmux inside
   WezTerm (leader key, tab bar) and never used the riced tmux.conf; the owner wanted the real
   one. Meslo is in `nerdFonts` for both OSes. No cursor trail in WezTerm. Windows Terminal stays
-  installed for the *Sync now* button.
+  installed for the *Sync now* button. fastfetch's Windows build cannot load chafa as a library (it
+  bundles only `lua55.dll`), so inside psmux the profile renders the logo with `chafa.exe` itself.
 - **Neovim: LazyVim (2026-12-08)**, replacing an untouched kickstart.nvim that broke on any
   plugin update and configured only Lua. `home/dot_config/nvim` is the LazyVim starter; extras
   are listed in the tracked `lazyvim.json` (`:LazyExtras` edits it through the symlink), and

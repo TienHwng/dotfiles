@@ -106,6 +106,10 @@ packages:
       arch: fastfetch
       brew: fastfetch
       scoop: fastfetch
+    # Windows: draws the fastfetch logo inside psmux (the console host drops image escapes, and
+    # fastfetch's Windows build cannot load chafa as a library, so the profile runs chafa.exe)
+    - name: chafa
+      scoop: chafa
     - name: gum
       arch: gum
       brew: gum

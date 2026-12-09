@@ -80,7 +80,7 @@ Then they open Claude Code in that folder. From there:
      installs Meslo. Open WezTerm: it should start psmux with the Linux tmux bar on top and
      fastfetch in the first pane; `Ctrl+A |` splits, `Ctrl+h/j/k/l` crosses Neovim splits and
      panes. To check: psmux's `config-warnings.log` for
-     tmux.conf lines psmux ignores; whether the fastfetch logo draws (chafa) inside psmux; that
+     tmux.conf lines psmux ignores; whether the fastfetch logo draws inside psmux (the profile runs `chafa.exe` from Scoop; without it fastfetch shows its built-in logo); that
      smart-splits finds `tmux.exe` (psmux ships it). Not tested on Windows yet.
    - `desktop-settings`: HKCU values from `home/.chezmoidata/windows.yaml` (file extensions, hidden
      files, dark apps); Explorer restarts.
