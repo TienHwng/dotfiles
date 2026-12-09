@@ -348,7 +348,15 @@ packages:
     - Microsoft.WindowsTerminal
     - Microsoft.PowerToys
 
-  scoop: []
+  # Windows-only CLI tools, all from Scoop's main bucket. Already on the laptop before they
+  # were listed here (2026-12-09).
+  scoop:
+    - make     # the repository's make recipes (make test-windows, make lint-windows)
+    - mingw    # gcc: nvim-treesitter compiles its parsers with it
+    - cmake
+    - ninja
+    - nodejs   # npm for Mason's Node-based tools (markdownlint-cli2, markdown-toc)
+    - ffmpeg   # video thumbnails in yazi
 
   # PowerShell Gallery modules for the PowerShell 7 profile, installed per user
   psModules:
