@@ -46,6 +46,32 @@ Last updated: 2026-12-09 (WezTerm + psmux on Windows).
 - Never install or reinstall an OS, never partition disks, never build `[Future]` items
   unless asked, never commit secrets.
 
+- **Fixes may be committed and pushed; upgrades are shown first (2026-12-10).** Bug fixes go
+  straight to `main`. Anything the owner asked to *improve* (speed, new features, refactors)
+  is shown to them first, with measurements, and committed only after they say so.
+
+### How to check work before calling it done (lessons from 2026-12-09/10)
+
+Each of these cost the owner a round trip:
+
+- **Test where the owner runs it.** A Bash or pipe test has no console and no psmux: chafa's
+  UTF-8 decoded fine there and broke in a psmux pane (code page 437); fastfetch's
+  `terminaltheme` waited 1 s only in a pane. Reproduce in a detached psmux session
+  (`psmux new-session -d -s t -x 160 -y 40 "pwsh -NoLogo -NoExit -File script.ps1"`, then
+  `psmux capture-pane -p -t t`); `capture-pane -e` keeps the colours.
+- **Think through the layer in between.** psmux grabs the mouse (`mouse on`), reports or drops
+  terminal queries, and runs every pane on a console host that drops images: check a WezTerm
+  binding, an escape sequence or a terminal query against it before shipping.
+- **Reproduce a visual bug, then bisect.** Neovim's stray characters came from smear-cursor:
+  found by capturing the screen with the plugin on and off, not by guessing.
+- **Measure before and after a speed change** (`Measure-Command`, `fastfetch --stat`, removing
+  one module at a time) and report numbers.
+- **Ask what the owner wants before undoing a look.** The Acrylic blur was removed as a "grey
+  bug"; the owner wanted the blur.
+- **Shared caches break when two shells start at once** (Terminal-Icons): recover, do not just
+  delete once.
+- **Say what was not tested**, and on which OS; Linux changes made from Windows are untested.
+
 ## 2. The machine
 
 - One laptop, hostname **`HwngPC`** (`.chezmoi.hostname`): ASUS ROG Strix G512LI, Intel

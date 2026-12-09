@@ -169,6 +169,11 @@
         },
         {
             "type": "terminaltheme",
+            // Not on Windows: it asks the terminal for its colours, the console host under a psmux
+            // pane never passes the question on, and fastfetch waited 1 s for nothing (2026-12-10)
+            "condition": {
+                "!system": "Windows"
+            },
             "key": "║{#yellow}│ {icon}  Colors    │{$4}│{#keys}║{$2}"
         },
         {
