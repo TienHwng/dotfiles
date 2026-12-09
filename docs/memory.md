@@ -124,7 +124,12 @@ Last updated: 2026-12-09 (WezTerm on Windows).
   (verible) in `lua/plugins/languages.lua`; im-select.nvim in `lua/plugins/im-select.lua`
   (fcitx5 to `keyboard-us` on leaving insert mode, the previous input method back on entering
   it; skipped without `fcitx5-remote`); Catppuccin Mocha to match kitty and tmux.
-  `lazy-lock.json` stays in the repository.
+  `lazy-lock.json` stays in the repository. Ctrl+h/j/k/l cross Neovim splits and tmux panes
+  (2026-12-09): smart-splits.nvim 3 with its separate `backend-tmux` plugin
+  (`lua/plugins/smart-splits.lua`) and matching `bind -n C-h ...` lines in `tmux.conf`; both
+  stop at the edge; prefix Ctrl+l clears the shell. Also offered for tmux/nvim, the owner
+  picks later: a project switcher (sesh), popups, tmux-resurrect, tmux-thumbs, more LazyVim
+  extras (test, overseer, yanky, inc-rename, dial, mini-files), claudecode.nvim.
 - **ASUS on Linux (2026-12-09):** `asusctl` and ROG Control Center (`vendor: ASUS`); battery
   charge limit 80% on HwngPC (`root/.chezmoidata/hardware.yaml`, set by `dots system-settings`
   through asusd, no sudo; `asusctl battery oneshot` for a full charge before a trip). Meta+V
@@ -251,6 +256,13 @@ General:
   with `writeConfig` after `addWidget` stayed in the file but the task manager showed no
   launchers until `reloadConfig()`; the menu's Alt+F1 is the widget's `globalShortcut`, not a
   config key.
+- **A new file in the chezmoi source is not live until `chezmoi apply` (2026-12-09).** Symlink
+  mode links each file, not the folder: `~/.config/nvim/lua/plugins/` held no link to a new
+  plugin spec, so `Lazy! install` silently installed nothing. Apply the new target first.
+- **smart-splits.nvim 3 ships no multiplexer support (2026-12-09):** the tmux side is the plugin
+  `smart-splits-nvim/backend-tmux` (`main = "smart-splits-backend-tmux"`), named in
+  `mux.backend`; options moved under `move`/`mux`. Testing tmux bindings needs a real client:
+  `tmux send-keys` types into the pane and skips the root key table (`send-keys -c <client> -K`).
 - **LazyVim extras belong in `lazyvim.json`, not in `lazy.lua` imports (2026-12-08).** LazyVim
   sorts the extras it reads from `lazyvim.json` together with its default extras (alpha before
   the default `snacks_picker`, neo-tree before edgy, `dap.core` first). Imports written in
