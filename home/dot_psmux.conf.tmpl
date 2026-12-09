@@ -1,3 +1,7 @@
 # ~/.psmux.conf (Windows): psmux, the native tmux for Windows, reads this file first.
 # It only loads the tmux.conf Linux uses, so both OSes share one tmux configuration.
+# Keep the profile's PSReadLine predictions (history in a list under the prompt). psmux turns
+# them off in every pane unless told otherwise, which hid them since psmux came in (2026-12-09).
+set -g allow-predictions on
+
 source-file "{{ joinPath .chezmoi.homeDir ".config" "tmux" "tmux.conf" | replace "\\" "/" }}"
