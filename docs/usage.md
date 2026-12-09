@@ -218,6 +218,25 @@ Change the data, commit (or let `dots capture` do it), and the matching step app
 | pacman options | `root/etc/pacman.d/dots.conf` | `system-settings` |
 | Your Git name and email | `~/.config/chezmoi/chezmoi.toml` (local, never committed) | `git-config` |
 
+### The terminal on Windows (WezTerm)
+
+On Windows, WezTerm stands in for kitty + tmux (`home/dot_config/wezterm/wezterm.lua`, applied
+by `dotfiles`; it reloads by itself when the file changes). Same look as kitty and the same keys
+as tmux, with the leader `Ctrl+A` in place of the tmux prefix:
+
+| Keys | Does |
+|---|---|
+| `Ctrl+A` then `\|` / `-` | split right / down |
+| `Ctrl+A` then `h` `j` `k` `l` | resize the pane (keep pressing to repeat) |
+| `Ctrl+A` then arrows | move to the pane in that direction |
+| `Ctrl+A` then `m` (or `z`) | zoom the pane |
+| `Ctrl+A` then `c`, `1`..`9`, `n`/`p`, `Tab` | new tab, go to tab N, next/previous, last tab |
+| `Ctrl+A` then `,` | rename the tab |
+| `Ctrl+A` then `[` | copy mode (vi keys: `v` select, `Ctrl+V` block, `y` copy) |
+| `Ctrl+A` then `x` / `r` | close the pane / reload the config |
+| `Ctrl+C` / `Ctrl+F` / `Ctrl+=` `-` `0` | copy the selection (else interrupt) / search / font size |
+| `Ctrl`+click | open a link |
+
 ---
 
 ## 6. Environment variables

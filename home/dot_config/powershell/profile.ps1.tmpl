@@ -80,6 +80,28 @@ if ((Get-Module PSReadLine) -and (Get-Module -ListAvailable -Name Catppuccin)) {
     }
 }
 
-if ($Host.Name -eq 'ConsoleHost' -and (Get-Command fastfetch -ErrorAction SilentlyContinue)) {
+# WezTerm: report the current folder (OSC 7) at start and after every cd, so the bar shows it
+# and new tabs and splits open there. A location hook, not a prompt wrapper: wrapping the
+# oh-my-posh prompt would hide the last command's status from it.
+if ($env:WEZTERM_PANE -and $ExecutionContext.SessionState.InvokeCommand.PSObject.Properties['LocationChangedAction']) {
+    function global:Send-WezTermDirectory {
+        $location = $ExecutionContext.SessionState.Path.CurrentLocation
+        if ($location.Provider.Name -eq 'FileSystem') {
+            $esc = [char]27
+            $path = ($location.ProviderPath -replace '%', '%25' -replace ' ', '%20') -replace '\\', '/'
+            [Console]::Write("$esc]7;file://$env:COMPUTERNAME/$path$esc\")
+        }
+    }
+    $ExecutionContext.SessionState.InvokeCommand.LocationChangedAction = { Send-WezTermDirectory }
+    Send-WezTermDirectory
+}
+
+# fastfetch once per terminal window: in WezTerm only the window's first pane has
+# DOTS_FASTFETCH=1 (wezterm.lua); it is cleared so a pwsh started inside stays quiet.
+# Other terminals always show it.
+$showFastfetch = if ($env:WEZTERM_PANE) { $env:DOTS_FASTFETCH -eq '1' } else { $true }
+Remove-Item Env:\DOTS_FASTFETCH -ErrorAction SilentlyContinue
+if ($showFastfetch -and $Host.Name -eq 'ConsoleHost' -and (Get-Command fastfetch -ErrorAction SilentlyContinue)) {
     fastfetch
 }
+Remove-Variable showFastfetch
