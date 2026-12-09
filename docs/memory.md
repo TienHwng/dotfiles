@@ -364,6 +364,13 @@ PowerShell:
   psmux session said "no server running on /tmp/psmux-<pid>/default" (it reads psmux's `$TMUX`
   but cannot talk to its server). psmux ships its own `tmux.exe`; only it may be on `PATH`
   (Neovim's smart-splits calls `tmux` too). Check with `where.exe tmux`.
+- **chafa logo garbled in psmux (2026-12-09).** PowerShell decodes a native command's output
+  with `[Console]::OutputEncoding`, code page 437 in a psmux pane, so chafa's UTF-8 blocks came
+  back as "Γûê"; tests without a console decoded fine. The profile sets UTF-8 around the call.
+  A real photo (kitty icat on Linux) is not possible inside psmux: ConPTY drops image escapes.
+- **WezTerm mouse bindings vs psmux (2026-12-09).** With `mouse on`, psmux reports the mouse and
+  WezTerm then only matches bindings with `mouse_reporting = true`: Alt+drag went to psmux
+  (copy mode) instead of moving the window. `wezterm.lua` lists each drag binding both ways.
 - **Scoop cannot install a Nerd Font installed by hand (2026-12-09).** The owner's JetBrainsMono
   and Meslo were already in `%LOCALAPPDATA%\Microsoft\Windows\Fonts`; `scoop install
   nerd-fonts/JetBrainsMono-NF` failed copying a file an open app held, and `dots fonts` stopped.

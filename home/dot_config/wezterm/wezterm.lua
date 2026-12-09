@@ -86,10 +86,22 @@ config.mouse_bindings = {
   },
   { event = { Up = { streak = 1, button = "Left" } }, mods = "CTRL", action = act.OpenLinkAtMouseCursor },
   { event = { Down = { streak = 1, button = "Left" } }, mods = "CTRL", action = act.Nop },
-  -- No title bar and no tab bar (psmux draws the bar), so Alt+drag moves the window, as
-  -- Meta+drag does on KDE; WezTerm's own Ctrl+Shift+drag still works too
-  { event = { Drag = { streak = 1, button = "Left" } }, mods = "ALT", action = act.StartWindowDrag },
-  { event = { Drag = { streak = 1, button = "Left" } }, mods = "CTRL|SHIFT", action = act.StartWindowDrag },
 }
+
+-- No title bar and no tab bar (psmux draws the bar), so Alt+drag moves the window, as
+-- Meta+drag does on KDE; WezTerm's own Ctrl+Shift+drag too. Each binding is listed twice:
+-- psmux turns on mouse reporting (tmux.conf `mouse on`), and while a program in the pane
+-- reports the mouse WezTerm only looks at bindings marked mouse_reporting = true, so without
+-- them the drag went to psmux, which entered copy mode
+for _, mods in ipairs({ "ALT", "CTRL|SHIFT" }) do
+  for _, reporting in ipairs({ false, true }) do
+    table.insert(config.mouse_bindings, {
+      event = { Drag = { streak = 1, button = "Left" } },
+      mods = mods,
+      mouse_reporting = reporting,
+      action = act.StartWindowDrag,
+    })
+  end
+end
 
 return config

@@ -163,7 +163,15 @@ function Set-DotsChafaLogo {
     if (-not (Test-Path -LiteralPath $source)) {
         return
     }
-    $art = @(chafa --format symbols --colors full --polite on --animate off --size "$($Rows * 3)x$Rows" $source 2>$null)
+    # chafa writes UTF-8; PowerShell decodes a native command's output with the console's code
+    # page (437 in a psmux pane), which turned the block characters into "Γûê"
+    $encoding = [Console]::OutputEncoding
+    try {
+        [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+        $art = @(chafa --format symbols --symbols block --colors full --polite on --animate off --size "$($Rows * 3)x$Rows" $source 2>$null)
+    } finally {
+        [Console]::OutputEncoding = $encoding
+    }
     if ($LASTEXITCODE -ne 0 -or $art.Count -eq 0) {
         return
     }
