@@ -134,15 +134,15 @@ Each of these cost the owner a round trip:
   `montys` on both OSes, no Cursor, VS Code with its own sync.
 - **Terminal (2026-12-09):** the same chain on both OSes: terminal → tmux → shell → fastfetch.
   Linux: kitty → tmux (from `.zshrc`). Windows: **WezTerm in kitty's place only**
-  (`wezterm.lua` copies kitty: Catppuccin Mocha, Meslo 11 with JetBrainsMono fallback, 0.85
-  opacity with Acrylic blur, no title bar, kitty keys) → **psmux** (native tmux for
+  (`wezterm.lua` copies kitty: the Catppuccin flavor, Meslo 10 with JetBrainsMono fallback,
+  0.05 opacity on a dark Acrylic blur, no title bar, kitty keys) → **psmux** (native tmux for
   Windows, winget `marlocarlo.psmux`), started by the PowerShell profile and reading the owner's
   `tmux.conf` through `~/.psmux.conf`. The first Windows attempt (2026-12-09) rebuilt tmux inside
   WezTerm (leader key, tab bar) and never used the riced tmux.conf; the owner wanted the real
   one. Meslo is in `nerdFonts` for both OSes. No cursor trail in WezTerm. Windows Terminal stays
   installed for the *Sync now* button. Its look matches WezTerm since 2026-12-10 (the owner
-  opened it and found Dark+ at 12 pt): `modify_settings.json` sets the Catppuccin Mocha scheme
-  and Meslo 11 per key, since Windows Terminal rewrites the file itself. fastfetch's Windows build cannot load chafa as a library (it
+  opened it and found Dark+ at 12 pt): `modify_settings.json` sets the Catppuccin scheme
+  and Meslo 11 per key (WezTerm went to 10 on 2026-12-10), since Windows Terminal rewrites the file itself. fastfetch's Windows build cannot load chafa as a library (it
   bundles only `lua55.dll`), so inside psmux the profile renders the logo with `chafa.exe` itself.
 - **Theme (2026-12-10):** one Catppuccin flavor for all terminal apps on both OSes, chosen with
   `dots theme <flavor>` and stored as `theme.flavor` in `home/.chezmoidata/theme.yaml` (committed

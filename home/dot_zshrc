@@ -363,7 +363,14 @@ useomp_theme() {
 # Check this specific theme:
 #
 #   bat --list-themes | grep -Fx "Catppuccin Mocha"
-export BAT_THEME="Catppuccin Mocha"
+#
+# The flavor follows `dots theme` (~/.config/dots/theme); Mocha when the file is missing.
+case "$(cat "$HOME/.config/dots/theme" 2>/dev/null)" in
+  latte) export BAT_THEME="Catppuccin Latte" ;;
+  frappe) export BAT_THEME="Catppuccin Frappe" ;;
+  macchiato) export BAT_THEME="Catppuccin Macchiato" ;;
+  *) export BAT_THEME="Catppuccin Mocha" ;;
+esac
 
 
 # ==============================

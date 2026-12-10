@@ -153,7 +153,7 @@ if (($env:WEZTERM_PANE -or $env:TMUX) -and $ExecutionContext.SessionState.Invoke
 # terminals lack the kitty image protocol, and psmux 3.4.0 cannot draw sixel. psmux's main branch
 # can (sixel on, conpty-host auto); see docs/handoff.md. The art lives in
 # ~/.config/fastfetch/logo/ascii/<name>.txt, picked by DOTS_FASTFETCH_LOGO (default kuro); its
-# $1..$9 are the Catppuccin Mocha colours below.
+# $1..$9 are the Catppuccin flavor's colours below.
 # Returns @{ Args; Rows } for the ASCII logo, or nothing when the file is missing
 function Get-DotsAsciiLogo {
     $configDir = if ($env:XDG_CONFIG_HOME) { $env:XDG_CONFIG_HOME } else { Join-Path $HOME '.config' }
