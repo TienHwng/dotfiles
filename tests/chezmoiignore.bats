@@ -23,6 +23,7 @@ managed_for_os() {
   [[ "$output" == *'.config/tmux/tmux.conf'* ]]
   [[ "$output" == *'.psmux.conf'* ]]
   [[ "$output" == *'.config/fastfetch/config.jsonc'* ]]
+  [[ "$output" == *'AppData/Local/Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState/settings.json'* ]]
 
   local linux_only
   for linux_only in .zshrc .oh-my-zsh .config/fontconfig .config/kitty .config/hypr .config/kwinrc \
@@ -48,5 +49,36 @@ managed_for_os() {
   [[ "$output" == *'.local/bin/dots'* ]]
   [[ "$output" != *'.config/powershell'* ]]
   [[ "$output" != *'.psmux.conf'* ]]
+  [[ "$output" != *'AppData'* ]]
   [[ "$output" == *'.config/tmux/tmux.conf'* ]]
+}
+
+@test "Windows Terminal settings: the look is set per key and the owner's other keys stay" {
+  command -v chezmoi >/dev/null || skip 'chezmoi is not installed'
+  command -v jq >/dev/null || skip 'jq is not installed'
+
+  local template
+  template="$(cat "$PROJECT_ROOT/home/AppData/Local/Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState/modify_settings.json")"
+  local current='{"copyOnSelect": true, // a comment
+    "profiles": {"defaults": {"opacity": 80},
+      "list": [{"guid": "{574e775e-4f2a-5b96-ac1e-a2962a402336}", "colorScheme": "Dark+", "name": "PowerShell"},
+               {"guid": "{0caa0dad-35be-5f56-a8ff-afceeeaa6101}", "colorScheme": "Campbell"}]},
+    "schemes": [{"name": "Catppuccin Mocha", "background": "#000000"}, {"name": "Mine"}]}'
+
+  run chezmoi --source "$PROJECT_ROOT" execute-template --with-stdin "$template" <<<"$current"
+  [ "$status" -eq 0 ]
+  [ "$(jq -r '.copyOnSelect' <<<"$output")" = true ]
+  [ "$(jq -r '.profiles.defaults.opacity' <<<"$output")" = 80 ]
+  [ "$(jq -r '.profiles.defaults.colorScheme' <<<"$output")" = 'Catppuccin Mocha' ]
+  [ "$(jq -r '.profiles.defaults.font.size' <<<"$output")" = 11 ]
+  [ "$(jq -r '.profiles.list[0].colorScheme' <<<"$output")" = 'Catppuccin Mocha' ]
+  [ "$(jq -r '.profiles.list[0].name' <<<"$output")" = PowerShell ]
+  [ "$(jq -r '.profiles.list[1].colorScheme' <<<"$output")" = Campbell ]
+  [ "$(jq -r '[.schemes[].name] | join(",")' <<<"$output")" = 'Mine,Catppuccin Mocha' ]
+  [ "$(jq -r '.schemes[] | select(.name == "Catppuccin Mocha") | .background' <<<"$output")" = '#1E1E2E' ]
+
+  # A fresh Windows has no settings.json yet
+  run chezmoi --source "$PROJECT_ROOT" execute-template --with-stdin "$template" </dev/null
+  [ "$status" -eq 0 ]
+  [ "$(jq -r '.profiles.defaults.colorScheme' <<<"$output")" = 'Catppuccin Mocha' ]
 }

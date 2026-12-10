@@ -1,0 +1,57 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /* Windows Terminal settings, managed per key: Windows Terminal rewrites settings.json itself
+       (Settings UI, new profiles), so the file is never owned whole. This sets the look to match
+       WezTerm (Catppuccin Mocha, Meslo 11) on the default profiles and on the PowerShell 7
+       profile, which carries its own colorScheme; every other key stays as Windows Terminal
+       wrote it. Comments in the file are lost on the first rewrite. Windows Terminal stays
+       installed for the dots-sync "Sync now" button; WezTerm is the daily terminal. */ -}}
+{{- $settings := dict -}}
+{{- if .chezmoi.stdin | trim -}}
+{{-   $settings = fromJsonc .chezmoi.stdin -}}
+{{- end -}}
+{{- $scheme := "Catppuccin Mocha" -}}
+{{- $font := dict "face" "MesloLGS Nerd Font Mono" "size" 11 -}}
+
+{{- /* The scheme, replacing an older copy of the same name */ -}}
+{{- $schemes := list -}}
+{{- range (get $settings "schemes" | default list) -}}
+{{-   if ne (get . "name") $scheme -}}
+{{-     $schemes = append $schemes . -}}
+{{-   end -}}
+{{- end -}}
+{{- $schemes = append $schemes (dict
+      "name" $scheme
+      "background" "#1E1E2E" "foreground" "#CDD6F4"
+      "cursorColor" "#F5E0DC" "selectionBackground" "#585B70"
+      "black" "#45475A" "red" "#F38BA8" "green" "#A6E3A1" "yellow" "#F9E2AF"
+      "blue" "#89B4FA" "purple" "#F5C2E7" "cyan" "#94E2D5" "white" "#BAC2DE"
+      "brightBlack" "#585B70" "brightRed" "#F38BA8" "brightGreen" "#A6E3A1"
+      "brightYellow" "#F9E2AF" "brightBlue" "#89B4FA" "brightPurple" "#F5C2E7"
+      "brightCyan" "#94E2D5" "brightWhite" "#A6ADC8") -}}
+{{- $_ := set $settings "schemes" $schemes -}}
+
+{{- /* profiles.defaults */ -}}
+{{- $profiles := get $settings "profiles" | default dict -}}
+{{- if kindIs "slice" $profiles -}}
+{{-   $profiles = dict "list" $profiles -}}
+{{- end -}}
+{{- $defaults := get $profiles "defaults" | default dict -}}
+{{- $_ := set $defaults "colorScheme" $scheme -}}
+{{- $defaultFont := get $defaults "font" | default dict -}}
+{{- $_ := set $defaultFont "face" $font.face -}}
+{{- $_ := set $defaultFont "size" $font.size -}}
+{{- $_ := set $defaults "font" $defaultFont -}}
+{{- $_ := set $profiles "defaults" $defaults -}}
+
+{{- /* PowerShell 7 (the same GUID on every machine) sets its own scheme and font */ -}}
+{{- range (get $profiles "list" | default list) -}}
+{{-   if eq (get . "guid" | toString) "{574e775e-4f2a-5b96-ac1e-a2962a402336}" -}}
+{{-     $_ := set . "colorScheme" $scheme -}}
+{{-     $profileFont := get . "font" | default dict -}}
+{{-     $_ := set $profileFont "face" $font.face -}}
+{{-     $_ := set $profileFont "size" $font.size -}}
+{{-     $_ := set . "font" $profileFont -}}
+{{-   end -}}
+{{- end -}}
+{{- $_ := set $settings "profiles" $profiles -}}
+{{- toPrettyJson $settings }}
