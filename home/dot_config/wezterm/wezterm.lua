@@ -3,7 +3,7 @@
 -- .zshrc opens tmux; here WezTerm starts pwsh, whose profile opens psmux, the native tmux for
 -- Windows, with the same tmux.conf (bar, prefix Ctrl+A, keys, Ctrl+h/j/k/l with Neovim) and then
 -- fastfetch. So this file copies kitty.conf and mapping.conf and nothing of tmux:
---   Catppuccin (the flavor dots theme picked), MesloLGS Nerd Font Mono 11 with JetBrainsMono
+--   Catppuccin (the flavor dots theme picked), MesloLGS Nerd Font Mono 10 with JetBrainsMono
 --   for the Vietnamese letters Meslo lacks, 0.05 opacity, no title bar, beam cursor, padding 10,
 --   no close prompt, Ctrl+C copies a selection, Ctrl+F searches, Ctrl+Shift+PgUp/PgDn scroll,
 --   Ctrl+=/-/0 zoom, Ctrl+click opens links.
@@ -37,7 +37,7 @@ config.font = wezterm.font_with_fallback({
   "MesloLGS Nerd Font Mono",
   "JetBrainsMono Nerd Font",
 })
-config.font_size = 11.0
+config.font_size = 10.0
 config.default_cursor_style = "BlinkingBar"
 -- 0.05, not kitty's 0.85: Acrylic already blurs and tints what is behind the window, so the
 -- colour scheme's background is only a trace on top; the owner tried 0.9, 0.5, 0.25, 0.1 and
