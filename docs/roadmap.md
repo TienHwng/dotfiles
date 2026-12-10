@@ -62,10 +62,10 @@ Start only after P7, unless the owner reorders.
 
 | Platform | Main work |
 |---|---|
-| Arch Linux | Validate the CachyOS path without `chwd`; NVIDIA driver selection |
-| Ubuntu desktop (KDE) | `apt`/`flatpak`/`snap` manifest keys; GRUB/initramfs differences; Bitwarden Snap/.deb; verify KDE keys on Plasma 6.6 |
+| Arch Linux | **Done 2026-12-10 (untested):** CachyOS-only packages moved to the `cachyos` list. **Left:** validate the CachyOS path without `chwd`; NVIDIA driver selection |
+| Ubuntu desktop (KDE) | **Done 2026-12-10 (untested):** apt keys filled in, Homebrew on Linux for what apt lacks (`aptBrew`), bootstrap installs git/curl/unzip, Oh My Zsh external, plugin paths. **Left:** `flatpak`/`snap` keys; GRUB/initramfs differences; Bitwarden Snap/.deb; verify KDE keys on Plasma 6.6; a first real run |
 | Ubuntu WSL | WSL step in the Windows flow; WSL detection (`.chezmoi.kernel.osrelease` contains `microsoft`); SSH agent bridge |
-| macOS | `brew` manifest key; revive the brew backend |
+| macOS | **Done 2026-12-10 (untested, no Mac):** brew keys filled in, kitty → tmux → zsh as on Linux, `brew shellenv` in `.zshrc`, Oh My Zsh external. **Left:** a launchd agent for the sync check; a first real run |
 | NixOS | `nix` manifest key; consider plasma-manager for KDE settings |
 
 ---

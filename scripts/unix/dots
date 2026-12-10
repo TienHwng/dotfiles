@@ -49,6 +49,10 @@ Commands:
                   back, review the diff, then commit to main and push. kde --discover
                   offers KDE keys you change in System Settings while it waits.
   doctor         Check required tools, Git hooks, the manifest, and chezmoi.
+  theme [<flavor>] [--dry-run] [--non-interactive]
+                  Show the Catppuccin flavor, or switch tmux, kitty, WezTerm and Neovim
+                  to another (latte, frappe, macchiato, mocha): preview, ask, reload,
+                  then commit and push the choice so the other machine follows.
   bench [--runs N] [--dry-run]
                   Time how long zsh, fastfetch, Neovim and a new tmux window take to
                   start (median of N runs, default 3), compared with the last run.
@@ -130,7 +134,7 @@ print_step_detail() {
   case "$1" in
     apps)
       does=(
-        'Installs the missing packages listed in home/.chezmoidata/packages.yaml: on CachyOS/Arch with paru (official repositories and the AUR, paru -S --needed, run as you; pacman asks for your sudo password), on Ubuntu with apt, on macOS with brew.'
+        'Installs the missing packages listed in home/.chezmoidata/packages.yaml: on CachyOS/Arch with paru (official repositories and the AUR, paru -S --needed, run as you; pacman asks for your sudo password), on CachyOS also the cachyos list (its own repository; plain Arch skips it), on Ubuntu with apt and then Homebrew on Linux for the tools apt lacks or ships too old (Neovim, oh-my-posh, fastfetch, ...; Homebrew is installed first, into /home/linuxbrew), on macOS with brew.'
         'Installs paru itself with pacman first when it is missing.'
       )
       never='remove or upgrade packages already installed (dots update upgrades, after asking).'
@@ -171,7 +175,7 @@ print_step_detail() {
     dotfiles)
       does=(
         'Puts the config files kept in home/ (zsh, kitty, Neovim, Git, SSH, ...) into your home folder, overwriting the ones that differ; the preview shows every difference. Most become symlinks into the repository, so editing them edits the repository; templates are written as real files.'
-        'Downloads the public zsh plugin repositories into ~/.oh-my-zsh/custom/plugins.'
+        'Downloads the public zsh plugin repositories into ~/.oh-my-zsh/custom/plugins, and Oh My Zsh itself into ~/.local/share/oh-my-zsh where no package ships it (Ubuntu, macOS).'
         'Asks before overwriting a file that was edited outside dots.'
       )
       never='delete files it does not manage, touch KDE *rc files or Plasma themes (desktop-settings does), or download the wallpapers.'
@@ -259,10 +263,18 @@ run_step() {
     shell-setup) "$SCRIPT_DIR/setup-shell.sh" "$(login_shell)" "${dry[@]}" "${quiet[@]}" ;;
     dotfiles)
       apply_dotfiles "$mode"
-      # zsh plugin externals (public); the wallpaper external waits for the wallpaper step
-      if [[ "$(uname -s)" == 'Linux' ]]; then
-        apply_dotfiles "$mode" "$HOME/.oh-my-zsh/custom/plugins"
-      fi
+      # zsh externals (public), and Oh My Zsh itself off Arch and CachyOS (no package there);
+      # the wallpaper external waits for the wallpaper step
+      case "$(uname -s)" in
+        Linux | Darwin)
+          local -a zsh_externals=("$HOME/.oh-my-zsh/custom/plugins")
+          case "$(os_release_id)" in
+            arch | cachyos) ;;
+            *) zsh_externals+=("$HOME/.local/share/oh-my-zsh") ;;
+          esac
+          apply_dotfiles "$mode" "${zsh_externals[@]}"
+          ;;
+      esac
       ;;
     desktop-settings) "$SCRIPT_DIR/setup-desktop.sh" "${dry[@]}" ;;
     wallpaper) "$SCRIPT_DIR/setup-wallpaper.sh" "${dry[@]}" ;;
@@ -687,6 +699,7 @@ main() {
     backup) "$SCRIPT_DIR/backup.sh" "$@" ;;
     cleanup) "$SCRIPT_DIR/cleanup.sh" "$@" ;;
     bench) "$SCRIPT_DIR/bench.sh" "$@" ;;
+    theme) "$SCRIPT_DIR/theme.sh" "$@" ;;
     help | -h | --help) usage ;;
     *)
       if contains "$command" "${STEPS[@]}"; then

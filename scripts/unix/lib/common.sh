@@ -105,6 +105,20 @@ run_root_or_print() {
   fi
 }
 
+# ID from /etc/os-release (arch, cachyos, ubuntu, ...); empty on macOS. DOTFILES_OS_ID overrides
+# it (tests). .chezmoiexternal.toml.tmpl makes the same test with .chezmoi.osRelease.id
+os_release_id() {
+  if [[ -n "${DOTFILES_OS_ID+set}" ]]; then
+    printf '%s\n' "$DOTFILES_OS_ID"
+    return
+  fi
+  (
+    # shellcheck source=/dev/null
+    [[ -r /etc/os-release ]] && . /etc/os-release
+    printf '%s\n' "${ID:-}"
+  )
+}
+
 detect_platform() {
   local kernel
 

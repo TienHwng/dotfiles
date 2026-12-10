@@ -167,11 +167,23 @@ ensure_bootstrap_prerequisites() {
         run_root_or_print pacman -S --needed --noconfirm "${missing[@]}"
       fi
       ;;
-    apt | brew)
-      require_command git 'git is required before bootstrap on this non-primary platform.'
-      if ! has curl && ! has wget; then
-        die 'curl or wget is required before bootstrap on this non-primary platform.'
+    apt)
+      [[ "$DRY_RUN" == '1' || "$(id -u)" -ne 0 ]] \
+        || die 'Run bootstrap as a regular user. Privileged package operations use sudo or doas.'
+      # A fresh Ubuntu desktop has wget but neither git nor curl
+      has git || missing+=(git)
+      has curl || missing+=(curl)
+      has unzip || missing+=(unzip)
+      if ((${#missing[@]})); then
+        log_step "Installing bootstrap prerequisites: ${missing[*]}"
+        run_root_or_print apt-get update
+        run_root_or_print apt-get install -y "${missing[@]}"
       fi
+      ;;
+    brew)
+      # git and curl come with the Xcode Command Line Tools
+      require_command git 'git is missing: install the Xcode Command Line Tools first (xcode-select --install).'
+      require_command curl 'curl is missing: install the Xcode Command Line Tools first (xcode-select --install).'
       ;;
     *)
       die 'Unsupported platform. Phase 1 supports Arch Linux and CachyOS; other detected backends are best-effort.'

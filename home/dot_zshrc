@@ -29,6 +29,24 @@ esac
 
 
 # ==============================
+# Homebrew
+# ==============================
+
+# macOS (Apple silicon, then Intel) and Ubuntu (Homebrew on Linux, for the tools apt lacks or
+# ships too old): brew's programs go on PATH before anything below looks for them. CachyOS and
+# Arch have no brew; nothing runs there.
+if [[ -z "${HOMEBREW_PREFIX:-}" ]]; then
+  for _dots_brew in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+    if [[ -x "$_dots_brew" ]]; then
+      eval "$("$_dots_brew" shellenv)"
+      break
+    fi
+  done
+  unset _dots_brew
+fi
+
+
+# ==============================
 # tmux on Kitty Startup
 # ==============================
 
@@ -181,6 +199,8 @@ _omp_find_theme() {
     "/usr/share/oh-my-posh/themes"
     "/usr/local/share/oh-my-posh/themes"
   )
+  # Homebrew (macOS, Ubuntu) keeps the themes in the formula's prefix
+  [[ -n "${HOMEBREW_PREFIX:-}" ]] && theme_dirs+=("$HOMEBREW_PREFIX/opt/oh-my-posh/themes")
 
   local dir
   local candidate
@@ -880,8 +900,16 @@ esac
 ZSH="${ZSH:-$HOME/.oh-my-zsh}"
 ZSH_THEME="${ZSH_THEME:-}"
 
-if [[ ! -r "$ZSH/oh-my-zsh.sh" && -r /usr/share/oh-my-zsh/oh-my-zsh.sh ]]; then
-  ZSH="/usr/share/oh-my-zsh"
+# Oh My Zsh itself: the Arch package (oh-my-zsh-git) in /usr/share, elsewhere (Ubuntu, macOS) the
+# clone chezmoi keeps in ~/.local/share/oh-my-zsh (.chezmoiexternal)
+if [[ ! -r "$ZSH/oh-my-zsh.sh" ]]; then
+  for _dots_omz in /usr/share/oh-my-zsh "$HOME/.local/share/oh-my-zsh"; do
+    if [[ -r "$_dots_omz/oh-my-zsh.sh" ]]; then
+      ZSH="$_dots_omz"
+      break
+    fi
+  done
+  unset _dots_omz
 fi
 # Custom plugins always come from the chezmoi-managed directory, also when Oh My Zsh itself is
 # the system package (whose default ZSH_CUSTOM would be /usr/share/oh-my-zsh/custom)

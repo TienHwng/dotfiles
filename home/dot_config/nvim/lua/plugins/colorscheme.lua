@@ -1,11 +1,23 @@
--- Catppuccin Mocha, the palette kitty and tmux use. The background is transparent so kitty's
--- frosted glass (background_opacity + background_blur) shows through, floats included.
+-- Catppuccin, the palette kitty, WezTerm and tmux use, in the flavor `dots theme` picked: one
+-- word in ~/.config/dots/theme (latte, frappe, macchiato, mocha), Mocha when it is missing.
+-- The background is transparent so kitty's frosted glass (background_opacity + background_blur)
+-- shows through, floats included. A new flavor shows in the next Neovim, or now with
+-- :colorscheme catppuccin-<flavor>.
+local flavor = "mocha"
+local ok, lines = pcall(vim.fn.readfile, vim.fn.expand("~/.config/dots/theme"), "", 1)
+if ok and lines[1] then
+  local word = vim.trim(lines[1])
+  if vim.tbl_contains({ "latte", "frappe", "macchiato", "mocha" }, word) then
+    flavor = word
+  end
+end
+
 return {
   {
     "catppuccin/nvim",
     name = "catppuccin",
     opts = {
-      flavour = "mocha",
+      flavour = flavor,
       transparent_background = true,
       float = { transparent = true, solid = false },
       term_colors = true,
@@ -40,7 +52,7 @@ return {
   {
     "LazyVim/LazyVim",
     opts = {
-      colorscheme = "catppuccin-mocha",
+      colorscheme = "catppuccin-" .. flavor,
     },
   },
 }

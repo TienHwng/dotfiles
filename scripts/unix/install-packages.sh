@@ -15,9 +15,10 @@ Usage:
   ./scripts/unix/install-packages.sh [--dry-run | --diff | --extra]
 
 Packages come from the manifest home/.chezmoidata/packages.yaml:
-  arch  -> paru (Arch Linux, CachyOS)
-  apt   -> apt-get
-  brew  -> brew install; brewCask -> brew install --cask
+  arch  -> paru (Arch Linux, CachyOS); the cachyos list only on CachyOS
+  apt   -> apt-get, then Homebrew on Linux for aptBrew (mapped entries with a brew key
+           but no apt key: what Ubuntu lacks or ships too old)
+  brew  -> brew install; brewCask -> brew install --cask (macOS)
 
 Options:
   --dry-run  print the install commands without running them
@@ -131,6 +132,46 @@ install_paru() {
   trap - EXIT INT TERM
   has paru || die 'paru was installed but is not available in PATH.'
 }
+# Homebrew, installed first when missing: /opt/homebrew or /usr/local on macOS,
+# /home/linuxbrew/.linuxbrew on Linux (its installer asks for sudo to create that folder)
+BREW_READY=0
+ensure_brew() {
+  local brew_bin
+  if [[ "$BREW_READY" == '1' ]] || has brew; then
+    return 0
+  fi
+  for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+    if [[ -x "$brew_bin" ]]; then
+      eval "$("$brew_bin" shellenv)"
+      return 0
+    fi
+  done
+
+  log_step 'Installing Homebrew...'
+  if [[ "$DRY_RUN" == '1' ]]; then
+    # shellcheck disable=SC2016
+    printf '%s\n' '+ /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"'
+    BREW_READY=1
+    return 0
+  fi
+  has curl || die 'curl is required to install Homebrew.'
+  NONINTERACTIVE="${NON_INTERACTIVE:-0}" \
+    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+    if [[ -x "$brew_bin" ]]; then
+      eval "$("$brew_bin" shellenv)"
+      return 0
+    fi
+  done
+  die 'Homebrew was installed but brew was not found.'
+}
+
+install_formulae() {
+  ((${#FORMULAE[@]})) || return 0
+  ensure_brew
+  log_step "Installing ${#FORMULAE[@]} Homebrew formula(e)..."
+  run_or_print brew install "${FORMULAE[@]}"
+}
 
 # Packages built from pkgbuilds/ (dots system-settings installs them); they count as known
 local_pkgbuild_packages() {
@@ -161,6 +202,11 @@ show_package_diff() {
       require_command apt-mark 'apt-mark is required to list installed packages.'
       explicit="$(apt-mark showmanual)"
       all="$(dpkg-query -W -f '${Package}\n')"
+      # Homebrew on Linux holds the aptBrew part
+      if has brew; then
+        explicit+=$'\n'"$(brew leaves)"
+        all+=$'\n'"$(brew list --formula)"
+      fi
       ;;
     brew)
       require_command brew 'brew is required to list installed packages.'
@@ -175,7 +221,8 @@ show_package_diff() {
       ;;
   esac
 
-  manifest="$(printf '%s\n' "${PACKAGES[@]}" "${FORMULAE[@]}" "${CASKS[@]}" | sed '/^$/d' | sort -u)"
+  # A formula from a tap (user/tap/name) is listed by brew under its last part
+  manifest="$(printf '%s\n' "${PACKAGES[@]}" "${FORMULAE[@]}" "${CASKS[@]}" | sed 's|.*/||; /^$/d' | sort -u)"
   extra="$(comm -13 <(printf '%s\n' "$manifest" "$(local_pkgbuild_packages)" | sed '/^$/d' | sort -u) \
     <(sort -u <<<"$explicit") | sed '/^$/d')"
   if [[ "$SHOW_DIFF" == 'extra' ]]; then
@@ -191,7 +238,18 @@ show_package_diff() {
 }
 
 case "$PLATFORM" in
-  arch | apt) load_manifest_list PACKAGES "$PLATFORM" ;;
+  arch)
+    load_manifest_list PACKAGES arch
+    if [[ "$(os_release_id)" == cachyos ]]; then
+      declare -a CACHYOS_PACKAGES=()
+      load_manifest_list CACHYOS_PACKAGES cachyos
+      PACKAGES+=("${CACHYOS_PACKAGES[@]}")
+    fi
+    ;;
+  apt)
+    load_manifest_list PACKAGES apt
+    load_manifest_list FORMULAE aptBrew
+    ;;
   brew)
     load_manifest_list FORMULAE brew
     load_manifest_list CASKS brewCask
@@ -230,31 +288,14 @@ case "$PLATFORM" in
     run_root_or_print apt-get update
     log_step "Installing ${#PACKAGES[@]} package(s) with APT..."
     run_root_or_print apt-get install -y "${PACKAGES[@]}"
+    # Then what apt lacks or ships too old, from Homebrew on Linux (build-essential, curl and
+    # git, which its installer needs, came from apt just above)
+    install_formulae
     ;;
   brew)
-    if ! has brew; then
-      log_step 'Installing Homebrew...'
-      if [[ "$DRY_RUN" == '1' ]]; then
-        # shellcheck disable=SC2016
-        printf '%s\n' '+ /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"'
-      else
-        has curl || die 'curl is required to install Homebrew.'
-        NONINTERACTIVE="${NON_INTERACTIVE:-0}" \
-          /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-
-        if [[ -x /opt/homebrew/bin/brew ]]; then
-          eval "$(/opt/homebrew/bin/brew shellenv)"
-        elif [[ -x /usr/local/bin/brew ]]; then
-          eval "$(/usr/local/bin/brew shellenv)"
-        fi
-      fi
-    fi
-
-    if ((${#FORMULAE[@]})); then
-      log_step "Installing ${#FORMULAE[@]} Homebrew formula(e)..."
-      run_or_print brew install "${FORMULAE[@]}"
-    fi
+    install_formulae
     if ((${#CASKS[@]})); then
+      ensure_brew
       log_step "Installing ${#CASKS[@]} Homebrew cask(s)..."
       run_or_print brew install --cask "${CASKS[@]}"
     fi

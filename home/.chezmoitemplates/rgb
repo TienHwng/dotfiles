@@ -1,0 +1,2 @@
+{{- /* "cba6f7" -> "203;166;247", the form ANSI 24-bit colour escapes take: {{ template "rgb" $c.mauve }} */ -}}
+{{- (fromYaml (printf "[0x%s, 0x%s, 0x%s]" (substr 0 2 .) (substr 2 4 .) (substr 4 6 .))) | join ";" -}}

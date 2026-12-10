@@ -25,7 +25,7 @@ mock_package_tools() {
   run "$DOTS" help
   [ "$status" -eq 0 ]
   local command_name
-  for command_name in bootstrap apps sync doctor update backup cleanup bench; do
+  for command_name in bootstrap apps sync doctor update backup cleanup bench theme; do
     if [[ "$output" != *"$command_name"* ]]; then
       echo "help does not mention $command_name"
       return 1

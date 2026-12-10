@@ -63,6 +63,21 @@ shell, tmux or Neovim config, with heavy programs closed. History:
 `~/.local/state/dots/bench.tsv` on Linux, `%LOCALAPPDATA%\dots\bench.tsv` on Windows. It never
 touches your own tmux/psmux sessions: it starts and kills its own server, `dots-bench`.
 
+```bash
+dots theme              # which Catppuccin flavor is on, and the others
+dots theme latte        # switch: latte (light), frappe, macchiato, mocha (the darkest, default)
+```
+
+One colour theme for the terminal apps on both machines. Switching says what it changes, shows
+the diff of the files it renders, asks, writes them, reloads a running tmux/psmux and kitty,
+then asks to commit `home/.chezmoidata/theme.yaml` and push it, so the other machine follows at
+its next `dots sync`. What follows the flavor: tmux/psmux (`~/.config/tmux/theme.conf`), kitty
+(`current-theme.conf`), WezTerm and Neovim (they read `~/.config/dots/theme`; WezTerm reloads at
+once, Neovim at its next start or `:colorscheme catppuccin-<flavor>`), Windows Terminal, the
+PowerShell input colours (new windows), fastfetch (it uses the terminal's colours). Not the
+oh-my-posh prompt, which keeps its own colours. Preview with `--dry-run` / `-DryRun`; undo with
+`dots theme <the old flavor>`. Do not use `kitten themes`: the next apply writes the file back.
+
 ### You changed something on this machine and want to keep it
 
 ```bash
@@ -170,6 +185,7 @@ nothing to change.
 | `apps` | `--dry-run`, `--diff` | `-DryRun`, `-Diff` | Install missing apps from the manifest (the `apps` step); `--diff` lists packages installed outside it and listed but missing. | yes, asks |
 | `system-settings` | `--dry-run` | `-DryRun` | System-level settings with sudo / admin (section 2; the `system-settings` step). | yes, asks |
 | `doctor` | | | Health checks; exits non-zero when a required check fails. | no |
+| `theme` | `[<flavor>] --dry-run --non-interactive` | `[<flavor>] -DryRun -NonInteractive` | Show the Catppuccin flavor, or switch tmux/psmux, kitty, WezTerm, Windows Terminal, PowerShell and Neovim to another; reloads tmux and kitty, then commits and pushes `theme.yaml`. | yes, asks |
 | `bench` | `--runs N --dry-run` | `-Runs N -DryRun` | Time the shell, fastfetch, Neovim and a new tmux/psmux window (median of N runs), compared with the last run. | only its history file |
 | `update` | `--packages --fonts --dry-run` | `-Packages -Fonts -DryRun` | Upgrade what is installed: Linux lists pending upgrades (`checkupdates`, AUR) then `paru -Syu` and the missing manifest packages; Windows upgrades the manifest's WinGet and Scoop packages; both reinstall the Nerd Fonts. Neither option means both. Never pulls the repository (that is `sync`). | yes, asks |
 | `backup` | `--destination DIR --dry-run` | `-Destination PATH -DryRun` | Tarball of the repository and local chezmoi configs (default `~/dotfiles-backups`, or `DOTFILES_BACKUP_DIR`). | writes the backup |
@@ -266,6 +282,7 @@ gives a plain pwsh without psmux.
 | `DOTFILES_HEADLESS=1` | Skip `gui: true` packages (WSL, servers). |
 | `DOTFILES_VENDOR` | Override the detected hardware maker (`vendor:` packages). |
 | `DOTFILES_PLATFORM` | Override the detected package platform (`arch`, `apt`, `brew`). |
+| `DOTFILES_OS_ID` | Override the distribution ID from `/etc/os-release` (`cachyos` adds the CachyOS-only packages). |
 | `DOTFILES_BACKUP_DIR` | Default destination of `dots backup`. |
 | `TERMINAL` | Terminal the *Sync now* button opens on Linux (default kitty, then konsole). |
 | `DOTS_NO_TMUX=1` | kitty (zsh) or WezTerm (pwsh) opens a plain shell instead of tmux / psmux. |

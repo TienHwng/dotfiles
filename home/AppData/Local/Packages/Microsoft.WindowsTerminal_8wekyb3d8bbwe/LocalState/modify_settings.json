@@ -1,33 +1,44 @@
 {{- /* chezmoi:modify-template */ -}}
 {{- /* Windows Terminal settings, managed per key: Windows Terminal rewrites settings.json itself
        (Settings UI, new profiles), so the file is never owned whole. This sets the look to match
-       WezTerm (Catppuccin Mocha, Meslo 11) on the default profiles and on the PowerShell 7
-       profile, which carries its own colorScheme; every other key stays as Windows Terminal
-       wrote it. Comments in the file are lost on the first rewrite. Windows Terminal stays
+       WezTerm (Catppuccin in the flavor of theme.yaml, Meslo 11) on the default profiles and on
+       the PowerShell 7 profile, which carries its own colorScheme; every other key stays as
+       Windows Terminal wrote it. Comments in the file are lost on the first rewrite. Windows Terminal stays
        installed for the dots-sync "Sync now" button; WezTerm is the daily terminal. */ -}}
 {{- $settings := dict -}}
 {{- if .chezmoi.stdin | trim -}}
 {{-   $settings = fromJsonc .chezmoi.stdin -}}
 {{- end -}}
-{{- $scheme := "Catppuccin Mocha" -}}
+{{- $c := index .catppuccin .theme.flavor -}}
+{{- $scheme := printf "Catppuccin %s" $c.name -}}
 {{- $font := dict "face" "MesloLGS Nerd Font Mono" "size" 11 -}}
+{{- /* ANSI black/white as in the official catppuccin/windows-terminal schemes: surface1/2 and
+       subtext1/0 on the dark flavors, reversed on Latte */ -}}
+{{- $black := ternary $c.surface1 $c.subtext1 $c.dark -}}
+{{- $brightBlack := ternary $c.surface2 $c.subtext0 $c.dark -}}
+{{- $white := ternary $c.subtext1 $c.surface2 $c.dark -}}
+{{- $brightWhite := ternary $c.subtext0 $c.surface1 $c.dark -}}
 
-{{- /* The scheme, replacing an older copy of the same name */ -}}
+{{- /* The scheme of the chosen flavor, replacing every Catppuccin scheme dots wrote before */ -}}
+{{- $ours := list "Catppuccin Latte" "Catppuccin Frappé" "Catppuccin Macchiato" "Catppuccin Mocha" -}}
 {{- $schemes := list -}}
 {{- range (get $settings "schemes" | default list) -}}
-{{-   if ne (get . "name") $scheme -}}
+{{-   if not (has (get . "name") $ours) -}}
 {{-     $schemes = append $schemes . -}}
 {{-   end -}}
 {{- end -}}
 {{- $schemes = append $schemes (dict
       "name" $scheme
-      "background" "#1E1E2E" "foreground" "#CDD6F4"
-      "cursorColor" "#F5E0DC" "selectionBackground" "#585B70"
-      "black" "#45475A" "red" "#F38BA8" "green" "#A6E3A1" "yellow" "#F9E2AF"
-      "blue" "#89B4FA" "purple" "#F5C2E7" "cyan" "#94E2D5" "white" "#BAC2DE"
-      "brightBlack" "#585B70" "brightRed" "#F38BA8" "brightGreen" "#A6E3A1"
-      "brightYellow" "#F9E2AF" "brightBlue" "#89B4FA" "brightPurple" "#F5C2E7"
-      "brightCyan" "#94E2D5" "brightWhite" "#A6ADC8") -}}
+      "background" (printf "#%s" $c.base) "foreground" (printf "#%s" $c.text)
+      "cursorColor" (printf "#%s" $c.rosewater) "selectionBackground" (printf "#%s" $c.surface2)
+      "black" (printf "#%s" $black) "red" (printf "#%s" $c.red)
+      "green" (printf "#%s" $c.green) "yellow" (printf "#%s" $c.yellow)
+      "blue" (printf "#%s" $c.blue) "purple" (printf "#%s" $c.pink)
+      "cyan" (printf "#%s" $c.teal) "white" (printf "#%s" $white)
+      "brightBlack" (printf "#%s" $brightBlack) "brightRed" (printf "#%s" $c.red)
+      "brightGreen" (printf "#%s" $c.green) "brightYellow" (printf "#%s" $c.yellow)
+      "brightBlue" (printf "#%s" $c.blue) "brightPurple" (printf "#%s" $c.pink)
+      "brightCyan" (printf "#%s" $c.teal) "brightWhite" (printf "#%s" $brightWhite)) -}}
 {{- $_ := set $settings "schemes" $schemes -}}
 
 {{- /* profiles.defaults */ -}}

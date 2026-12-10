@@ -57,6 +57,45 @@ manifest_list() {
   [ "$output" = $'JetBrainsMono\nMeslo' ]
 }
 
+@test "Ubuntu takes from Homebrew what apt lacks, and CachyOS packages stay off plain Arch" {
+  command -v chezmoi >/dev/null || skip 'chezmoi is not installed'
+
+  # aptBrew: the brew key of mapped entries with no apt key (Neovim: apt's is too old)
+  run manifest_list aptBrew
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'neovim'* ]]
+  [[ "$output" == *'oh-my-posh'* ]]
+  [[ "$output" == *'fastfetch'* ]]
+  [[ "$output" != *'ripgrep'* ]]
+  run manifest_list apt
+  [[ "$output" != *'neovim'* ]]
+  [[ "$output" == *'ripgrep'* ]]
+
+  run manifest_list cachyos
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'claude-code'* ]]
+  run manifest_list arch
+  [[ "$output" != *'claude-code'* ]]
+  [[ "$output" != *'cachy-update'* ]]
+
+  run env DOTFILES_PLATFORM=arch DOTFILES_OS_ID=arch DOTFILES_VENDOR= \
+    "$PROJECT_ROOT/scripts/unix/install-packages.sh" --dry-run
+  [ "$status" -eq 0 ]
+  [[ "$output" != *'claude-code'* ]]
+  run env DOTFILES_PLATFORM=arch DOTFILES_OS_ID=cachyos DOTFILES_VENDOR= \
+    "$PROJECT_ROOT/scripts/unix/install-packages.sh" --dry-run
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'claude-code'* ]]
+
+  # apt first, then Homebrew (installed first when missing; GitHub's Ubuntu runners have it)
+  run env DOTFILES_PLATFORM=apt DOTFILES_VENDOR= \
+    "$PROJECT_ROOT/scripts/unix/install-packages.sh" --dry-run
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'apt-get install -y'* ]]
+  [[ "$output" == *'brew install neovim'* ]]
+  [[ "${output%%brew install*}" == *'apt-get install -y'* ]]
+}
+
 @test "headless machines skip GUI entries" {
   command -v chezmoi >/dev/null || skip 'chezmoi is not installed'
 

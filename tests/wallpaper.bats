@@ -62,15 +62,41 @@ setup() {
   [[ "$output" != *'Pictures/wallpaper'* ]]
 }
 
-@test "the zsh plugins without a maintained package are Linux-only externals" {
+@test "zsh externals: plugins on Linux and macOS, Oh My Zsh itself only where no package ships it" {
   command -v chezmoi >/dev/null || skip 'chezmoi is not installed'
 
-  run chezmoi --source "$PROJECT_ROOT/home" execute-template <"$PROJECT_ROOT/home/.chezmoiexternal.toml.tmpl"
-  [ "$status" -eq 0 ]
-  for plugin in auto-notify you-should-use zsh-history-substring-search; do
-    [[ "$output" == *"[\".oh-my-zsh/custom/plugins/$plugin\"]"* ]]
+  externals() {
+    chezmoi --source "$PROJECT_ROOT/home" --override-data "$1" execute-template \
+      <"$PROJECT_ROOT/home/.chezmoiexternal.toml.tmpl"
+  }
+
+  local data
+  for data in '{"chezmoi":{"os":"linux","osRelease":{"id":"cachyos"}}}' \
+    '{"chezmoi":{"os":"linux","osRelease":{"id":"ubuntu"}}}' '{"chezmoi":{"os":"darwin"}}'; do
+    run externals "$data"
+    [ "$status" -eq 0 ]
+    for plugin in auto-notify you-should-use zsh-history-substring-search; do
+      [[ "$output" == *"[\".oh-my-zsh/custom/plugins/$plugin\"]"* ]]
+    done
   done
+
+  # Arch and CachyOS have the oh-my-zsh-git package; Ubuntu and macOS get the clone
+  run externals '{"chezmoi":{"os":"linux","osRelease":{"id":"cachyos"}}}'
+  [[ "$output" != *'.local/share/oh-my-zsh'* ]]
+  run externals '{"chezmoi":{"os":"linux","osRelease":{"id":"arch"}}}'
+  [[ "$output" != *'.local/share/oh-my-zsh'* ]]
+  run externals '{"chezmoi":{"os":"linux","osRelease":{"id":"ubuntu"}}}'
+  [[ "$output" == *'[".local/share/oh-my-zsh"]'* ]]
+  run externals '{"chezmoi":{"os":"darwin"}}'
+  [[ "$output" == *'[".local/share/oh-my-zsh"]'* ]]
+
+  run externals '{"chezmoi":{"os":"windows"}}'
+  [ "$status" -eq 0 ]
+  [[ "$output" != *'oh-my-zsh'* ]]
+
   grep -qx '.oh-my-zsh' "$PROJECT_ROOT/home/.chezmoiignore"
-  # shellcheck disable=SC2016 # the literal zshrc line
+  # shellcheck disable=SC2016 # the literal zshrc lines
   grep -qF 'ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"' "$PROJECT_ROOT/home/dot_zshrc"
+  # shellcheck disable=SC2016
+  grep -qF '"$HOME/.local/share/oh-my-zsh"' "$PROJECT_ROOT/home/dot_zshrc"
 }

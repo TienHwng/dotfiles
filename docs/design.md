@@ -97,6 +97,7 @@ PowerShell 7; options are PowerShell-style: `-DryRun`, `-NonInteractive`, `-Skip
 | `dots apps --diff` | List packages installed on the machine but absent from the manifest (packages built from `pkgbuilds/` count as known), and manifest packages not installed. `dots capture` offers adding the extras to the manifest or uninstalling them. | `[Implemented]` (Bash `--diff`/`--extra`; PowerShell `dots apps -Diff` through `package-diff.ps1`: `winget export` and Scoop's `apps` folder) |
 | `dots system-settings` | System-level step (L5). Always shows a diff. Needs sudo (Linux) or admin (Windows). Never runs non-interactively. | `[Implemented]` (Linux: `setup-system.sh`, boot theme packages then the `root/` instance with sudo; Windows): previews `setup-system.ps1 -DryRun` as the user, asks, then runs it in an administrator window (UAC) unless already elevated; also the last `bootstrap` step, skipped by `-NonInteractive` unless `-DryRun`. |
 | `dots status` | Branch, commits behind/ahead (after a quick fetch), files changed in the repository, chezmoi drift, timer or task state. | `[Implemented]` (Bash and PowerShell) |
+| `dots theme` | One Catppuccin flavor (latte, frappe, macchiato, mocha) for every terminal app on both OSes. Data: `theme.flavor` in `home/.chezmoidata/theme.yaml`, palettes in `catppuccin.yaml` (copied from the catppuccin/nvim palettes), `.chezmoitemplates/rgb` for `r;g;b`. Rendered: `~/.config/tmux/theme.conf` (every colour of the bar, borders, menus; `tmux.conf` sources it and keeps only the layout, so it stays a symlink on Linux), kitty `current-theme.conf`, Windows Terminal's scheme (`modify_settings.json`), the profile's PSReadLine/`$PSStyle`/ASCII-logo colours, and the one-word `~/.config/dots/theme` that `wezterm.lua` and Neovim's `colorscheme.lua` read (WezTerm watches it). The command previews with `chezmoi diff --override-data(-file)`, writes the `flavor:` line, applies those targets, reloads tmux/psmux (`source-file`) and kitty (`SIGUSR1`), then commits only `theme.yaml` to `main` and pushes (`dots sync` on the other machine runs the `dotfiles` step for it). Not themed: the oh-my-posh prompt. | `[Implemented]` (Bash and PowerShell, 2026-12-10; the Bash side tested with Bats in Git Bash on Windows, not yet on CachyOS; kitty untested) |
 | `dots bench` | Startup times of the terminal chain (shell with its config, fastfetch, Neovim, a new tmux/psmux window up to a settled screen), median of N runs, compared with the previous run from a TSV history; its own `-L dots-bench` server only. | `[Implemented]` (Bash and PowerShell, 2026-12-10; the Linux side checked with stand-in commands on Windows, not yet run on CachyOS) |
 | `dots doctor` | `chezmoi doctor` plus checks: required tools, Bitwarden agent reachable, sync timer enabled. | `[Implemented]` (Bash): Plasma packages (installed, real files, same as `kde/`, the splash in `ksplashrc` installed, no "Path traversal" refusals in the journal since the last install), required tools (git, chezmoi), optional tools (gum, gitleaks, fzf), manifest readable, Git hooks, system instance config, `chezmoi doctor` (warnings only). Bitwarden, LFS, and timer checks come with P3/P4/P7 |
 | `dots update` | Upgrade what is installed, each part listed first and confirmed: packages (Linux: `checkupdates` + `paru -Qua`, then `paru -Syu` and the missing manifest packages; Windows: `install-packages.ps1 -Upgrade` for the manifest's WinGet and Scoop packages) and fonts (reinstalled from the latest release). Neither `--packages` nor `--fonts` means both. It never pulls or applies the repository; an earlier version ran `chezmoi update`, which applied without asking. | `[Implemented]` (Bash and PowerShell) |
@@ -239,8 +240,16 @@ Rules:
   when `dots` runs under 5.1. A winget entry with `appx:` counts as installed when that Store
   package is, for the install step and `dots apps -Diff` alike, and is never upgraded
   through winget (it updates itself).
-  Planned: Ubuntu → `apt` (+ `flatpak`/`snap` for GUI); macOS → `brew` + `brewCask`;
-  NixOS → `nix`. A new manager is a new key, with no structural change.
+  CachyOS also installs the `cachyos` list (packages from its own repository; `ID=cachyos` in
+  `/etc/os-release`, `DOTFILES_OS_ID` overrides), so plain Arch is not stopped by packages
+  paru cannot find `[Implemented]`. Ubuntu installs `apt`, then Homebrew on Linux for
+  `aptBrew`: the `brew` key of every mapped entry without an `apt` key, the tools apt lacks
+  or ships too old (Neovim 0.9 on 24.04, LazyVim needs 0.11; oh-my-posh, fastfetch, gum, uv,
+  lazygit, yazi, gitleaks); Homebrew is installed first when missing, into
+  `/home/linuxbrew/.linuxbrew` (owner's choice 2026-12-10, over per-tool install scripts)
+  `[Implemented, untested on Ubuntu]`. macOS → `brew` + `brewCask` `[Implemented, untested]`.
+  Planned: `flatpak`/`snap` for Ubuntu GUI apps; NixOS → `nix`. A new manager is a new key,
+  with no structural change.
 - Put an app in `mapped` as soon as it is installed by two or more managers.
 - Packages are **not** installed by chezmoi `run_onchange_` scripts, because every step
   must be confirmed.
@@ -699,10 +708,10 @@ system instance diff → apply → hooks (GRUB, initramfs); L7 enables the syste
 
 | Platform | Differences |
 |---|---|
-| Arch Linux | Same as CachyOS; NVIDIA driver chosen without `chwd`. |
-| Ubuntu desktop (KDE) | `apt` + `flatpak`/`snap`; Bitwarden from Snap or .deb (not Flatpak); `update-grub`, `update-initramfs -u`; `ubuntu-drivers install`. Kubuntu 26.04 ships Plasma 6.6: verify KDE keys. |
+| Arch Linux | Same as CachyOS without the `cachyos` package list `[Implemented, untested]`; NVIDIA driver chosen without `chwd`. |
+| Ubuntu desktop (KDE) | `apt`, then Homebrew on Linux for what apt lacks (`aptBrew`); bootstrap installs git, curl and unzip with apt; Oh My Zsh is a chezmoi external in `~/.local/share/oh-my-zsh` (no package), the zsh plugin shims also look in `/usr/share/<plugin>` and Homebrew's `share` `[Implemented, untested]`. Still planned: `flatpak`/`snap`; Bitwarden from Snap or .deb (not Flatpak); `update-grub`, `update-initramfs -u`; `ubuntu-drivers install`. Kubuntu 26.04 ships Plasma 6.6: verify KDE keys. |
 | Ubuntu WSL | Started from the Windows flow. Only L2 (skip `gui: true`), L3 (ignore GUI files), L7. SSH through the Windows agent (`npiperelay`/`wsl-ssh-agent`) or `ssh.exe`. |
-| macOS | `brew` key in the manifest; existing best-effort brew backend. |
+| macOS | The Linux chain: kitty → tmux → zsh (owner's choice 2026-12-10): `.zshrc`, `.oh-my-zsh` and `.config/kitty` are managed on macOS too (`.chezmoiignore`); Linux system files are not. `brew` + `brewCask` (kitty, Bitwarden) from the manifest; `.zshrc` loads `brew shellenv`; Oh My Zsh comes from the chezmoi external; bootstrap asks for the Xcode Command Line Tools when git or curl is missing; `dots theme` renders kitty there too. No sync timer (systemd only; a launchd agent is not built) `[Implemented, untested: no Mac]`. |
 | NixOS | `nix` key in the manifest; KDE settings may move to plasma-manager. |
 
 ---

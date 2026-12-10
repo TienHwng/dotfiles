@@ -1,0 +1,82 @@
+{{- $c := index .catppuccin .theme.flavor -}}
+{{- /* ANSI black/white: surface1/2 and subtext1/0 on the dark flavors, reversed on Latte, as the
+       official catppuccin/kitty themes do */ -}}
+{{- $black := ternary $c.surface1 $c.subtext1 $c.dark -}}
+{{- $brightBlack := ternary $c.surface2 $c.subtext0 $c.dark -}}
+{{- $white := ternary $c.subtext1 $c.surface2 $c.dark -}}
+{{- $brightWhite := ternary $c.subtext0 $c.surface1 $c.dark -}}
+# vim:ft=kitty
+# Catppuccin {{ $c.name }} (https://github.com/catppuccin/kitty). chezmoi renders this file from
+# home/dot_config/kitty/current-theme.conf.tmpl with the flavor in home/.chezmoidata/theme.yaml;
+# change it with `dots theme <flavor>`, not with `kitten themes` (dots would write it back).
+
+# The basic colors
+foreground              #{{ $c.text }}
+background              #{{ $c.base }}
+selection_foreground    #{{ $c.base }}
+selection_background    #{{ $c.rosewater }}
+
+# Cursor colors
+cursor                  #{{ $c.rosewater }}
+cursor_text_color       #{{ $c.base }}
+
+# URL underline color when hovering with mouse
+url_color               #{{ $c.rosewater }}
+
+# Kitty window border colors
+active_border_color     #{{ $c.lavender }}
+inactive_border_color   #{{ $c.overlay0 }}
+bell_border_color       #{{ $c.yellow }}
+
+# OS Window titlebar colors
+wayland_titlebar_color system
+macos_titlebar_color system
+
+# Tab bar colors
+active_tab_foreground   #{{ $c.crust }}
+active_tab_background   #{{ $c.mauve }}
+inactive_tab_foreground #{{ $c.text }}
+inactive_tab_background #{{ $c.mantle }}
+tab_bar_background      #{{ $c.crust }}
+
+# Colors for marks (marked text in the terminal)
+mark1_foreground #{{ $c.base }}
+mark1_background #{{ $c.lavender }}
+mark2_foreground #{{ $c.base }}
+mark2_background #{{ $c.mauve }}
+mark3_foreground #{{ $c.base }}
+mark3_background #{{ $c.sapphire }}
+
+# The 16 terminal colors
+
+# black
+color0 #{{ $black }}
+color8 #{{ $brightBlack }}
+
+# red
+color1 #{{ $c.red }}
+color9 #{{ $c.red }}
+
+# green
+color2  #{{ $c.green }}
+color10 #{{ $c.green }}
+
+# yellow
+color3  #{{ $c.yellow }}
+color11 #{{ $c.yellow }}
+
+# blue
+color4  #{{ $c.blue }}
+color12 #{{ $c.blue }}
+
+# magenta
+color5  #{{ $c.pink }}
+color13 #{{ $c.pink }}
+
+# cyan
+color6  #{{ $c.teal }}
+color14 #{{ $c.teal }}
+
+# white
+color7  #{{ $white }}
+color15 #{{ $brightWhite }}

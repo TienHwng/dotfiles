@@ -41,6 +41,20 @@ setup() {
   [[ "$output" == *'pacman -S --needed --noconfirm git curl unzip'* ]]
 }
 
+@test "Ubuntu prerequisite dry-run installs git, curl and unzip with apt" {
+  run bash -c '
+    source "$1"
+    DRY_RUN=1
+    NON_INTERACTIVE=1
+    has() { return 1; }
+    ensure_bootstrap_prerequisites apt
+  ' _ "$PROJECT_ROOT/scripts/unix/bootstrap.sh"
+
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'apt-get update'* ]]
+  [[ "$output" == *'apt-get install -y git curl unzip'* ]]
+}
+
 @test "bootstrap dry-run does not initialize a repository or modify isolated HOME" {
   before="$(find "$HOME" -mindepth 1 -print | sort)"
 

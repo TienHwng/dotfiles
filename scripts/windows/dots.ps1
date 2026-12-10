@@ -6,6 +6,9 @@
 param(
     [Parameter(Position = 0)]
     [string]$Command = 'help',
+    # theme: the flavor to switch to
+    [Parameter(Position = 1)]
+    [string]$Flavor = '',
     [switch]$DryRun,
     [switch]$NonInteractive,
     [string[]]$Skip = @(),
@@ -77,6 +80,10 @@ Commands:
                   chezmoi copied, registry values, packages), write it back, review the diff,
                   then commit to main and push.
   doctor          Check required tools, the shell setup, the manifest, and chezmoi.
+  theme [<flavor>] [-DryRun] [-NonInteractive]
+                  Show the Catppuccin flavor, or switch psmux, WezTerm, Windows Terminal,
+                  PowerShell and Neovim to another (latte, frappe, macchiato, mocha): preview,
+                  ask, reload, then commit and push the choice so the other machine follows.
   bench [-Runs N] [-DryRun]
                   Time how long pwsh, the profile, fastfetch, Neovim and a new psmux window
                   take to start (median of N runs, default 3), compared with the last run.
@@ -670,6 +677,10 @@ function Invoke-DotsCommand {
     if ($env:NON_INTERACTIVE -eq '1') {
         $script:NonInteractive = $true
     }
+    # Only theme takes a second word; anywhere else it is a typo
+    if ($Flavor -and $Command -ne 'theme') {
+        Stop-Tool "Unexpected argument for dots $($Command): $Flavor"
+    }
 
     switch ($Command) {
         'bootstrap' { Invoke-Bootstrap }
@@ -703,6 +714,7 @@ function Invoke-DotsCommand {
         }
         'cleanup' { & (Join-Path $PSScriptRoot 'cleanup.ps1') -Yes:$Yes -DryRun:$DryRun }
         'bench' { & (Join-Path $PSScriptRoot 'bench.ps1') -Runs $Runs -DryRun:$DryRun }
+        'theme' { & (Join-Path $PSScriptRoot 'theme.ps1') -Flavor $Flavor -DryRun:$DryRun -NonInteractive:$NonInteractive }
         { $_ -in @('help', '-h', '--help') } { Show-Usage }
         { $_ -in $script:Steps } {
             # dots <step>: one bootstrap step on its own, previewed and confirmed

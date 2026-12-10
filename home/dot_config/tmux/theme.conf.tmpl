@@ -1,0 +1,52 @@
+{{- $c := index .catppuccin .theme.flavor -}}
+# ~/.config/tmux/theme.conf: Catppuccin {{ $c.name }}. chezmoi renders it from
+# home/dot_config/tmux/theme.conf.tmpl with the flavor in home/.chezmoidata/theme.yaml;
+# change it with `dots theme <flavor>`, not here. tmux.conf sources it and keeps the layout.
+
+set -g status-style "bg=default,fg=#{{ $c.text }}"
+
+# Slanted blocks: each block opens with  (lower-right triangle) and closes with 
+# (upper-left triangle) in its own colour, so neighbours meet along a diagonal gap. The bar
+# behind them stays transparent.
+# Session block: mauve normally, peach while the prefix is held, green in copy mode
+set -g @accent "#{?client_prefix,#{{ $c.peach }},#{?pane_in_mode,#{{ $c.green }},#{{ $c.mauve }}}}"
+set -g status-left "#[bg=#{E:@accent}]#[fg=#{{ $c.crust }},bold] 󰀘 #S #[fg=#{E:@accent},bg=default,nobold] "
+
+# Windows: grey blocks when idle, a lavender block when active; a red bell and a peach dot on
+# a background window that printed something
+setw -g window-status-format "#[fg=#{{ $c.surface0 }},bg=default]#[bg=#{{ $c.surface0 }}]#[fg=#{{ $c.overlay0 }}] #I #[fg=#{{ $c.subtext0 }}]#W#{?window_zoomed_flag, 󰊓,}#{?window_bell_flag, #[fg=#{{ $c.red }}]󰂞,}#{?window_activity_flag, #[fg=#{{ $c.peach }}]●,} #[fg=#{{ $c.surface0 }},bg=default,nobold]"
+setw -g window-status-current-format "#[fg=#{{ $c.lavender }},bg=default]#[bg=#{{ $c.lavender }}]#[fg=#{{ $c.crust }},bold] #I #W#{?window_zoomed_flag, 󰊓,} #[fg=#{{ $c.lavender }},bg=default,nobold]"
+
+# Right: directory, host, date in grey blocks, the clock in a green one
+set -g status-right "#[fg=#{{ $c.surface0 }},bg=default]#[bg=#{{ $c.surface0 }}]#[fg=#{{ $c.blue }}] 󰉋 #{b:pane_current_path} #[fg=#{{ $c.surface0 }},bg=default,nobold]#[fg=#{{ $c.surface0 }},bg=default]#[bg=#{{ $c.surface0 }}]#[fg=#{{ $c.pink }}] 󰒋 #h #[fg=#{{ $c.surface0 }},bg=default,nobold]#[fg=#{{ $c.surface0 }},bg=default]#[bg=#{{ $c.surface0 }}]#[fg=#{{ $c.yellow }}] 󰃭 %a %d/%m #[fg=#{{ $c.surface0 }},bg=default,nobold]#[fg=#{{ $c.green }},bg=default]#[bg=#{{ $c.green }}]#[fg=#{{ $c.crust }},bold] 󰥔 %H:%M "
+
+# Pane labels (shown with two or more panes) and borders
+set -g pane-border-format "#{?pane_active,#[fg=#{{ $c.mauve }}#,bold],#[fg=#{{ $c.overlay0 }}]} #P · #{pane_current_command} "
+set -g pane-border-style "fg=#{{ $c.surface0 }}"
+set -g pane-active-border-style "fg=#{{ $c.lavender }}"
+# psmux does not know these; tmux-only options sit in such blocks (its socket is under ~/.psmux)
+%if "#{m:*psmux*,#{socket_path}}"
+%else
+set -g display-panes-active-colour "#{{ $c.mauve }}"
+set -g display-panes-colour "#{{ $c.surface1 }}"
+%endif
+# Text in inactive panes is dimmed a little, so the active one stands out
+set -g window-style "fg=#{{ $c.subtext0 }}"
+set -g window-active-style "fg=#{{ $c.text }}"
+
+# Messages, copy mode, menus, popups
+set -g message-style "bg=#{{ $c.surface0 }},fg=#{{ $c.mauve }},bold"
+set -g message-command-style "bg=#{{ $c.surface0 }},fg=#{{ $c.blue }}"
+setw -g mode-style "bg=#{{ $c.surface1 }},fg=#{{ $c.pink }}"
+set -g copy-mode-match-style "bg=#{{ $c.surface1 }},fg=#{{ $c.peach }}"
+set -g copy-mode-current-match-style "bg=#{{ $c.peach }},fg=#{{ $c.crust }}"
+setw -g clock-mode-colour "#{{ $c.lavender }}"
+%if "#{m:*psmux*,#{socket_path}}"
+%else
+set -g menu-style "bg=#{{ $c.base }},fg=#{{ $c.text }}"
+set -g menu-selected-style "bg=#{{ $c.mauve }},fg=#{{ $c.crust }}"
+set -g menu-border-style "fg=#{{ $c.lavender }}"
+set -g menu-border-lines rounded
+%endif
+set -g popup-style "bg=#{{ $c.base }}"
+set -g popup-border-style "fg=#{{ $c.lavender }}"

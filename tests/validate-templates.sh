@@ -39,4 +39,14 @@ chezmoi \
   --override-data "$data" \
   apply --dry-run >/dev/null
 
+# Every Catppuccin flavor renders (dots theme switches between them)
+for flavor in latte frappe macchiato mocha; do
+  chezmoi \
+    --source "$ROOT_DIR/home" \
+    --destination "$TMP_ROOT/home" \
+    --config "$TMP_ROOT/chezmoi.toml" \
+    --override-data "${data%\}},\"theme\":{\"flavor\":\"$flavor\"}}" \
+    apply --dry-run >/dev/null
+done
+
 printf 'Chezmoi templates are valid.\n'

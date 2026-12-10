@@ -3,10 +3,10 @@
 -- .zshrc opens tmux; here WezTerm starts pwsh, whose profile opens psmux, the native tmux for
 -- Windows, with the same tmux.conf (bar, prefix Ctrl+A, keys, Ctrl+h/j/k/l with Neovim) and then
 -- fastfetch. So this file copies kitty.conf and mapping.conf and nothing of tmux:
---   Catppuccin Mocha, MesloLGS Nerd Font Mono 11 with JetBrainsMono for the Vietnamese letters
---   Meslo lacks, 0.5 opacity, no title bar, beam cursor, padding 10, no close prompt,
---   Ctrl+C copies a selection, Ctrl+F searches, Ctrl+Shift+PgUp/PgDn scroll, Ctrl+=/-/0 zoom,
---   Ctrl+click opens links.
+--   Catppuccin (the flavor dots theme picked), MesloLGS Nerd Font Mono 11 with JetBrainsMono
+--   for the Vietnamese letters Meslo lacks, 0.5 opacity, no title bar, beam cursor, padding 10,
+--   no close prompt, Ctrl+C copies a selection, Ctrl+F searches, Ctrl+Shift+PgUp/PgDn scroll,
+--   Ctrl+=/-/0 zoom, Ctrl+click opens links.
 -- Not available here: kitty's cursor trail (Neovim draws one with smear-cursor on Windows) and
 -- the exact colour of kitty's blur: Windows Acrylic adds its own tint (light while Windows apps
 -- use light mode).
@@ -18,7 +18,21 @@ local config = wezterm.config_builder()
 local is_windows = wezterm.target_triple:find("windows") ~= nil
 
 -- ── Look (kitty.conf) ───────────────────────────────────────────────────────
-config.color_scheme = "Catppuccin Mocha"
+-- The Catppuccin flavor `dots theme` picked, from ~/.config/dots/theme (one word: latte, frappe,
+-- macchiato or mocha); WezTerm reloads when that file changes. Mocha when it is missing.
+local flavors = { latte = "Latte", frappe = "Frappe", macchiato = "Macchiato", mocha = "Mocha" }
+local theme_file = wezterm.home_dir .. "/.config/dots/theme"
+local flavor = "mocha"
+local f = io.open(theme_file, "r")
+if f then
+  local word = (f:read("*l") or ""):match("^%s*(%a+)")
+  f:close()
+  if word and flavors[word] then
+    flavor = word
+  end
+  wezterm.add_to_config_reload_watch_list(theme_file)
+end
+config.color_scheme = "Catppuccin " .. flavors[flavor]
 config.font = wezterm.font_with_fallback({
   "MesloLGS Nerd Font Mono",
   "JetBrainsMono Nerd Font",
@@ -33,7 +47,9 @@ config.window_background_opacity = 0.5
 -- Blur what is behind the window, like kitty's background_blur, so text in a window underneath
 -- does not show through. Plain opacity without it showed that text sharp and hard to read.
 config.win32_system_backdrop = "Acrylic"
-config.win32_acrylic_accent_color = "#11111b"
+-- The flavor's crust (catppuccin.yaml), as kitty's background tint
+local crust = { latte = "#dce0e8", frappe = "#232634", macchiato = "#181926", mocha = "#11111b" }
+config.win32_acrylic_accent_color = crust[flavor]
 config.macos_window_background_blur = 20
 -- Start at a size fastfetch fits in: the first pane prints before the window can be resized
 config.initial_cols = 140

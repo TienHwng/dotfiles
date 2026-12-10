@@ -1,0 +1,6 @@
+# The colour theme of the terminal apps on every machine: a Catppuccin flavor from
+# catppuccin.yaml (latte, frappe, macchiato, mocha). `dots theme <flavor>` changes this line,
+# renders tmux, kitty, Windows Terminal and the PowerShell colours, and tells WezTerm and
+# Neovim through ~/.config/dots/theme.
+theme:
+  flavor: mocha

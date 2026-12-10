@@ -125,6 +125,11 @@ Each of these cost the owner a round trip:
 - **Packages:** one manifest with per-OS names. Windows: winget for GUI apps, Scoop for CLI
   tools and Nerd Fonts, no Chocolatey. Arch: `paru -S --needed`. Hardware tools carry
   `vendor:` (Armoury Crate only on ASUS).
+- **Other platforms (2026-12-10):** Ubuntu installs with apt, then Homebrew on Linux for the
+  tools apt lacks or ships too old (the `aptBrew` list: mapped entries with `brew` but no `apt`;
+  Neovim has no apt key on purpose). macOS uses the Linux chain, kitty → tmux → zsh, with brew.
+  CachyOS-only packages live in the `cachyos` list so plain Arch installs. None of this has run
+  on a real Ubuntu, Arch or Mac yet.
 - **Shells and tools:** PowerShell 7 on Windows (scripts still run on 5.1), oh-my-posh theme
   `montys` on both OSes, no Cursor, VS Code with its own sync.
 - **Terminal (2026-12-09):** the same chain on both OSes: terminal → tmux → shell → fastfetch.
@@ -139,6 +144,12 @@ Each of these cost the owner a round trip:
   opened it and found Dark+ at 12 pt): `modify_settings.json` sets the Catppuccin Mocha scheme
   and Meslo 11 per key, since Windows Terminal rewrites the file itself. fastfetch's Windows build cannot load chafa as a library (it
   bundles only `lua55.dll`), so inside psmux the profile renders the logo with `chafa.exe` itself.
+- **Theme (2026-12-10):** one Catppuccin flavor for all terminal apps on both OSes, chosen with
+  `dots theme <flavor>` and stored as `theme.flavor` in `home/.chezmoidata/theme.yaml` (committed
+  and pushed by the command, so both machines match). Colours never sit in `tmux.conf` again: they
+  live in the template `tmux/theme.conf.tmpl`, so `tmux.conf` stays a plain file (a symlink on
+  Linux). kitty's `current-theme.conf` became a template, so on Linux it is a copy now, not a link.
+  The oh-my-posh prompt (`montys`) keeps its own colours.
 - **Neovim: LazyVim (2026-12-08)**, replacing an untouched kickstart.nvim that broke on any
   plugin update and configured only Lua. `home/dot_config/nvim` is the LazyVim starter; extras
   are listed in the tracked `lazyvim.json` (`:LazyExtras` edits it through the symlink), and
@@ -342,7 +353,12 @@ PowerShell:
 - Variable names are case-insensitive: a `$Step` parameter and a `$step` loop variable are the
   same variable. A scriptblock passed to a function resolves its variables in that function
   first: a `$command` read inside `Invoke-PackageCommand -Command { ... }` is the scriptblock.
-- Dot-sourcing a script with a `param()` block rebinds those parameters in the caller.
+- Dot-sourcing a script with a `param()` block rebinds those parameters in the caller, and its
+  functions then read those copies, not `$script:` ones a test sets: keep a script's request in
+  `$script:` variables (`theme.ps1`) when tests must change it.
+- PowerShell 7 reads `"$to?"` as the variable `to?` (unset, an error under StrictMode): write
+  `"$($to)?"`. Windows PowerShell 5.1 strips the double quotes inside a JSON argument to a native
+  command: pass JSON through a file (`chezmoi --override-data-file`).
 - On 5.1, `ConvertFrom-Json` emits a JSON array as one object: enumerate it.
 - Pester `Mock Read-Host` can break after another test file defined a global `Read-Host`:
   wrap prompts in a small function and mock that.

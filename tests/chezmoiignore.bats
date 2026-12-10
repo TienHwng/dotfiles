@@ -53,6 +53,23 @@ managed_for_os() {
   [[ "$output" == *'.config/tmux/tmux.conf'* ]]
 }
 
+@test "macOS gets zsh and kitty like Linux, but no Linux system files or Windows ones" {
+  command -v chezmoi >/dev/null || skip 'chezmoi is not installed'
+
+  run managed_for_os darwin
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'.zshrc'* ]]
+  [[ "$output" == *'.config/kitty/kitty.conf'* ]]
+  [[ "$output" == *'.config/tmux/tmux.conf'* ]]
+  [[ "$output" == *'.oh-my-zsh/custom/plugins/zsh-autosuggestions'* ]]
+  [[ "$output" != *'.config/chezmoi-root'* ]]
+  [[ "$output" != *'.config/hypr'* ]]
+  [[ "$output" != *'.config/systemd'* ]]
+  [[ "$output" != *'.config/fontconfig'* ]]
+  [[ "$output" != *'.config/powershell'* ]]
+  [[ "$output" != *'AppData'* ]]
+}
+
 @test "Windows Terminal settings: the look is set per key and the owner's other keys stay" {
   command -v chezmoi >/dev/null || skip 'chezmoi is not installed'
   command -v jq >/dev/null || skip 'jq is not installed'
@@ -75,7 +92,7 @@ managed_for_os() {
   [ "$(jq -r '.profiles.list[0].name' <<<"$output")" = PowerShell ]
   [ "$(jq -r '.profiles.list[1].colorScheme' <<<"$output")" = Campbell ]
   [ "$(jq -r '[.schemes[].name] | join(",")' <<<"$output")" = 'Mine,Catppuccin Mocha' ]
-  [ "$(jq -r '.schemes[] | select(.name == "Catppuccin Mocha") | .background' <<<"$output")" = '#1E1E2E' ]
+  [ "$(jq -r '.schemes[] | select(.name == "Catppuccin Mocha") | .background' <<<"$output")" = '#1e1e2e' ]
 
   # A fresh Windows has no settings.json yet
   run chezmoi --source "$PROJECT_ROOT" execute-template --with-stdin "$template" </dev/null

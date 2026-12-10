@@ -1,15 +1,20 @@
 *.md
 
-{{- /* Linux-only targets: shell, terminal, compositor, KDE, and the system instance config.
-       tmux.conf and fastfetch are shared: on Windows psmux reads the same tmux.conf */}}
-{{- if ne .chezmoi.os "linux" }}
+{{- /* Unix-only targets: zsh and kitty, on Linux and macOS (the same chain: kitty -> tmux -> zsh).
+       tmux.conf and fastfetch are shared with Windows: psmux reads the same tmux.conf */}}
+{{- if and (ne .chezmoi.os "linux") (ne .chezmoi.os "darwin") }}
 .zshrc
 .oh-my-zsh
+.config/kitty
+{{- end }}
+
+{{- /* Linux-only targets: compositor, environment, fonts config, user services, and the system
+       instance config */}}
+{{- if ne .chezmoi.os "linux" }}
 .config/chezmoi-root
 .config/environment.d
 .config/fontconfig
 .config/hypr
-.config/kitty
 .config/systemd
 {{- end }}
 

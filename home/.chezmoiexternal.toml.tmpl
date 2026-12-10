@@ -13,9 +13,10 @@
         args = ["--ff-only"]
 {{- end }}
 
-{{- /* zsh plugins with no maintained package (L3), Linux only (.oh-my-zsh is ignored elsewhere).
-       Public repositories; the dotfiles step fetches them as a separate target. */ -}}
-{{- if eq .chezmoi.os "linux" }}
+{{- /* zsh plugins with no maintained package (L3), on Linux and macOS (.oh-my-zsh is ignored on
+       Windows). Public repositories; the dotfiles step fetches them as a separate target. */ -}}
+{{- $unix := or (eq .chezmoi.os "linux") (eq .chezmoi.os "darwin") }}
+{{- if $unix }}
 {{- range $name, $repo := dict "auto-notify" "https://github.com/MichaelAquilina/zsh-auto-notify.git" "you-should-use" "https://github.com/MichaelAquilina/zsh-you-should-use.git" "zsh-history-substring-search" "https://github.com/zsh-users/zsh-history-substring-search.git" }}
 {{ $dir := printf ".oh-my-zsh/custom/plugins/%s" $name }}
 [{{ $dir | quote }}]
@@ -27,4 +28,20 @@
     [{{ $dir | quote }}.pull]
         args = ["--ff-only"]
 {{- end }}
+{{- end }}
+
+{{- /* Oh My Zsh itself where no package ships it: Arch and CachyOS install oh-my-zsh-git into
+       /usr/share; Ubuntu and macOS get this clone, which .zshrc finds after /usr/share */ -}}
+{{- $osID := "" }}
+{{- if hasKey .chezmoi "osRelease" }}{{ $osID = get .chezmoi.osRelease "id" | default "" }}{{ end }}
+{{- if and $unix (not (has $osID (list "arch" "cachyos"))) }}
+
+[".local/share/oh-my-zsh"]
+    type = "git-repo"
+    url = "https://github.com/ohmyzsh/ohmyzsh.git"
+    refreshPeriod = "168h"
+    [".local/share/oh-my-zsh".clone]
+        args = ["--depth", "1"]
+    [".local/share/oh-my-zsh".pull]
+        args = ["--ff-only"]
 {{- end }}

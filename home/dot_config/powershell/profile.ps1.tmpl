@@ -1,3 +1,4 @@
+{{- $c := index .catppuccin .theme.flavor -}}
 # Shared PowerShell 7 profile, managed by chezmoi (home/dot_config/powershell).
 # The stub that `dots bootstrap` (shell step) writes to $PROFILE.CurrentUserAllHosts
 # dot-sources this file, so OneDrive moving Documents does not matter.
@@ -81,18 +82,19 @@ if (Get-Module PSReadLine) {
     }
     Set-PSReadLineKeyHandler -Key Tab -Function MenuComplete
 
-    # Catppuccin Mocha for PSReadLine and $PSStyle, written out here: the Catppuccin module took
-    # 0.2 s to import for these few colours
+    # Catppuccin for PSReadLine and $PSStyle, in the flavor of home/.chezmoidata/theme.yaml
+    # (`dots theme`), written out here: the Catppuccin module took 0.2 s to import for these few
+    # colours
     & {
         $esc = [char]27
         $fg = @{}
         @{
-            Teal = '148;226;213'; Red = '243;139;168'; Overlay0 = '108;112;134'; Mauve = '203;166;247'
-            Blue = '137;180;250'; Text = '205;214;244'; Rosewater = '245;224;220'; Peach = '250;179;135'
-            Sky = '137;220;235'; Pink = '245;194;231'; Green = '166;227;161'; Yellow = '249;226;175'
-            Lavender = '180;190;254'
+            Teal = '{{ template "rgb" $c.teal }}'; Red = '{{ template "rgb" $c.red }}'; Overlay0 = '{{ template "rgb" $c.overlay0 }}'; Mauve = '{{ template "rgb" $c.mauve }}'
+            Blue = '{{ template "rgb" $c.blue }}'; Text = '{{ template "rgb" $c.text }}'; Rosewater = '{{ template "rgb" $c.rosewater }}'; Peach = '{{ template "rgb" $c.peach }}'
+            Sky = '{{ template "rgb" $c.sky }}'; Pink = '{{ template "rgb" $c.pink }}'; Green = '{{ template "rgb" $c.green }}'; Yellow = '{{ template "rgb" $c.yellow }}'
+            Lavender = '{{ template "rgb" $c.lavender }}'
         }.GetEnumerator() | ForEach-Object { $fg[$_.Key] = "$esc[38;2;$($_.Value)m" }
-        $surface0 = "$esc[48;2;49;50;68m"
+        $surface0 = "$esc[48;2;{{ template "rgb" $c.surface0 }}m"
         Set-PSReadLineOption -Colors @{
             ContinuationPrompt     = $fg.Teal
             Emphasis               = $fg.Red
@@ -161,8 +163,9 @@ function Get-DotsAsciiLogo {
         return
     }
     # mauve, pink, blue, sapphire, lavender, peach, yellow, text, overlay
-    $palette = @('203;166;247', '245;194;231', '137;180;250', '116;199;236', '180;190;254',
-        '250;179;135', '249;226;175', '205;214;244', '108;112;134')
+    $palette = @('{{ template "rgb" $c.mauve }}', '{{ template "rgb" $c.pink }}', '{{ template "rgb" $c.blue }}',
+        '{{ template "rgb" $c.sapphire }}', '{{ template "rgb" $c.lavender }}', '{{ template "rgb" $c.peach }}',
+        '{{ template "rgb" $c.yellow }}', '{{ template "rgb" $c.text }}', '{{ template "rgb" $c.overlay0 }}')
     $logoArgs = @('--logo-type', 'file', '--logo', $file)
     for ($i = 0; $i -lt $palette.Count; $i++) {
         $logoArgs += @("--logo-color-$($i + 1)", "38;2;$($palette[$i])")

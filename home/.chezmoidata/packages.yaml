@@ -12,8 +12,11 @@
 #          installed and is left to update itself.
 # <list>:  packages that exist for one manager only.
 #
-# Lists: arch (paru, CachyOS/Arch), apt, brew, brewCask, winget, scoop, nerdFonts,
-# psModules (PowerShell Gallery modules the PowerShell 7 profile imports).
+# Lists: arch (paru, CachyOS/Arch), cachyos (only on CachyOS: its own repository), apt,
+# brew, brewCask, winget, scoop, nerdFonts, psModules (PowerShell Gallery modules the
+# PowerShell 7 profile imports).
+# Ubuntu: apt first; a mapped entry with a `brew` key but no `apt` key comes from Homebrew on
+# Linux instead (the tools apt lacks or ships too old; decided 2026-12-10). macOS: brew only.
 # Windows: winget for GUI and system apps, scoop for CLI tools. Scoop names may
 # carry a bucket ("extras/app"); the bucket is added before installing.
 # Scripts read them with scripts/package-list.tmpl; see docs/design.md (L2).
@@ -25,9 +28,9 @@ packages:
       apt: git
       brew: git
       winget: Git.Git
+    # No apt key: Ubuntu 24.04 ships 0.9, LazyVim needs 0.11, so Ubuntu takes it from Homebrew
     - name: neovim
       arch: neovim
-      apt: neovim
       brew: neovim
       scoop: neovim
     - name: ripgrep
@@ -57,9 +60,13 @@ packages:
       scoop: jq
     - name: 7zip
       arch: 7zip
+      apt: 7zip
+      brew: sevenzip
       scoop: 7zip
     - name: github-cli
       arch: github-cli
+      apt: gh
+      brew: gh
       scoop: gh
     # tmux on Windows is psmux, a native tmux that reads the same tmux.conf (through ~/.psmux.conf);
     # from winget because Scoop has it only in the project's own bucket
@@ -72,6 +79,25 @@ packages:
       arch: zsh
       apt: zsh
       brew: zsh
+    # zsh plugins the shims in home/dot_oh-my-zsh/custom/plugins source (paths for all three)
+    - name: zsh-autosuggestions
+      arch: zsh-autosuggestions
+      apt: zsh-autosuggestions
+      brew: zsh-autosuggestions
+    - name: zsh-syntax-highlighting
+      arch: zsh-syntax-highlighting
+      apt: zsh-syntax-highlighting
+      brew: zsh-syntax-highlighting
+    - name: zoxide
+      arch: zoxide
+      apt: zoxide
+      brew: zoxide
+    # The terminal on Linux and macOS (WezTerm stands in for it on Windows only)
+    - name: kitty
+      gui: true
+      arch: kitty
+      apt: kitty
+      brewCask: kitty
     - name: curl
       arch: curl
       apt: curl
@@ -151,12 +177,13 @@ packages:
       arch: bitwarden-cli-bin
       brew: bitwarden-cli
       scoop: bitwarden-cli
+    # brew: the project's own tap, which installs the themes .zshrc looks for
     - name: oh-my-posh
       arch: oh-my-posh-bin
+      brew: jandedobbeleer/oh-my-posh/oh-my-posh
       scoop: oh-my-posh
     - name: wezterm
       gui: true
-      brewCask: wezterm
       winget: wez.wezterm
     # ASUS laptop tools; the owner keeps Armoury Crate rather than G-Helper (2026-10-29)
     - name: armoury-crate
@@ -186,6 +213,7 @@ packages:
       scoop: shfmt
     - name: gitleaks
       arch: gitleaks
+      brew: gitleaks
       scoop: gitleaks
 
   arch:
@@ -195,7 +223,6 @@ packages:
     - grub
     - os-prober
     - update-grub
-    - cachy-update
     - paru
     - chezmoi
     - pipewire-pulse
@@ -248,7 +275,6 @@ packages:
     - ttf-meslo-nerd
     - ttf-opensans
     # Terminal and CLI tools
-    - kitty
     - btop
     - git-delta
     - git-lfs
@@ -259,18 +285,15 @@ packages:
     - vim
     - thefuck
     - yazi
-    - zoxide
     - ffmpeg
     - imagemagick
     - poppler
     - resvg
     - bats
-    # zsh: Oh My Zsh (falls back to /usr/share/oh-my-zsh), plugins that the shims in
-    # home/dot_oh-my-zsh/custom/plugins source, Powerlevel10k for PROMPT_ENGINE=p10k.
-    # auto-notify, you-should-use and history-substring-search are externals instead.
+    # zsh: Oh My Zsh in /usr/share (Ubuntu and macOS clone it instead, .chezmoiexternal),
+    # Powerlevel10k for PROMPT_ENGINE=p10k. The plugins are mapped entries above;
+    # auto-notify, you-should-use and history-substring-search are externals.
     - oh-my-zsh-git
-    - zsh-autosuggestions
-    - zsh-syntax-highlighting
     - zsh-theme-powerlevel10k
     # Fun
     - cava
@@ -293,11 +316,6 @@ packages:
     - superfile
     - tailscale
     - docker
-    # From the [cachyos] repository (not on plain Arch)
-    - claude-code
-    - claude-desktop
-    - hermes-agent
-    - hermes-agent-desktop
     # Wallpaper Engine GUI (was linux-wallpaper-engine-ux on the AUR) and the engine it runs
     - wallpaperx-bin
     - linux-wallpaperengine-git
@@ -329,6 +347,15 @@ packages:
     - texlive-pstricks
     - texlive-publishers
     - texlive-xetex
+
+  # From the [cachyos] repository: installed only on CachyOS (ID=cachyos in /etc/os-release), so
+  # plain Arch is not stopped by packages it cannot find
+  cachyos:
+    - cachy-update
+    - claude-code
+    - claude-desktop
+    - hermes-agent
+    - hermes-agent-desktop
 
   apt:
     - ca-certificates

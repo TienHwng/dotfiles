@@ -137,11 +137,15 @@ Then they open Claude Code in that folder. From there:
 10. **Waiting for the owner (2026-12-10).** The key sheet (`prefix ?` opening
    `~/.config/dots/keys.md` in Neovim) is shown, not committed: the owner decides later whether
    to keep it, trim it to the keys which-key does not show, or drop it. Committed on approval:
-   `dots bench`, the faster profile, WezTerm starting psmux, the ConPTY above. In progress:
-   `dots theme` (one Catppuccin flavour for tmux, kitty, WezTerm, Windows Terminal, Neovim and
-   the profile; templating `tmux.conf` turns a symlink into a copy on Linux, so test there), and
-   Arch/Ubuntu/macOS (Homebrew) support (Ubuntu's apt Neovim is too old for LazyVim; oh-my-posh
-   is not in apt; paru on plain Arch).
+   `dots bench`, the faster profile, WezTerm starting psmux, the ConPTY above. Built on Windows
+   2026-12-10, waiting for the owner's approval: `dots theme` (tmux colours moved to
+   `theme.conf.tmpl`; kitty's `current-theme.conf` is a template, so a copy on Linux: run
+   `dots theme` there once and check kitty and tmux look the same as before), and the
+   platform work (plain Arch skips the `cachyos` list; Ubuntu adds Homebrew on Linux for what
+   apt lacks; macOS gets kitty -> tmux -> zsh with brew). On CachyOS after approval:
+   `dots apps --dry-run` must list the same packages as before (151 on HwngPC, compared as a
+   set on Windows), `exec zsh` must start clean (the new Homebrew and Oh My Zsh lookups do
+   nothing there), and the zsh plugin shims must still load. Ubuntu and macOS never ran it.
 11. **Record the results:** update the deferred table and phase rows in `docs/roadmap.md`, and
    section 2 of this file; commit to `main` and push. Report to the owner in Vietnamese.
 
