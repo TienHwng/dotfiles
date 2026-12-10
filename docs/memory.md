@@ -394,8 +394,10 @@ PowerShell:
   already), fastfetch 0.5 s. Measure with a cold psmux server on its own socket
   (`SHELL= psmux -L bench new-session -d ...`, poll `capture-pane` for the prompt).
 - **WezTerm opacity (2026-12-10).** At kitty's 0.85 on top of Acrylic nothing behind the window
-  could be made out (Acrylic blurs harder than KWin and tints), nor at 0.7; 0.5 now. Acrylic's
-  blur strength cannot be set; the Windows 10 blur (accent policy) turned the window opaque.
+  could be made out (Acrylic blurs harder than KWin and tints), nor at 0.7. Once the tint was
+  dark the owner tried 0.9 to 0.05 and kept 0.05 (the blur does the work). Acrylic's blur
+  strength cannot be set; the Windows 10 blur (accent policy) turned the window opaque. Windows
+  shows a solid grey instead of the blur while the window is unfocused; no WezTerm option.
 - **No real picture inside psmux yet (2026-12-10).** The owner chose ASCII art logos
   (`fastfetch/logo/ascii`) until a psmux release has sixel and `conpty-host`; see handoff.md.
 - **WezTerm blur (2026-12-09).** Plain 0.85 opacity let text in windows underneath show through
@@ -403,6 +405,11 @@ PowerShell:
   `win32_system_backdrop = "Acrylic"` (blur) with the 0.85 opacity. Acrylic adds a Windows tint:
   light grey while `AppsUseLightTheme=1` (Windows had it; `windows.yaml` wants 0, applied by
   `dots desktop-settings`). `win32_acrylic_accent_color` made no visible difference in a test.
+  The tint follows each window's own `DWMWA_USE_IMMERSIVE_DARK_MODE` flag, which WezTerm sets
+  from the app mode and offers no option for; the owner wanted WezTerm dark without changing
+  Windows (2026-12-10), so `wezterm.lua` runs `~/.config/wezterm/dark-backdrop.ps1` on
+  `window-config-reloaded` to set the flag from the flavor (backdrop 121 grey -> 57). Check it
+  with `DwmGetWindowAttribute(hwnd, 20)`: screen captures of a window behind VS Code show VS Code.
 - **Neovim on Windows, first setup (2026-12-09).** Errors on every `:` command ("Query error at
   113:4. Invalid node type \"tab\"", from noice's cmdline highlighting) came from tree-sitter
   parsers older than the queries after `Lazy! restore`; they rebuild only once Mason's

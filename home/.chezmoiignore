@@ -41,5 +41,6 @@
 AppData
 Documents/PowerShell
 .config/powershell
+.config/wezterm/dark-backdrop.ps1
 .wslconfig
 {{- end }}

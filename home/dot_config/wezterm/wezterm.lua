@@ -4,12 +4,12 @@
 -- Windows, with the same tmux.conf (bar, prefix Ctrl+A, keys, Ctrl+h/j/k/l with Neovim) and then
 -- fastfetch. So this file copies kitty.conf and mapping.conf and nothing of tmux:
 --   Catppuccin (the flavor dots theme picked), MesloLGS Nerd Font Mono 11 with JetBrainsMono
---   for the Vietnamese letters Meslo lacks, 0.5 opacity, no title bar, beam cursor, padding 10,
+--   for the Vietnamese letters Meslo lacks, 0.05 opacity, no title bar, beam cursor, padding 10,
 --   no close prompt, Ctrl+C copies a selection, Ctrl+F searches, Ctrl+Shift+PgUp/PgDn scroll,
 --   Ctrl+=/-/0 zoom, Ctrl+click opens links.
 -- Not available here: kitty's cursor trail (Neovim draws one with smear-cursor on Windows) and
--- the exact colour of kitty's blur: Windows Acrylic adds its own tint (light while Windows apps
--- use light mode).
+-- the exact colour of kitty's blur: Windows Acrylic adds its own tint (made dark below), and
+-- Windows drops the blur for a solid grey while the window is not focused.
 
 local wezterm = require("wezterm")
 local act = wezterm.action
@@ -39,17 +39,35 @@ config.font = wezterm.font_with_fallback({
 })
 config.font_size = 11.0
 config.default_cursor_style = "BlinkingBar"
--- 0.5, not kitty's 0.85: Acrylic blurs harder than KWin, cannot be told to blur less, and lays a
--- milky layer of its own on top, so at 0.85 and 0.7 nothing behind the window could be made out
--- (2026-12-10). The older, lighter Windows 10 blur (SetWindowCompositionAttribute) turned the
--- window opaque when tried.
-config.window_background_opacity = 0.5
+-- 0.05, not kitty's 0.85: Acrylic already blurs and tints what is behind the window, so the
+-- colour scheme's background is only a trace on top; the owner tried 0.9, 0.5, 0.25, 0.1 and
+-- 0.05 once the tint was dark (2026-12-10). At 0.85 and 0.7 under the old light tint nothing
+-- behind could be made out. The older Windows 10 blur (SetWindowCompositionAttribute) turned
+-- the window opaque when tried.
+config.window_background_opacity = 0.05
 -- Blur what is behind the window, like kitty's background_blur, so text in a window underneath
 -- does not show through. Plain opacity without it showed that text sharp and hard to read.
 config.win32_system_backdrop = "Acrylic"
 -- The flavor's crust (catppuccin.yaml), as kitty's background tint
 local crust = { latte = "#dce0e8", frappe = "#232634", macchiato = "#181926", mocha = "#11111b" }
 config.win32_acrylic_accent_color = crust[flavor]
+-- Acrylic's tint follows each window's dark-mode flag, which WezTerm leaves at the Windows app
+-- mode: with light apps the blur came out milky grey. dark-backdrop.ps1 sets the flag from the
+-- flavor instead (dark for all but Latte), for WezTerm alone; Windows keeps its own mode. It
+-- runs in the background whenever a window's config loads (a new window, a theme change).
+if is_windows then
+  local backdrop_script = wezterm.home_dir .. "/.config/wezterm/dark-backdrop.ps1"
+  wezterm.on("window-config-reloaded", function()
+    local args = {
+      "powershell.exe", "-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+      "-WindowStyle", "Hidden", "-File", backdrop_script, "-ProcessId", tostring(wezterm.procinfo.pid()),
+    }
+    if flavor == "latte" then
+      table.insert(args, "-Light")
+    end
+    wezterm.background_child_process(args)
+  end)
+end
 config.macos_window_background_blur = 20
 -- Start at a size fastfetch fits in: the first pane prints before the window can be resized
 config.initial_cols = 140
