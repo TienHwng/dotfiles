@@ -33,7 +33,8 @@
 {{- /* Oh My Zsh itself where no package ships it: Arch and CachyOS install oh-my-zsh-git into
        /usr/share; Ubuntu and macOS get this clone, which .zshrc finds after /usr/share */ -}}
 {{- $osID := "" }}
-{{- if hasKey .chezmoi "osRelease" }}{{ $osID = get .chezmoi.osRelease "id" | default "" }}{{ end }}
+{{- /* Linux only: on macOS a stale or overridden osRelease must not count */ -}}
+{{- if and (eq .chezmoi.os "linux") (hasKey .chezmoi "osRelease") }}{{ $osID = get .chezmoi.osRelease "id" | default "" }}{{ end }}
 {{- if and $unix (not (has $osID (list "arch" "cachyos"))) }}
 
 [".local/share/oh-my-zsh"]

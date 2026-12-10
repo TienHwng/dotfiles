@@ -225,3 +225,12 @@ mock_package_tools() {
   run grep -c '^paru -Syu' "$calls"
   [ "$output" = '0' ]
 }
+
+@test "every script dots runs is executable in Git" {
+  # A script added on Windows lands in Git as 100644 and Linux then refuses to run it
+  # (theme.sh, 2026-12-10). lib/ files are sourced, not run.
+  command -v git >/dev/null || skip 'git is not installed'
+  run bash -c "git -C '$PROJECT_ROOT' ls-files -s scripts/unix | awk '\$4 !~ /\\/lib\\// && \$1 != \"100755\" { print \$4 }'"
+  [ "$status" -eq 0 ]
+  [ -z "$output" ]
+}

@@ -64,7 +64,8 @@ make_repo() {
   [ "$before_yaml" = "$(cat "$REPO/home/.chezmoidata/theme.yaml")" ]
   # Only the preview ran
   grep -q -- '--override-data {"theme":{"flavor":"latte"}}' "$BATS_TEST_TMPDIR/chezmoi.log"
-  ! grep -q '^apply' "$BATS_TEST_TMPDIR/chezmoi.log"
+  run grep -q '^apply' "$BATS_TEST_TMPDIR/chezmoi.log"
+  [ "$status" -ne 0 ]
   [ "$(git -C "$REPO" rev-list --count HEAD)" -eq 1 ]
 }
 
