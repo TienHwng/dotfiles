@@ -51,6 +51,7 @@ managed_for_os() {
   [[ "$output" != *'.psmux.conf'* ]]
   [[ "$output" != *'AppData'* ]]
   [[ "$output" == *'.config/tmux/tmux.conf'* ]]
+  [[ "$output" != *'.config/wezterm'* ]]
 }
 
 @test "macOS gets zsh and kitty like Linux, but no Linux system files or Windows ones" {

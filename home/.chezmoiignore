@@ -35,12 +35,13 @@
 .local/bin/dots
 {{- end }}
 
-{{- /* Windows-only targets */}}
+{{- /* Windows-only targets. WezTerm stands in for kitty on Windows only (installed by winget there
+       alone), so its config stays off Linux and macOS */}}
 {{- if ne .chezmoi.os "windows" }}
 .psmux.conf
 AppData
 Documents/PowerShell
 .config/powershell
-.config/wezterm/dark-backdrop.ps1
+.config/wezterm
 .wslconfig
 {{- end }}

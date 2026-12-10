@@ -199,7 +199,6 @@ packages:
       scoop: neovim             # Windows CLI tools come from Scoop
     - name: wezterm
       gui: true                 # skipped when DOTFILES_HEADLESS=1 (WSL, servers)
-      brewCask: wezterm
       winget: wez.wezterm
     - name: armoury-crate
       vendor: ASUS              # only where the machine's manufacturer contains "ASUS"
