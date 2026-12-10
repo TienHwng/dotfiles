@@ -20,7 +20,7 @@ These decisions were made with the owner. Do not change them without asking.
 | Windows usage | Admin rights; also used for gaming. Game launchers (e.g. Steam) are installed from the manifest; signing in is a manual checklist item; game saves are personal data and out of scope. |
 | Editors | VS Code only, with its own Settings Sync; its settings are not in the repository. Cursor is not used. |
 | Prompt | oh-my-posh on zsh and PowerShell 7, one theme for both (today the built-in `montys`). |
-| Terminal | Same chain on both OSes: terminal → tmux → shell → fastfetch in the first pane. Linux: kitty → tmux (`.zshrc` starts it) → zsh. Windows: WezTerm (decided 2026-12-09) in kitty's place only (`wezterm.lua` copies `kitty.conf` and `mapping.conf`) → psmux, a native tmux for Windows (winget `marlocarlo.psmux`, the manifest's `tmux` entry), started by the PowerShell profile and reading the same `~/.config/tmux/tmux.conf` through `~/.psmux.conf` → pwsh. `.config/tmux` and `.config/fastfetch` are deployed on both OSes. Windows Terminal stays installed (the *Sync now* button opens it); its settings are not managed. |
+| Terminal | Same chain on both OSes: terminal → tmux → shell → fastfetch in the first pane. Linux: kitty → tmux (`.zshrc` starts it) → zsh. Windows: WezTerm (decided 2026-12-09) in kitty's place only (`wezterm.lua` copies `kitty.conf` and `mapping.conf`) → psmux, a native tmux for Windows (winget `marlocarlo.psmux`, the manifest's `tmux` entry), started by the PowerShell profile and reading the same `~/.config/tmux/tmux.conf` through `~/.psmux.conf` → pwsh. `.config/tmux` and `.config/fastfetch` are deployed on both OSes. Windows Terminal stays installed (the *Sync now* button opens it); its look follows WezTerm (Catppuccin Mocha, Meslo 11) through `modify_settings.json`, which sets only those keys and keeps everything else Windows Terminal wrote [Implemented]. Outside WezTerm the fastfetch logo is ASCII art (no kitty image protocol). |
 | Packages | One manifest with per-OS name mapping for cross-platform apps; niche apps in per-manager lists. Windows uses **winget** (GUI/system apps) and **Scoop** (CLI tools, Nerd Fonts). No Chocolatey. |
 | Windows OS settings | Registry tweaks, debloat/privacy, CLI tools and fonts, NVIDIA and ASUS tools. |
 | Interaction | Step-by-step with confirmation, driven by a terminal UI (TUI). |
@@ -97,6 +97,7 @@ PowerShell 7; options are PowerShell-style: `-DryRun`, `-NonInteractive`, `-Skip
 | `dots apps --diff` | List packages installed on the machine but absent from the manifest (packages built from `pkgbuilds/` count as known), and manifest packages not installed. `dots capture` offers adding the extras to the manifest or uninstalling them. | `[Implemented]` (Bash `--diff`/`--extra`; PowerShell `dots apps -Diff` through `package-diff.ps1`: `winget export` and Scoop's `apps` folder) |
 | `dots system-settings` | System-level step (L5). Always shows a diff. Needs sudo (Linux) or admin (Windows). Never runs non-interactively. | `[Implemented]` (Linux: `setup-system.sh`, boot theme packages then the `root/` instance with sudo; Windows): previews `setup-system.ps1 -DryRun` as the user, asks, then runs it in an administrator window (UAC) unless already elevated; also the last `bootstrap` step, skipped by `-NonInteractive` unless `-DryRun`. |
 | `dots status` | Branch, commits behind/ahead (after a quick fetch), files changed in the repository, chezmoi drift, timer or task state. | `[Implemented]` (Bash and PowerShell) |
+| `dots bench` | Startup times of the terminal chain (shell with its config, fastfetch, Neovim, a new tmux/psmux window up to a settled screen), median of N runs, compared with the previous run from a TSV history; its own `-L dots-bench` server only. | `[Implemented]` (Bash and PowerShell, 2026-12-10; the Linux side checked with stand-in commands on Windows, not yet run on CachyOS) |
 | `dots doctor` | `chezmoi doctor` plus checks: required tools, Bitwarden agent reachable, sync timer enabled. | `[Implemented]` (Bash): Plasma packages (installed, real files, same as `kde/`, the splash in `ksplashrc` installed, no "Path traversal" refusals in the journal since the last install), required tools (git, chezmoi), optional tools (gum, gitleaks, fzf), manifest readable, Git hooks, system instance config, `chezmoi doctor` (warnings only). Bitwarden, LFS, and timer checks come with P3/P4/P7 |
 | `dots update` | Upgrade what is installed, each part listed first and confirmed: packages (Linux: `checkupdates` + `paru -Qua`, then `paru -Syu` and the missing manifest packages; Windows: `install-packages.ps1 -Upgrade` for the manifest's WinGet and Scoop packages) and fonts (reinstalled from the latest release). Neither `--packages` nor `--fonts` means both. It never pulls or applies the repository; an earlier version ran `chezmoi update`, which applied without asking. | `[Implemented]` (Bash and PowerShell) |
 | `dots backup` | Tarball of the repository working tree (including uncommitted work) plus the user and system local chezmoi configs, to a chosen directory. The destination MUST survive the reinstall: an external drive or a cloud folder. Do not rely on the other OS's disk (the Windows disk is BitLocker-encrypted). `dots backup` warns when the destination is on the same disk as the running OS. Run it before wiping a machine. | `[Implemented]` (Bash, runs `backup.sh`; the system config is saved as `chezmoi-system.toml`) |
@@ -279,14 +280,22 @@ Rules:
   chezmoi-managed `~/.config/powershell/profile.ps1`. A different existing file there is moved
   to `profile.ps1.bak-<timestamp>` first. The shared profile defines the `dots` function. That profile starts oh-my-posh with the same theme
   name as `.zshrc` (`OMP_THEME_NAME`, default `montys`), then (each only when present)
-  Terminal-Icons, PSReadLine predictions in a list with Tab menu completion, Catppuccin Mocha
-  colours for PSReadLine and `$PSStyle`, and fastfetch. Like `.zshrc`, an interactive pwsh in
-  WezTerm (`TERM_PROGRAM=WezTerm`, not inside psmux, not over SSH, no `DOTS_NO_TMUX`) first starts
-  `psmux new-session -c <folder> -e DOTS_FASTFETCH=1 ; set-option destroy-unattached on` and exits
-  with it; fastfetch then runs in the session's first pane (`DOTS_FASTFETCH`, cleared from the
+  Terminal-Icons (imported on the first idle moment after the prompt, PowerShell.OnIdle, since it
+  takes 0.6 s), PSReadLine predictions in a list with Tab menu completion, Catppuccin Mocha
+  colours for PSReadLine and `$PSStyle` (written into the profile; the Catppuccin module is no
+  longer used), and fastfetch. WezTerm starts `psmux new-session -e DOTS_FASTFETCH=1 ;
+  set-option destroy-unattached on` itself (`default_prog`, when `psmux.exe` is on `PATH` and
+  `DOTS_NO_TMUX` is unset), which saves a pwsh start; the profile keeps the same start as a
+  fallback for an interactive pwsh in WezTerm outside psmux. `~/.psmux.conf` keeps one spare shell
+  (`warm-pool-size 1`) instead of three, since each spare loads the profile while the first pane
+  does. Startup measured 2026-12-10, a cold psmux session to the prompt: 8.0 s before, 3.4 s after.
+  fastfetch then runs in the session's first pane (`DOTS_FASTFETCH`, cleared from the
   session) with an ASCII art logo (`~/.config/fastfetch/logo/ascii/<name>.txt`, `DOTS_FASTFETCH_LOGO`,
   default `kuro`, coloured Catppuccin Mocha by the profile), since the console host under every pane
-  drops image escapes and psmux 3.4.0 draws no sixel, and in any window outside psmux. A real picture
+  drops image escapes and psmux 3.4.0 draws no sixel, and in any window outside psmux. fastfetch
+  runs once: the number of lines it prints, needed to centre the logo, is cached in
+  `%LOCALAPPDATA%\dots\fastfetch-lines.txt` and counted again only when `config.jsonc` or
+  fastfetch changes. A real picture
   inside psmux waits for a psmux release with sixel and `conpty-host` [Future]. The profile also reports the current folder with OSC 7 from `LocationChangedAction`. The modules come from
   the manifest's `psModules`, fastfetch from the manifest (Scoop on Windows; moved in from the owner's hand-made
   `Microsoft.PowerShell_profile.ps1` on 2026-10-29; the shell-setup step still warns while that file

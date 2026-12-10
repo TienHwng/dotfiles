@@ -21,7 +21,9 @@ param(
     # cleanup
     [switch]$Yes,
     # backup
-    [string]$Destination
+    [string]$Destination,
+    # bench
+    [int]$Runs = 3
 )
 
 Set-StrictMode -Version Latest
@@ -75,6 +77,9 @@ Commands:
                   chezmoi copied, registry values, packages), write it back, review the diff,
                   then commit to main and push.
   doctor          Check required tools, the shell setup, the manifest, and chezmoi.
+  bench [-Runs N] [-DryRun]
+                  Time how long pwsh, the profile, fastfetch, Neovim and a new psmux window
+                  take to start (median of N runs, default 3), compared with the last run.
   update [-Packages] [-Fonts] [-DryRun]
                   Upgrade the manifest's apps (WinGet, Scoop, PowerShell modules), reinstall the
                   Nerd Fonts, each listed first and confirmed; neither option means
@@ -697,6 +702,7 @@ function Invoke-DotsCommand {
             & (Join-Path $PSScriptRoot 'backup.ps1') @arguments
         }
         'cleanup' { & (Join-Path $PSScriptRoot 'cleanup.ps1') -Yes:$Yes -DryRun:$DryRun }
+        'bench' { & (Join-Path $PSScriptRoot 'bench.ps1') -Runs $Runs -DryRun:$DryRun }
         { $_ -in @('help', '-h', '--help') } { Show-Usage }
         { $_ -in $script:Steps } {
             # dots <step>: one bootstrap step on its own, previewed and confirmed

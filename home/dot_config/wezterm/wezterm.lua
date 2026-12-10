@@ -52,9 +52,76 @@ config.enable_tab_bar = true
 config.hide_tab_bar_if_only_one_tab = true
 config.use_fancy_tab_bar = false
 
+-- Whether an executable is in a folder on PATH, read once when the config loads
+local function on_path(exe)
+  for dir in (os.getenv("PATH") or ""):gmatch("[^;]+") do
+    local f = io.open(dir .. "\\" .. exe, "rb")
+    if f then
+      f:close()
+      return true
+    end
+  end
+  return false
+end
+
+local function file_exists(path)
+  local f = io.open(path, "rb")
+  if f then
+    f:close()
+    return true
+  end
+  return false
+end
+
+-- A newer ConPTY (OpenConsole.exe + conpty.dll) for psmux's panes. psmux runs each pane on the
+-- Windows inbox console host, which holds every key typed into pwsh for about 16 ms; OpenConsole
+-- 1.22+ does not (psmux docs: 16.7 ms -> 2.3 ms). VS Code ships one, so psmux borrows it through
+-- PSMUX_CONPTY_DIR. A folder that disappears (VS Code updated) only makes psmux fall back to the
+-- inbox host, so a stale path costs speed, never a broken pane.
+local function newer_conpty_dir()
+  local roots = {
+    (os.getenv("LOCALAPPDATA") or "") .. "\\Programs\\Microsoft VS Code",
+    (os.getenv("ProgramFiles") or "C:\\Program Files") .. "\\Microsoft VS Code",
+  }
+  local tail = "resources/app/node_modules.asar.unpacked/node-pty/build/Release/conpty"
+  for _, root in ipairs(roots) do
+    -- VS Code keeps each version in its own folder; a direct layout is older releases
+    local ok, dirs = pcall(wezterm.glob, "*/" .. tail, root)
+    local found = ok and dirs or {}
+    table.insert(found, tail)
+    for _, rel in ipairs(found) do
+      local dir = root .. "\\" .. rel:gsub("/", "\\")
+      if file_exists(dir .. "\\OpenConsole.exe") and file_exists(dir .. "\\conpty.dll") then
+        return dir
+      end
+    end
+  end
+  return nil
+end
+
 if is_windows then
-  -- The profile opens psmux in WezTerm; DOTS_NO_TMUX=1 in the environment keeps a plain pwsh
-  config.default_prog = { "pwsh.exe", "-NoLogo" }
+  -- An explicit PSMUX_CONPTY_DIR in the environment wins; DOTS_NO_CONPTY=1 keeps the inbox host
+  if os.getenv("PSMUX_CONPTY_DIR") == nil and os.getenv("DOTS_NO_CONPTY") == nil then
+    local conpty = newer_conpty_dir()
+    if conpty then
+      config.set_environment_variables = { PSMUX_CONPTY_DIR = conpty }
+    end
+  end
+
+  -- WezTerm starts psmux itself, as .zshrc does on kitty: each window its own session, gone when
+  -- the window closes, fastfetch in its first pane. Starting it straight from here, not from the
+  -- PowerShell profile, saves a whole pwsh start (0.4 s or more). DOTS_NO_TMUX=1 in the
+  -- environment, or no psmux, keeps a plain pwsh, whose profile still opens psmux if it can.
+  if os.getenv("DOTS_NO_TMUX") == nil and on_path("psmux.exe") then
+    config.default_prog = {
+      "psmux.exe", "new-session", "-e", "DOTS_FASTFETCH=1",
+      ";", "set-option", "destroy-unattached", "on",
+    }
+  else
+    config.default_prog = { "pwsh.exe", "-NoLogo" }
+  end
+  -- If psmux or pwsh fails to start, keep the window and its error instead of closing it
+  config.exit_behavior = "CloseOnCleanExit"
 end
 
 -- ── Keys (mapping.conf) ─────────────────────────────────────────────────────

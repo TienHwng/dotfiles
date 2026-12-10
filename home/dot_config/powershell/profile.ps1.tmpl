@@ -1,7 +1,7 @@
 # Shared PowerShell 7 profile, managed by chezmoi (home/dot_config/powershell).
 # The stub that `dots bootstrap` (shell step) writes to $PROFILE.CurrentUserAllHosts
 # dot-sources this file, so OneDrive moving Documents does not matter.
-# Terminal-Icons and Catppuccin come from the manifest (psModules), fastfetch from Scoop;
+# Terminal-Icons comes from the manifest (psModules), fastfetch from Scoop;
 # each part is skipped while its module or command is missing.
 
 # An interactive console shell: not VS Code's host, not `pwsh -File/-Command` (scripts load this
@@ -47,24 +47,28 @@ if (Get-Command oh-my-posh -ErrorAction SilentlyContinue) {
     Remove-Variable ompTheme
 }
 
-# Terminal-Icons rewrites its theme cache (%APPDATA%\powershell\Community\Terminal-Icons\*.xml) on
-# every import, so two shells starting at once can leave a half-written file, and every later
-# import fails ("Import-Clixml: Element 'En' ... was not found"). The files are only a cache:
-# remove them and import again, which writes them anew.
-if (Get-Module -ListAvailable -Name Terminal-Icons) {
+# Icons for ls (Terminal-Icons), loaded once the prompt is up: importing it takes 0.6 s, more
+# while psmux starts its spare shells, and only Get-ChildItem's output needs it. The module
+# rewrites its theme cache (%APPDATA%\powershell\Community\Terminal-Icons\*.xml) on every import,
+# so two shells starting at once can leave a half-written file, and every later import fails
+# ("Import-Clixml: Element 'En' ... was not found"). The files are only a cache: remove them and
+# import again, which writes them anew. No Get-Module -ListAvailable: it scans every module folder.
+$null = Register-EngineEvent -SourceIdentifier PowerShell.OnIdle -MaxTriggerCount 1 -Action {
     try {
-        Import-Module Terminal-Icons -ErrorAction Stop
+        Import-Module Terminal-Icons -Global -ErrorAction Stop
+    } catch [System.IO.FileNotFoundException] {
+        # Not installed: nothing to load
+        return
     } catch {
         $iconCache = Join-Path $env:APPDATA 'powershell\Community\Terminal-Icons'
         Remove-Item -Path (Join-Path $iconCache '*.xml') -ErrorAction SilentlyContinue
-        Import-Module Terminal-Icons -ErrorAction SilentlyContinue
-        Remove-Variable iconCache
+        Import-Module Terminal-Icons -Global -ErrorAction SilentlyContinue
     }
 }
 
-# Predictions from history and plugins in a list, Tab cycles through a menu
-if (Get-Module -ListAvailable -Name PSReadLine) {
-    Import-Module PSReadLine
+# Predictions from history and plugins in a list, Tab cycles through a menu. An interactive
+# console has PSReadLine loaded already.
+if (Get-Module PSReadLine) {
     try {
         Set-PSReadLineOption -PredictionSource HistoryAndPlugin
     } catch {
@@ -76,43 +80,48 @@ if (Get-Module -ListAvailable -Name PSReadLine) {
         # Older PSReadLine versions have no ListView
     }
     Set-PSReadLineKeyHandler -Key Tab -Function MenuComplete
-}
 
-# Catppuccin Mocha for PSReadLine and $PSStyle
-if ((Get-Module PSReadLine) -and (Get-Module -ListAvailable -Name Catppuccin)) {
-    Import-Module Catppuccin
+    # Catppuccin Mocha for PSReadLine and $PSStyle, written out here: the Catppuccin module took
+    # 0.2 s to import for these few colours
     & {
-        $flavor = $Catppuccin['Mocha']
-        if ($null -eq $flavor) {
-            return
-        }
+        $esc = [char]27
+        $fg = @{}
+        @{
+            Teal = '148;226;213'; Red = '243;139;168'; Overlay0 = '108;112;134'; Mauve = '203;166;247'
+            Blue = '137;180;250'; Text = '205;214;244'; Rosewater = '245;224;220'; Peach = '250;179;135'
+            Sky = '137;220;235'; Pink = '245;194;231'; Green = '166;227;161'; Yellow = '249;226;175'
+            Lavender = '180;190;254'
+        }.GetEnumerator() | ForEach-Object { $fg[$_.Key] = "$esc[38;2;$($_.Value)m" }
+        $surface0 = "$esc[48;2;49;50;68m"
         Set-PSReadLineOption -Colors @{
-            ContinuationPrompt     = $flavor.Teal.Foreground()
-            Emphasis               = $flavor.Red.Foreground()
-            Selection              = $flavor.Surface0.Background()
-            InlinePrediction       = $flavor.Overlay0.Foreground()
-            ListPrediction         = $flavor.Mauve.Foreground()
-            ListPredictionSelected = $flavor.Surface0.Background()
-            Command                = $flavor.Blue.Foreground()
-            Comment                = $flavor.Overlay0.Foreground()
-            Default                = $flavor.Text.Foreground()
-            Error                  = $flavor.Red.Foreground()
-            Keyword                = $flavor.Mauve.Foreground()
-            Member                 = $flavor.Rosewater.Foreground()
-            Number                 = $flavor.Peach.Foreground()
-            Operator               = $flavor.Sky.Foreground()
-            Parameter              = $flavor.Pink.Foreground()
-            String                 = $flavor.Green.Foreground()
-            Type                   = $flavor.Yellow.Foreground()
-            Variable               = $flavor.Lavender.Foreground()
+            ContinuationPrompt     = $fg.Teal
+            Emphasis               = $fg.Red
+            Selection              = $surface0
+            InlinePrediction       = $fg.Overlay0
+            ListPrediction         = $fg.Mauve
+            ListPredictionSelected = $surface0
+            Command                = $fg.Blue
+            Comment                = $fg.Overlay0
+            Default                = $fg.Text
+            Error                  = $fg.Red
+            Keyword                = $fg.Mauve
+            Member                 = $fg.Rosewater
+            Number                 = $fg.Peach
+            Operator               = $fg.Sky
+            Parameter              = $fg.Pink
+            String                 = $fg.Green
+            Type                   = $fg.Yellow
+            Variable               = $fg.Lavender
         }
-        $PSStyle.Formatting.Debug = $flavor.Sky.Foreground()
-        $PSStyle.Formatting.Error = $flavor.Red.Foreground()
-        $PSStyle.Formatting.ErrorAccent = $flavor.Blue.Foreground()
-        $PSStyle.Formatting.FormatAccent = $flavor.Teal.Foreground()
-        $PSStyle.Formatting.TableHeader = $flavor.Rosewater.Foreground()
-        $PSStyle.Formatting.Verbose = $flavor.Yellow.Foreground()
-        $PSStyle.Formatting.Warning = $flavor.Peach.Foreground()
+        if ($PSStyle) {
+            $PSStyle.Formatting.Debug = $fg.Sky
+            $PSStyle.Formatting.Error = $fg.Red
+            $PSStyle.Formatting.ErrorAccent = $fg.Blue
+            $PSStyle.Formatting.FormatAccent = $fg.Teal
+            $PSStyle.Formatting.TableHeader = $fg.Rosewater
+            $PSStyle.Formatting.Verbose = $fg.Yellow
+            $PSStyle.Formatting.Warning = $fg.Peach
+        }
     }
 }
 
@@ -137,8 +146,9 @@ if (($env:WEZTERM_PANE -or $env:TMUX) -and $ExecutionContext.SessionState.Invoke
 # window outside psmux. The logo is centred on the info block: the padding above it is half the
 # difference between the info lines and the logo rows.
 #
-# Inside psmux the logo is ASCII art, not the picture in config.jsonc: the inbox console host
-# under every pane drops image escapes, and psmux 3.4.0 cannot draw sixel. psmux's main branch
+# Inside psmux, and in any terminal but WezTerm, the logo is ASCII art, not the picture in
+# config.jsonc: the inbox console host under every psmux pane drops image escapes, other
+# terminals lack the kitty image protocol, and psmux 3.4.0 cannot draw sixel. psmux's main branch
 # can (sixel on, conpty-host auto); see docs/handoff.md. The art lives in
 # ~/.config/fastfetch/logo/ascii/<name>.txt, picked by DOTS_FASTFETCH_LOGO (default kuro); its
 # $1..$9 are the Catppuccin Mocha colours below.
@@ -160,6 +170,26 @@ function Get-DotsAsciiLogo {
     @{ Args = $logoArgs; Rows = @(Get-Content -LiteralPath $file).Count }
 }
 
+# The number of lines fastfetch prints without a logo, for centring the logo. Counting them means
+# running fastfetch a second time (0.3 s, much more while psmux starts), so the count is kept in
+# %LOCALAPPDATA%\dots and redone only when config.jsonc or fastfetch itself changes
+function Get-DotsFastfetchLineCount {
+    $configDir = if ($env:XDG_CONFIG_HOME) { $env:XDG_CONFIG_HOME } else { Join-Path $HOME '.config' }
+    $config = Get-Item -LiteralPath (Join-Path $configDir 'fastfetch\config.jsonc') -ErrorAction SilentlyContinue
+    $exe = Get-Item -LiteralPath (Get-Command fastfetch).Source -ErrorAction SilentlyContinue
+    $key = "$($config.LastWriteTimeUtc.Ticks)|$($exe.FullName)|$($exe.LastWriteTimeUtc.Ticks)"
+    $cacheDir = Join-Path $env:LOCALAPPDATA 'dots'
+    $cache = Join-Path $cacheDir 'fastfetch-lines.txt'
+    $saved = @(Get-Content -LiteralPath $cache -ErrorAction SilentlyContinue)
+    if ($saved.Count -eq 2 -and $saved[0] -eq $key -and $saved[1] -match '^\d+$') {
+        return [int]$saved[1]
+    }
+    $lines = @(fastfetch --logo none 2>$null).Count
+    $null = New-Item -ItemType Directory -Force -Path $cacheDir -ErrorAction SilentlyContinue
+    Set-Content -LiteralPath $cache -Value @($key, $lines) -ErrorAction SilentlyContinue
+    return $lines
+}
+
 $showFastfetch = if ($env:TMUX) { $env:DOTS_FASTFETCH -eq '1' } else { $true }
 if ($env:DOTS_FASTFETCH) {
     Remove-Item Env:\DOTS_FASTFETCH -ErrorAction SilentlyContinue
@@ -170,16 +200,18 @@ if ($env:DOTS_FASTFETCH) {
 if ($showFastfetch -and $dotsInteractive -and -not $env:SSH_CONNECTION -and (Get-Command fastfetch -ErrorAction SilentlyContinue)) {
     # logo.height in config.jsonc
     $logo = @{ Args = @(); Rows = 18 }
-    if ($env:TMUX) {
+    # The picture needs the kitty image protocol: WezTerm has it, psmux panes, Windows Terminal
+    # and VS Code's terminal do not (they showed no logo at all)
+    if ($env:TMUX -or $env:TERM_PROGRAM -ne 'WezTerm') {
         $ascii = Get-DotsAsciiLogo
         $logo = if ($ascii) { $ascii } else { @{ Args = @('--logo-type', 'builtin'); Rows = 18 } }
         Remove-Variable ascii
     }
-    $infoLines = @(fastfetch --logo none 2>$null).Count
+    $infoLines = Get-DotsFastfetchLineCount
     $logoPad = if ($infoLines -gt $logo.Rows) { [Math]::Floor(($infoLines - $logo.Rows) / 2) } else { 0 }
     $logoArgs = $logo.Args
     fastfetch @logoArgs --logo-padding-top $logoPad
     Remove-Variable logo, logoArgs, infoLines, logoPad
 }
 Remove-Variable showFastfetch, dotsInteractive
-Remove-Item Function:\Get-DotsAsciiLogo
+Remove-Item Function:\Get-DotsAsciiLogo, Function:\Get-DotsFastfetchLineCount

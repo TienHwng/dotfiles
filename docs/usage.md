@@ -51,6 +51,18 @@ dots doctor
 Health checks: required tools, shell setup, the manifest, the SSH agent, the sync timer or task,
 the Plasma packages (Kuro splash), Git hooks, `chezmoi doctor`.
 
+```bash
+dots bench
+```
+
+How long the terminal takes to start, part by part: the shell with its config (zsh, or pwsh with
+the profile), fastfetch, Neovim, and a whole new tmux/psmux window up to the prompt (Windows also
+times pwsh with no profile, the floor). Each is the median of 3 runs (`--runs N` / `-Runs N`),
+compared with the last run (`same`, `+120 ms`, `-300 ms`). Run it before and after changing the
+shell, tmux or Neovim config, with heavy programs closed. History:
+`~/.local/state/dots/bench.tsv` on Linux, `%LOCALAPPDATA%\dots\bench.tsv` on Windows. It never
+touches your own tmux/psmux sessions: it starts and kills its own server, `dots-bench`.
+
 ### You changed something on this machine and want to keep it
 
 ```bash
@@ -158,6 +170,7 @@ nothing to change.
 | `apps` | `--dry-run`, `--diff` | `-DryRun`, `-Diff` | Install missing apps from the manifest (the `apps` step); `--diff` lists packages installed outside it and listed but missing. | yes, asks |
 | `system-settings` | `--dry-run` | `-DryRun` | System-level settings with sudo / admin (section 2; the `system-settings` step). | yes, asks |
 | `doctor` | | | Health checks; exits non-zero when a required check fails. | no |
+| `bench` | `--runs N --dry-run` | `-Runs N -DryRun` | Time the shell, fastfetch, Neovim and a new tmux/psmux window (median of N runs), compared with the last run. | only its history file |
 | `update` | `--packages --fonts --dry-run` | `-Packages -Fonts -DryRun` | Upgrade what is installed: Linux lists pending upgrades (`checkupdates`, AUR) then `paru -Syu` and the missing manifest packages; Windows upgrades the manifest's WinGet and Scoop packages; both reinstall the Nerd Fonts. Neither option means both. Never pulls the repository (that is `sync`). | yes, asks |
 | `backup` | `--destination DIR --dry-run` | `-Destination PATH -DryRun` | Tarball of the repository and local chezmoi configs (default `~/dotfiles-backups`, or `DOTFILES_BACKUP_DIR`). | writes the backup |
 | `cleanup` | `--yes --dry-run` | `-Yes -DryRun` | Clear package-manager and chezmoi caches (Linux also the chezmoi binary in `~/.local/bin`). | yes, asks unless `--yes` |
@@ -220,9 +233,9 @@ Change the data, commit (or let `dots capture` do it), and the matching step app
 
 ### The terminal on Windows (WezTerm + psmux)
 
-Windows runs the same chain as Linux, with WezTerm in kitty's place: WezTerm opens pwsh, the
-PowerShell profile starts psmux (tmux for Windows) with your `tmux.conf`, and fastfetch shows in
-the first pane. Inside psmux its logo is ASCII art, since Windows cannot pass a real picture
+Windows runs the same chain as Linux, with WezTerm in kitty's place: WezTerm starts psmux (tmux
+for Windows) with your `tmux.conf`, psmux opens pwsh, and fastfetch shows in the first pane.
+`$env:DOTS_NO_TMUX = '1'` before `wezterm start` gives a plain pwsh. Inside psmux its logo is ASCII art, since Windows cannot pass a real picture
 through psmux yet: pick it with `$env:DOTS_FASTFETCH_LOGO` (`kuro`, `night` or `hwng`, the files in
 `~/.config/fastfetch/logo/ascii`; set it in `$PROFILE` to keep it). So the tmux keys, bar and `Ctrl+h/j/k/l` between Neovim and panes are the same as
 on Linux (prefix `Ctrl+A`). WezTerm itself only has kitty's keys:

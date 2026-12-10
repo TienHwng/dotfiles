@@ -25,7 +25,7 @@ mock_package_tools() {
   run "$DOTS" help
   [ "$status" -eq 0 ]
   local command_name
-  for command_name in bootstrap apps sync doctor update backup cleanup; do
+  for command_name in bootstrap apps sync doctor update backup cleanup bench; do
     if [[ "$output" != *"$command_name"* ]]; then
       echo "help does not mention $command_name"
       return 1
@@ -39,6 +39,20 @@ mock_package_tools() {
   run "$DOTS" bootstrap --skip no-such-step
   [ "$status" -ne 0 ]
   [[ "$output" == *'Unknown step: no-such-step'* ]]
+}
+
+@test "dots bench dry-run lists the items and writes nothing" {
+  before="$(find "$HOME" -mindepth 1 -print | sort)"
+
+  run "$DOTS" bench --dry-run
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'zsh'* ]]
+  [[ "$output" == *'tmux'* ]]
+  [ "$before" = "$(find "$HOME" -mindepth 1 -print | sort)" ]
+
+  run "$DOTS" bench --runs 0
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'--runs takes a number from 1 to 20'* ]]
 }
 
 @test "dots works through a symlink on PATH" {

@@ -128,9 +128,21 @@ Then they open Claude Code in that folder. From there:
    `config.jsonc`'s picture with `chafa -f sixels` instead of the ASCII art. The owner chose to
    wait rather than build psmux from source. The old `arndawg.tmux-windows` cannot do it either:
    its panes also run on the inbox console host.
+   Already done without waiting (2026-12-10, not yet approved by the owner): psmux 3.4.0 reads
+   `PSMUX_CONPTY_DIR`, and `wezterm.lua` points it at VS Code's ConPTY folder when one exists
+   (`newer_conpty_dir`; `DOTS_NO_CONPTY=1` turns it off). Checked: panes then run on that
+   OpenConsole.exe; a missing folder only makes psmux fall back to the inbox host.
 9. **Capture once for real:** `dots capture -DryRun`, then `dots capture` if something should
    go back (winget/Scoop packages outside the manifest are offered too).
-10. **Record the results:** update the deferred table and phase rows in `docs/roadmap.md`, and
+10. **Waiting for the owner (2026-12-10).** The key sheet (`prefix ?` opening
+   `~/.config/dots/keys.md` in Neovim) is shown, not committed: the owner decides later whether
+   to keep it, trim it to the keys which-key does not show, or drop it. Committed on approval:
+   `dots bench`, the faster profile, WezTerm starting psmux, the ConPTY above. In progress:
+   `dots theme` (one Catppuccin flavour for tmux, kitty, WezTerm, Windows Terminal, Neovim and
+   the profile; templating `tmux.conf` turns a symlink into a copy on Linux, so test there), and
+   Arch/Ubuntu/macOS (Homebrew) support (Ubuntu's apt Neovim is too old for LazyVim; oh-my-posh
+   is not in apt; paru on plain Arch).
+11. **Record the results:** update the deferred table and phase rows in `docs/roadmap.md`, and
    section 2 of this file; commit to `main` and push. Report to the owner in Vietnamese.
 
 ## 4. Decisions already made

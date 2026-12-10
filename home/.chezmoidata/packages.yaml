@@ -361,7 +361,6 @@ packages:
   # PowerShell Gallery modules for the PowerShell 7 profile, installed per user
   psModules:
     - Terminal-Icons
-    - Catppuccin
 
   # Nerd Fonts release archive names, installed per user by install-fonts
   # (Linux: release archive; Windows: Scoop nerd-fonts/<name>-NF)

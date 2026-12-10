@@ -11,7 +11,7 @@ the date when it matters. Remove what stops being true. Do not store secrets or 
 identity beyond what is already public in the repository. Current next steps belong in
 [handoff.md](handoff.md) and [roadmap.md](roadmap.md), not here.
 
-Last updated: 2026-12-09 (WezTerm + psmux on Windows).
+Last updated: 2026-12-10 (terminal start-up, dots bench, Windows Terminal look).
 
 ---
 
@@ -135,7 +135,9 @@ Each of these cost the owner a round trip:
   `tmux.conf` through `~/.psmux.conf`. The first Windows attempt (2026-12-09) rebuilt tmux inside
   WezTerm (leader key, tab bar) and never used the riced tmux.conf; the owner wanted the real
   one. Meslo is in `nerdFonts` for both OSes. No cursor trail in WezTerm. Windows Terminal stays
-  installed for the *Sync now* button. fastfetch's Windows build cannot load chafa as a library (it
+  installed for the *Sync now* button. Its look matches WezTerm since 2026-12-10 (the owner
+  opened it and found Dark+ at 12 pt): `modify_settings.json` sets the Catppuccin Mocha scheme
+  and Meslo 11 per key, since Windows Terminal rewrites the file itself. fastfetch's Windows build cannot load chafa as a library (it
   bundles only `lua55.dll`), so inside psmux the profile renders the logo with `chafa.exe` itself.
 - **Neovim: LazyVim (2026-12-08)**, replacing an untouched kickstart.nvim that broke on any
   plugin update and configured only Lua. `home/dot_config/nvim` is the LazyVim starter; extras
@@ -363,8 +365,18 @@ PowerShell:
 - WinRT toasts work only in Windows PowerShell 5.1; PowerShell 7 has no WinRT projection.
 - **WezTerm smoothness (2026-12-09).** The default `max_fps` 60 felt laggy on the 200 Hz external
   screen; `wezterm.lua` sets 200. `front_end = "WebGpu"` drew the window opaque grey on Windows
-  (no 0.85 opacity), so the default OpenGL stays. psmux adds a second ConPTY hop to every key;
+  (no 0.85 opacity), so the default OpenGL stays. psmux adds a second ConPTY hop to every key (its panes run on the inbox console host,
+  which holds pwsh keys about 16 ms; `wezterm.lua` sets `PSMUX_CONPTY_DIR` to VS Code's newer
+  OpenConsole when present, 2026-12-10; a send-keys harness could not resolve the difference);
   compare with `$env:DOTS_NO_TMUX = '1'; wezterm start` when judging lag.
+- **Slow WezTerm start on Windows (2026-12-10): 8 s to the prompt.** Causes, measured in a psmux
+  pane: fastfetch's `terminaltheme` waited 1.1 s for a reply psmux never passes on, and fastfetch
+  ran twice; psmux's three spare shells (`warm-pool-size`, default 3) load the whole profile at
+  the same moment as the first pane, making everything 2-4x slower; Terminal-Icons 0.6 s,
+  Catppuccin 0.2 s, `Get-Module -ListAvailable` scans; WezTerm started a pwsh only to start psmux.
+  Now 3.4 s. What is left: pwsh itself 0.7 s, oh-my-posh 0.35 s (it caches its own init script
+  already), fastfetch 0.5 s. Measure with a cold psmux server on its own socket
+  (`SHELL= psmux -L bench new-session -d ...`, poll `capture-pane` for the prompt).
 - **WezTerm opacity (2026-12-10).** At kitty's 0.85 on top of Acrylic nothing behind the window
   could be made out (Acrylic blurs harder than KWin and tints), nor at 0.7; 0.5 now. Acrylic's
   blur strength cannot be set; the Windows 10 blur (accent policy) turned the window opaque.

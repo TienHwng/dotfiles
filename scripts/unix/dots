@@ -49,6 +49,9 @@ Commands:
                   back, review the diff, then commit to main and push. kde --discover
                   offers KDE keys you change in System Settings while it waits.
   doctor         Check required tools, Git hooks, the manifest, and chezmoi.
+  bench [--runs N] [--dry-run]
+                  Time how long zsh, fastfetch, Neovim and a new tmux window take to
+                  start (median of N runs, default 3), compared with the last run.
   update [--packages] [--fonts] [--dry-run]
                   Upgrade installed packages (paru -Syu) and reinstall the Nerd Fonts,
                   each listed first and confirmed; neither option means both. It does
@@ -683,6 +686,7 @@ main() {
     update) "$SCRIPT_DIR/update.sh" "$@" ;;
     backup) "$SCRIPT_DIR/backup.sh" "$@" ;;
     cleanup) "$SCRIPT_DIR/cleanup.sh" "$@" ;;
+    bench) "$SCRIPT_DIR/bench.sh" "$@" ;;
     help | -h | --help) usage ;;
     *)
       if contains "$command" "${STEPS[@]}"; then

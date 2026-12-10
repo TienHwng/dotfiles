@@ -1,5 +1,12 @@
 # ~/.psmux.conf (Windows): psmux, the native tmux for Windows, reads this file first.
-# It only loads the tmux.conf Linux uses, so both OSes share one tmux configuration.
+# It loads the tmux.conf Linux uses, so both OSes share one tmux configuration, after the few
+# psmux-only options below.
+
+# One spare shell instead of psmux's three: each spare loads the whole PowerShell profile at the
+# same moment as the first pane, and three of them made a new WezTerm window take 4.1 s instead of
+# 3.6 s (2.9 s with none). One still makes the first split or new window instant.
+set -g warm-pool-size 1
+
 # Keep the profile's PSReadLine predictions (history in a list under the prompt). psmux turns
 # them off in every pane unless told otherwise, which hid them since psmux came in (2026-12-09).
 set -g allow-predictions on
