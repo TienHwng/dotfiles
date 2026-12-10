@@ -69,9 +69,11 @@ if is_windows then
   end)
 end
 config.macos_window_background_blur = 20
--- Start at a size fastfetch fits in: the first pane prints before the window can be resized
+-- Start at a size fastfetch fits in: the first pane prints before the window can be resized, and
+-- what does not fit scrolls into psmux's history, out of sight. fastfetch prints 40 lines, then
+-- the prompt takes 2 and psmux's bar 1: 38 rows hid the top 5 (2026-12-10).
 config.initial_cols = 140
-config.initial_rows = 38
+config.initial_rows = 45
 config.window_decorations = "RESIZE"
 config.window_padding = { left = 10, right = 10, top = 10, bottom = 10 }
 config.window_close_confirmation = "NeverPrompt"
