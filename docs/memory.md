@@ -431,6 +431,10 @@ PowerShell:
   `display-panes-*`, `menu-*`; also logged in `~/.psmux/config-warnings.log`). psmux ignores
   `set -q`, but honours `%if`: those lines sit in `%if "#{m:*psmux*,#{socket_path}}"` / `%else`
   blocks (psmux's socket is under `~/.psmux`). Put any new tmux-only option in such a block.
+  **Neither branch may be empty (2026-12-11):** psmux accepts an empty `%if` branch, real tmux
+  3.8 calls it a syntax error and stops reading the whole file, so on CachyOS tmux came up
+  without the theme, keys or options after the pull. The psmux branch holds `set -g @psmux 1`;
+  `tests/tmux.bats` parses `tmux.conf` and every rendered `theme.conf` with the real tmux.
 - **Two `tmux.exe` on Windows (2026-12-09).** The owner had installed `arndawg.tmux-windows`
   (winget, 2026-07-12) before psmux; its `tmux.exe` came first on `PATH`, so `tmux ls` inside a
   psmux session said "no server running on /tmp/psmux-<pid>/default" (it reads psmux's `$TMUX`

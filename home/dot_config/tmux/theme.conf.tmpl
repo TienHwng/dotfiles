@@ -26,6 +26,7 @@ set -g pane-border-style "fg=#{{ $c.surface0 }}"
 set -g pane-active-border-style "fg=#{{ $c.lavender }}"
 # psmux does not know these; tmux-only options sit in such blocks (its socket is under ~/.psmux)
 %if "#{m:*psmux*,#{socket_path}}"
+set -g @psmux 1  # tmux refuses an empty %if branch (syntax error)
 %else
 set -g display-panes-active-colour "#{{ $c.mauve }}"
 set -g display-panes-colour "#{{ $c.surface1 }}"
@@ -42,6 +43,7 @@ set -g copy-mode-match-style "bg=#{{ $c.surface1 }},fg=#{{ $c.peach }}"
 set -g copy-mode-current-match-style "bg=#{{ $c.peach }},fg=#{{ $c.crust }}"
 setw -g clock-mode-colour "#{{ $c.lavender }}"
 %if "#{m:*psmux*,#{socket_path}}"
+set -g @psmux 1  # tmux refuses an empty %if branch (syntax error)
 %else
 set -g menu-style "bg=#{{ $c.base }},fg=#{{ $c.text }}"
 set -g menu-selected-style "bg=#{{ $c.mauve }},fg=#{{ $c.crust }}"
