@@ -9,8 +9,9 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lib\Common.ps1')
 
-# winget upgrade exits with this code when the installed version is already the latest
-$WingetNoApplicableUpdate = -1978335189
+# winget upgrade exits with these when there is nothing to do: the installed version is already
+# the latest, or winget cannot tell which version is installed (VALORANT, which updates itself)
+$WingetNothingToUpgrade = @(-1978335189, -1978335152)
 
 if (-not (Test-Command 'chezmoi')) {
     if ($DryRun) {
@@ -65,7 +66,7 @@ if ($wingetPackages.Count -gt 0) {
         )
         Invoke-PackageCommand $package -KeepGoing $ContinueOnError -Command {
             $code = Invoke-NativeCommand -FilePath 'winget' -ArgumentList $arguments -DryRun:$DryRun -IgnoreExitCode
-            if ($code -ne 0 -and -not ($verb -eq 'upgrade' -and $code -eq $WingetNoApplicableUpdate)) {
+            if ($code -ne 0 -and -not ($verb -eq 'upgrade' -and $code -in $WingetNothingToUpgrade)) {
                 throw "winget $verb $package failed with exit code $code"
             }
         }

@@ -130,6 +130,16 @@ Describe 'package-diff.ps1' {
         # Not this machine's Scoop folder or fonts
         Mock Get-ScoopRoot { $TestDrive }
         Mock Test-NerdFontRegistered { $false }
+        Mock Test-WingetPackage { $false }
+    }
+
+    It 'asks winget list about an app winget export leaves out' {
+        Mock Get-InstalledWingetId { @() }
+        Mock Get-InstalledScoopApp { @('vlc', 'ripgrep', 'JetBrainsMono-NF') }
+        @(Get-MissingPackage | ForEach-Object { $_.Name }) | Should -Be @('Microsoft.PowerShell')
+
+        Mock Test-WingetPackage { $true }
+        @(Get-MissingPackage).Count | Should -Be 0
     }
 
     It 'counts a Nerd Font installed outside Scoop as installed' {

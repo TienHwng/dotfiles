@@ -27,7 +27,8 @@ if ($Packages) {
     $installer = Join-Path $PSScriptRoot 'install-packages.ps1'
     & $installer -Upgrade -DryRun
     if (-not $DryRun -and (Confirm-Action 'Upgrade and install these packages?' -NonInteractive:$NonInteractive)) {
-        & $installer -Upgrade
+        # One app that cannot be upgraded now (it is running, say) must not stop the others
+        & $installer -Upgrade -ContinueOnError
         Update-ProcessPath
     }
 }

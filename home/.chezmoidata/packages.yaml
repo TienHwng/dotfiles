@@ -200,6 +200,41 @@ packages:
       gui: true
       vendor: ASUS
       arch: rog-control-center
+    # chezmoi itself: bootstrap installs it first, this entry keeps it upgraded (dots update)
+    - name: chezmoi
+      arch: chezmoi
+      scoop: chezmoi
+    - name: git-lfs
+      arch: git-lfs
+      winget: GitHub.GitLFS
+    - name: tailscale
+      arch: tailscale
+      winget: Tailscale.Tailscale
+    # Desktop apps on both OSes; each keeps its own settings and sync
+    - name: vivaldi
+      gui: true
+      arch: vivaldi
+      winget: Vivaldi.Vivaldi
+    - name: vscode
+      gui: true
+      arch: visual-studio-code-bin
+      winget: Microsoft.VisualStudioCode
+    - name: obsidian
+      gui: true
+      arch: obsidian
+      winget: Obsidian.Obsidian
+    - name: claude-desktop
+      gui: true
+      cachyos: claude-desktop
+      winget: Anthropic.Claude
+    - name: discord
+      gui: true
+      arch: discord
+      winget: Discord.Discord
+    - name: spotify
+      gui: true
+      arch: spotify
+      winget: Spotify.Spotify
     # Repository validation (make validate, pre-commit secret scan)
     - name: shellcheck
       arch: shellcheck
@@ -224,7 +259,6 @@ packages:
     - os-prober
     - update-grub
     - paru
-    - chezmoi
     - pipewire-pulse
     - wireplumber
     - polkit-kde-agent
@@ -277,7 +311,6 @@ packages:
     # Terminal and CLI tools
     - btop
     - git-delta
-    - git-lfs
     - glow
     - lazygit
     - navi
@@ -304,17 +337,11 @@ packages:
     - tty-clock
     # Applications
     - brave-bin
-    - vivaldi
-    - discord
-    - visual-studio-code-bin
-    - obsidian
     - okular
     - libreoffice-fresh
     - libreoffice-fresh-vi
-    - spotify
     - spicetify-cli
     - superfile
-    - tailscale
     - docker
     # Wallpaper Engine GUI (was linux-wallpaper-engine-ux on the AUR) and the engine it runs
     - wallpaperx-bin
@@ -353,7 +380,6 @@ packages:
   cachyos:
     - cachy-update
     - claude-code
-    - claude-desktop
     - hermes-agent
     - hermes-agent-desktop
 
@@ -374,6 +400,21 @@ packages:
     - Microsoft.PowerShell
     - Microsoft.WindowsTerminal
     - Microsoft.PowerToys
+    # The owner's apps on the laptop, picked from everything installed there (2026-12-23)
+    - UniKey.UniKey # Vietnamese typing
+    - voidtools.Everything
+    - LocalSend.LocalSend
+    - CharlesMilette.TranslucentTB
+    - RamenSoftware.Windhawk
+    - VNGCorp.Zalo
+    - VideoLAN.VLC
+    - OBSProject.OBSStudio
+    - Cloudflare.Warp
+    - TeamViewer.TeamViewer
+    # Game launchers; games and saves are not in scope, except VALORANT, which has its own package
+    - Valve.Steam
+    - EpicGames.EpicGamesLauncher
+    - RiotGames.Valorant.AP
 
   # Windows-only CLI tools, all from Scoop's main bucket. Already on the laptop before they
   # were listed here (2026-12-09).

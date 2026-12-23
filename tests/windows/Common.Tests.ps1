@@ -128,3 +128,53 @@ Describe 'Test-NerdFontRegistered' {
         Test-NerdFontRegistered 'Arial' | Should -BeFalse
     }
 }
+
+Describe 'install-packages.ps1 upgrades' {
+    # The script dot-sources lib/Common.ps1, so a copy next to a stand-in library runs it
+    BeforeEach {
+        $folder = Join-Path $TestDrive 'installer'
+        New-Item -ItemType Directory -Path (Join-Path $folder 'lib') -Force | Out-Null
+        Copy-Item -LiteralPath (Join-Path $RepoRoot 'scripts\windows\install-packages.ps1') -Destination $folder
+        $script:Installer = Join-Path $folder 'install-packages.ps1'
+        Set-Content -LiteralPath (Join-Path $folder 'lib\Common.ps1') -Value @'
+function Write-Step($Message) { "$Message" }
+function Write-Success($Message) { "$Message" }
+function Write-ToolWarning($Message) { "warning: $Message" }
+function Stop-Tool($Message) { throw $Message }
+function Test-Command { $true }
+function Get-AppxNameMap { @{} }
+function Test-WingetPackage { $true }
+function Update-ProcessPath { }
+function Get-ManifestList($List) { if ($List -eq 'winget') { 'First.App', 'Second.App' } }
+function Invoke-NativeCommand($FilePath, $ArgumentList, [switch]$DryRun, [switch]$IgnoreExitCode) {
+    Add-Content -LiteralPath $env:DOTS_TEST_LOG -Value $ArgumentList[2]
+    if ($ArgumentList[2] -eq 'First.App') { return [int]$env:DOTS_TEST_CODE }
+    return 0
+}
+'@
+        # The stand-in reads the first app's exit code and logs each app through these
+        $env:DOTS_TEST_LOG = Join-Path $folder 'upgrades.txt'
+        Remove-Item -LiteralPath $env:DOTS_TEST_LOG -ErrorAction SilentlyContinue
+    }
+
+    AfterAll {
+        Remove-Item -Path Env:\DOTS_TEST_LOG, Env:\DOTS_TEST_CODE -ErrorAction SilentlyContinue
+    }
+
+    It 'goes on when winget has nothing to upgrade or cannot tell the version (<_>)' -ForEach @(-1978335189, -1978335152) {
+        $env:DOTS_TEST_CODE = $_
+        $output = & $Installer -Upgrade | Out-String
+        Get-Content -LiteralPath $env:DOTS_TEST_LOG | Should -Be @('First.App', 'Second.App')
+        $output | Should -Not -Match 'warning'
+    }
+
+    It 'warns about a failed upgrade and does the rest with -ContinueOnError' {
+        $env:DOTS_TEST_CODE = -1978334975
+        { & $Installer -Upgrade | Out-Null } | Should -Throw '*First.App failed*'
+
+        Remove-Item -LiteralPath $env:DOTS_TEST_LOG
+        $output = & $Installer -Upgrade -ContinueOnError | Out-String
+        Get-Content -LiteralPath $env:DOTS_TEST_LOG | Should -Be @('First.App', 'Second.App')
+        $output | Should -Match 'warning: Could not process First.App'
+    }
+}

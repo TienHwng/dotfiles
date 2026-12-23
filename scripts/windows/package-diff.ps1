@@ -94,6 +94,10 @@ function Get-MissingPackage {
                 (Test-NerdFontRegistered ($name -replace '-NF$', ''))) {
                 continue
             }
+            # winget export leaves out apps whose version it cannot tell (VALORANT); winget list knows
+            if ($manager -eq 'winget' -and $installed -notcontains $name -and (Test-WingetPackage $name)) {
+                continue
+            }
             if ($installed -notcontains $name) {
                 $missing.Add([pscustomobject]@{ Manager = $manager; Name = $name })
             }

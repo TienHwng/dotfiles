@@ -125,6 +125,11 @@ Each of these cost the owner a round trip:
 - **Packages:** one manifest with per-OS names. Windows: winget for GUI apps, Scoop for CLI
   tools and Nerd Fonts, no Chocolatey. Arch: `paru -S --needed`. Hardware tools carry
   `vendor:` (Armoury Crate only on ASUS).
+- **Windows apps (2026-12-23):** the owner picked 22 from everything installed on the laptop
+  (`packages.yaml`). Left out on purpose, so do not offer them again: Google Drive, Antigravity,
+  Prism Launcher, Visual Studio and its Build Tools, Unity Hub, ruff, verible, Python 3.12 and
+  3.14, MobaXterm, WinSCP, TigerVNC, Raspberry Pi Imager. Not in winget, installed by hand:
+  Vivado/Vitis, Questa Sim, STM32CubeProgrammer, TeX Live, Office 2021, HoYoPlay, Wuthering Waves.
 - **Other platforms (2026-12-10):** Ubuntu installs with apt, then Homebrew on Linux for the
   tools apt lacks or ships too old (the `aptBrew` list: mapped entries with `brew` but no `apt`;
   Neovim has no apt key on purpose). macOS uses the Linux chain, kitty → tmux → zsh, with brew.
