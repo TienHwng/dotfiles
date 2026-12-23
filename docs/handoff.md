@@ -137,8 +137,8 @@ Then they open Claude Code in that folder. From there:
 9. **Capture once for real:** `dots capture -DryRun`, then `dots capture` if something should
    go back (winget/Scoop packages outside the manifest are offered too).
 10. **Waiting for the owner (2026-12-10).** The key sheet (`prefix ?` opening
-   `~/.config/dots/keys.md` in Neovim) is shown, not committed: the owner decides later whether
-   to keep it, trim it to the keys which-key does not show, or drop it. Committed on approval:
+   `~/.config/dots/keys.md` in Neovim) was approved and committed on 2026-12-23; on CachyOS it is
+   untested (`dots sync` links the new file, then `prefix r`, `prefix ?`). Committed on approval:
    `dots bench`, the faster profile, WezTerm starting psmux, the ConPTY above. Built on Windows
    2026-12-10, waiting for the owner's approval: `dots theme` (tmux colours moved to
    `theme.conf.tmpl`; kitty's `current-theme.conf` is a template, so a copy on Linux: run

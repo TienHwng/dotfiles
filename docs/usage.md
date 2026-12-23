@@ -247,6 +247,12 @@ Change the data, commit (or let `dots capture` do it), and the matching step app
 | pacman options | `root/etc/pacman.d/dots.conf` | `system-settings` |
 | Your Git name and email | `~/.config/chezmoi/chezmoi.toml` (local, never committed) | `git-config` |
 
+### The key sheet
+
+`Ctrl+A`, then `?`, in any tmux or psmux pane opens a list of this setup's keys (terminal, tmux,
+Neovim, shell, `dots`); `q` closes it. The text is `home/dot_config/dots/keys.md`: update it when
+a key changes.
+
 ### The terminal on Windows (WezTerm + psmux)
 
 Windows runs the same chain as Linux, with WezTerm in kitty's place: WezTerm starts psmux (tmux
