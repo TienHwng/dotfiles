@@ -159,10 +159,10 @@ print_step_detail() {
       ;;
     fonts)
       does=(
-        'Downloads each Nerd Font from the manifest (its GitHub release archive) into ~/.local/share/fonts/<name>, replacing that folder, and refreshes the font cache.'
+        'Downloads each Nerd Font from the manifest that no package or other tool installed (its GitHub release archive) into ~/.local/share/fonts/NerdFonts/<name>, replacing that folder, and refreshes the font cache.'
       )
       never='touch fonts installed by packages under /usr.'
-      undo='rm -r ~/.local/share/fonts/<name>; fc-cache -f.'
+      undo='rm -r ~/.local/share/fonts/NerdFonts/<name>; fc-cache -f.'
       ;;
     shell-setup)
       shell="$(login_shell)"
@@ -245,6 +245,8 @@ step_enabled() {
 
 # Run step $1 for real ("run") or only show what it would change ("preview").
 # Previews never prompt, so setup scripts get --non-interactive there.
+# Callers test the result (|| ...), which turns set -e off in here: a command that must stop
+# the step when it fails needs its own "|| return".
 run_step() {
   local step="$1" mode="$2"
   local -a dry=() quiet=()
@@ -255,14 +257,14 @@ run_step() {
   case "$step" in
     apps) "$SCRIPT_DIR/install-packages.sh" "${dry[@]}" ;;
     git-config)
-      "$SCRIPT_DIR/setup-git.sh" "${dry[@]}" "${quiet[@]}"
+      "$SCRIPT_DIR/setup-git.sh" "${dry[@]}" "${quiet[@]}" || return
       apply_dotfiles "$mode" "$HOME/.gitconfig"
       ;;
     github-login) "$SCRIPT_DIR/setup-accounts.sh" "${dry[@]}" "${quiet[@]}" ;;
     fonts) "$SCRIPT_DIR/install-fonts.sh" "${dry[@]}" ;;
     shell-setup) "$SCRIPT_DIR/setup-shell.sh" "$(login_shell)" "${dry[@]}" "${quiet[@]}" ;;
     dotfiles)
-      apply_dotfiles "$mode"
+      apply_dotfiles "$mode" || return
       # zsh externals (public), and Oh My Zsh itself off Arch and CachyOS (no package there);
       # the wallpaper external waits for the wallpaper step
       case "$(uname -s)" in
@@ -312,8 +314,13 @@ print_manual_checklist() {
     'Enable the secret-scanning Git hook once per clone: make hooks'
 }
 
+step_failed() {
+  die "The $1 step failed (see above). Fix it, or skip that step, then run the same dots command again."
+}
+
 # Runs the given steps in order: describe, preview, ask run / skip / quit. Arguments
-# starting with "-" name steps to skip. Returns 1 when the person quits.
+# starting with "-" name steps to skip. Returns 1 when the person quits; a step that fails
+# stops everything (die), as on Windows. A dry run only warns and goes on to the next step.
 run_steps() {
   local -a skip=() steps=()
   local step choice arg
@@ -343,8 +350,12 @@ run_steps() {
     fi
     print_step_detail "$step"
     [[ "$DRY_RUN" == '1' ]] && printf '  Dry run, nothing changes:\n'
-    if [[ "$DRY_RUN" == '1' || "$NON_INTERACTIVE" == '1' ]]; then
-      run_step "$step" run
+    if [[ "$DRY_RUN" == '1' ]]; then
+      run_step "$step" run || log_warn "The $step dry run reported a problem; a real run may stop there."
+      continue
+    fi
+    if [[ "$NON_INTERACTIVE" == '1' ]]; then
+      run_step "$step" run || step_failed "$step"
       continue
     fi
 
@@ -352,7 +363,7 @@ run_steps() {
     run_step "$step" preview || log_warn "The $step preview reported a problem; review it before running."
     choice="$(ask_step "$step")"
     case "$choice" in
-      run) run_step "$step" run ;;
+      run) run_step "$step" run || step_failed "$step" ;;
       skip) log_warn "Skipped $step" ;;
       quit)
         log_warn "Stopped before $step; run the same dots command again to continue."
@@ -422,7 +433,7 @@ steps_for_paths() {
   while IFS= read -r path; do
     case "$path" in
       home/.chezmoidata/packages.yaml) wanted[apps]=1 wanted[fonts]=1 ;;
-      home/.chezmoidata/kde.yaml | scripts/kde-settings.tmpl) wanted["desktop-settings"]=1 ;;
+      home/.chezmoidata/kde.yaml | scripts/kde-settings.tmpl | kde/*) wanted["desktop-settings"]=1 ;;
       home/.chezmoidata/windows.yaml) ;;
       home/.chezmoiexternal.toml.tmpl | home/.chezmoidata.yaml) wanted[dotfiles]=1 wanted[wallpaper]=1 ;;
       home/*) wanted[dotfiles]=1 ;;

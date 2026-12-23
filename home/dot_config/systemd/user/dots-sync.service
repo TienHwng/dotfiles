@@ -9,3 +9,5 @@ Type=oneshot
 ExecStart=%h/.local/bin/dots sync --check --notify
 # The notification waits for a click on "Sync now" or for being closed
 TimeoutStartSec=infinity
+# "Sync now" leaves a terminal running dots sync behind: systemd must not stop it with the service
+KillMode=process

@@ -88,21 +88,21 @@ PowerShell 7; options are PowerShell-style: `-DryRun`, `-NonInteractive`, `-Skip
 
 | Command | Behaviour | Status |
 |---|---|---|
-| `dots bootstrap` | Runs L1→L7 in order. Each step: describe → preview/diff → confirm → run. Each step can be skipped or the run stopped. Restoring a machine = this command. | `[Implemented]` (Bash and PowerShell): steps apps, git-config (renders `~/.gitconfig`), github-login, fonts, shell-setup, dotfiles (everything except externals), desktop-settings (KDE keys on Linux, HKCU values on Windows), wallpaper (fetches the wallpaper external, sets the wallpaper), auto-check (timer or Scheduled Task), and system-settings (sudo or admin, last; skipped by `-NonInteractive`). Step names say what the step changes (renamed 2026-11-03 from packages, git, accounts, shell, apply, desktop, sync, system; an old name fails and names the new one). The describe part prints, before the preview, what the step does to this computer as a list, what it does not touch, and how to undo it (`Get-StepDetail` / `print_step_detail`; values such as the wallpaper folder come from chezmoi data). The git-config step renders the gh credential helper so `gh auth login` in github-login does not offer to edit `~/.gitconfig`, and github-login comes before anything that clones a private repository; previews run the step with `--dry-run --non-interactive` (apply uses `chezmoi diff`); `--dry-run`, `--non-interactive`, `--skip STEP`; ends with `chezmoi doctor` and the manual checklist |
+| `dots bootstrap` | Runs L1→L7 in order. Each step: describe → preview/diff → confirm → run. Each step can be skipped or the run stopped. A step that fails stops the run with an error (a dry run in Bash only warns and goes on). Restoring a machine = this command. | `[Implemented]` (Bash and PowerShell): steps apps, git-config (renders `~/.gitconfig`), github-login, fonts, shell-setup, dotfiles (everything except externals), desktop-settings (KDE keys on Linux, HKCU values on Windows), wallpaper (fetches the wallpaper external, sets the wallpaper), auto-check (timer or Scheduled Task), and system-settings (sudo or admin, last; skipped by `-NonInteractive`). Step names say what the step changes (renamed 2026-11-03 from packages, git, accounts, shell, apply, desktop, sync, system; an old name fails and names the new one). The describe part prints, before the preview, what the step does to this computer as a list, what it does not touch, and how to undo it (`Get-StepDetail` / `print_step_detail`; values such as the wallpaper folder come from chezmoi data). The git-config step renders the gh credential helper so `gh auth login` in github-login does not offer to edit `~/.gitconfig`, and github-login comes before anything that clones a private repository; previews run the step with `--dry-run --non-interactive` (apply uses `chezmoi diff`); `--dry-run`, `--non-interactive`, `--skip STEP`; ends with `chezmoi doctor` and the manual checklist |
 | `dots <step>` | One bootstrap step on its own (`dots desktop-settings`, `dots wallpaper`, …), with the same preview and question; `--dry-run` / `-DryRun`. | `[Implemented]` (Bash and PowerShell) |
-| `dots sync` | Refuses local changes (Linux dotfiles are symlinks into the repository: commit them with `dots capture` first), fetches, shows `git log` and `git diff --stat` of the new commits, asks, `git merge --ff-only`, then runs the steps whose files changed (`packages.yaml` → apps + fonts, `kde.yaml` → desktop-settings, `windows.yaml` → desktop-settings + system-settings on Windows, `.chezmoidata.yaml`/externals → dotfiles + wallpaper, other `home/` files → dotfiles, `root/`/`pkgbuilds/` → system-settings on Linux), each with its preview and question. Never non-interactive. | `[Implemented]` (Bash and PowerShell) |
+| `dots sync` | Refuses local changes (Linux dotfiles are symlinks into the repository: commit them with `dots capture` first), fetches, shows `git log` and `git diff --stat` of the new commits, asks, `git merge --ff-only`, then runs the steps whose files changed (`packages.yaml` → apps + fonts, `kde.yaml` → desktop-settings, `windows.yaml` → desktop-settings + system-settings on Windows, `.chezmoidata.yaml`/externals → dotfiles + wallpaper, other `home/` files → dotfiles, `kde/` → desktop-settings and `root/`/`pkgbuilds/` → system-settings on Linux), each with its preview and question. Never non-interactive. | `[Implemented]` (Bash and PowerShell) |
 | `dots sync --check [--notify]` | Fetch only (no prompts, 60 s timeout); print `behind N, ahead M`. `--notify`: one notification per upstream commit (stamp in `~/.local/state/dots/notified` or `%LOCALAPPDATA%\dots\notified`) with a *Sync now* button. Used by the timer and the Scheduled Task. | `[Implemented]` (`sync.sh`, `sync.ps1`) |
-| `dots capture` | One picker (`gum filter --no-limit`, numbered fallback) over what differs from the repository; the chosen items are written back, then `git diff`, a message, commit to `main` and push. Refuses non-interactive runs, other branches, and an already staged index. `--dry-run` only lists. | `[Implemented]` (`capture.sh`: files, re-add, KDE keys, packages; `capture.ps1`: files, re-add, registry values) |
+| `dots capture` | One picker (`gum filter --no-limit`, numbered fallback) over what differs from the repository; the chosen items are written back, then `git diff`, a message, commit to `main` and push. Refuses non-interactive runs, other branches, and an already staged index. `--dry-run` only lists. | `[Implemented]` (`capture.sh`: files, re-add, KDE keys, packages; `capture.ps1`: files, re-add, registry values, packages) |
 | `dots apps` | The `apps` step: install missing packages from the manifest after showing the list. | `[Implemented]` (Bash and PowerShell) |
 | `dots apps --diff` | List packages installed on the machine but absent from the manifest (packages built from `pkgbuilds/` count as known), and manifest packages not installed. `dots capture` offers adding the extras to the manifest or uninstalling them. | `[Implemented]` (Bash `--diff`/`--extra`; PowerShell `dots apps -Diff` through `package-diff.ps1`: `winget export` and Scoop's `apps` folder) |
 | `dots system-settings` | System-level step (L5). Always shows a diff. Needs sudo (Linux) or admin (Windows). Never runs non-interactively. | `[Implemented]` (Linux: `setup-system.sh`, boot theme packages then the `root/` instance with sudo; Windows): previews `setup-system.ps1 -DryRun` as the user, asks, then runs it in an administrator window (UAC) unless already elevated; also the last `bootstrap` step, skipped by `-NonInteractive` unless `-DryRun`. |
 | `dots status` | Branch, commits behind/ahead (after a quick fetch), files changed in the repository, chezmoi drift, timer or task state. | `[Implemented]` (Bash and PowerShell) |
 | `dots theme` | One Catppuccin flavor (latte, frappe, macchiato, mocha) for every terminal app on both OSes. Data: `theme.flavor` in `home/.chezmoidata/theme.yaml`, palettes in `catppuccin.yaml` (copied from the catppuccin/nvim palettes), `.chezmoitemplates/rgb` for `r;g;b`. Rendered: `~/.config/tmux/theme.conf` (every colour of the bar, borders, menus; `tmux.conf` sources it and keeps only the layout, so it stays a symlink on Linux), kitty `current-theme.conf`, Windows Terminal's scheme (`modify_settings.json`), the profile's PSReadLine/`$PSStyle`/ASCII-logo colours, and the one-word `~/.config/dots/theme` that `wezterm.lua` and Neovim's `colorscheme.lua` read (WezTerm watches it). The command previews with `chezmoi diff --override-data(-file)`, writes the `flavor:` line, applies those targets, reloads tmux/psmux (`source-file`) and kitty (`SIGUSR1`), then commits only `theme.yaml` to `main` and pushes (`dots sync` on the other machine runs the `dotfiles` step for it). Not themed: the oh-my-posh prompt. | `[Implemented]` (Bash and PowerShell, 2026-12-10; the Bash side tested with Bats in Git Bash on Windows, not yet on CachyOS; kitty untested) |
 | `dots bench` | Startup times of the terminal chain (shell with its config, fastfetch, Neovim, a new tmux/psmux window up to a settled screen), median of N runs, compared with the previous run from a TSV history; its own `-L dots-bench` server only. | `[Implemented]` (Bash and PowerShell, 2026-12-10; the Linux side checked with stand-in commands on Windows, not yet run on CachyOS) |
-| `dots doctor` | `chezmoi doctor` plus checks: required tools, Bitwarden agent reachable, sync timer enabled. | `[Implemented]` (Bash): Plasma packages (installed, real files, same as `kde/`, the splash in `ksplashrc` installed, no "Path traversal" refusals in the journal since the last install), required tools (git, chezmoi), optional tools (gum, gitleaks, fzf), manifest readable, Git hooks, system instance config, `chezmoi doctor` (warnings only). Bitwarden, LFS, and timer checks come with P3/P4/P7 |
-| `dots update` | Upgrade what is installed, each part listed first and confirmed: packages (Linux: `checkupdates` + `paru -Qua`, then `paru -Syu` and the missing manifest packages; Windows: `install-packages.ps1 -Upgrade` for the manifest's WinGet and Scoop packages) and fonts (reinstalled from the latest release). Neither `--packages` nor `--fonts` means both. It never pulls or applies the repository; an earlier version ran `chezmoi update`, which applied without asking. | `[Implemented]` (Bash and PowerShell) |
-| `dots backup` | Tarball of the repository working tree (including uncommitted work) plus the user and system local chezmoi configs, to a chosen directory. The destination MUST survive the reinstall: an external drive or a cloud folder. Do not rely on the other OS's disk (the Windows disk is BitLocker-encrypted). `dots backup` warns when the destination is on the same disk as the running OS. Run it before wiping a machine. | `[Implemented]` (Bash, runs `backup.sh`; the system config is saved as `chezmoi-system.toml`) |
-| `dots cleanup` | Remove package-manager and chezmoi caches. | `[Implemented]` (Bash, runs `cleanup.sh`) |
+| `dots doctor` | `chezmoi doctor` plus checks: required tools, Bitwarden agent reachable, sync timer enabled. | `[Implemented]` (Bash and PowerShell). PowerShell also checks the shell setup. Bash: Plasma packages (installed, real files, same as `kde/`, the splash in `ksplashrc` installed, no "Path traversal" refusals in the journal since the last install), required tools (git, chezmoi), optional tools (gum, gitleaks, fzf), manifest readable, Git hooks, system instance config, `chezmoi doctor` (warnings only), the Bitwarden agent and the sync timer or task |
+| `dots update` | Upgrade what is installed, each part listed first and confirmed: packages (Linux: `checkupdates` + `paru -Qua`, then `paru -Syu` and the missing manifest packages; Windows: `install-packages.ps1 -Upgrade` for the manifest's WinGet and Scoop packages) and fonts (reinstalled from the latest release; fonts a package or a hand install provides are left alone). Neither `--packages` nor `--fonts` means both. It never pulls or applies the repository; an earlier version ran `chezmoi update`, which applied without asking. | `[Implemented]` (Bash and PowerShell) |
+| `dots backup` | Tarball of the repository working tree (including uncommitted work) plus the user and system local chezmoi configs, to a chosen directory. The destination MUST survive the reinstall: an external drive or a cloud folder. Do not rely on the other OS's disk (the Windows disk is BitLocker-encrypted). `dots backup` warns when the destination is on the same disk as the running OS. Run it before wiping a machine. | `[Implemented]` (Bash and PowerShell, `backup.sh`/`backup.ps1`; on Linux the system config is saved as `chezmoi-system.toml`) |
+| `dots cleanup` | Remove package-manager and chezmoi caches (on Linux also the chezmoi binary in `~/.local/bin`). | `[Implemented]` (Bash and PowerShell, `cleanup.sh`/`cleanup.ps1`) |
 
 Every mutating command MUST accept `--dry-run` (Bash) / `-DryRun` (PowerShell).
 
@@ -194,8 +194,7 @@ packages:
   mapped:
     - name: neovim
       arch: neovim
-      apt: neovim
-      brew: neovim
+      brew: neovim              # no apt key: Ubuntu takes it from Homebrew (aptBrew)
       scoop: neovim             # Windows CLI tools come from Scoop
     - name: wezterm
       gui: true                 # skipped when DOTFILES_HEADLESS=1 (WSL, servers)
@@ -270,11 +269,12 @@ Rules:
 - **One config path on both OSes:** on Windows, set the user environment variable
   `XDG_CONFIG_HOME=%USERPROFILE%\.config`. Neovim, oh-my-posh, WezTerm/Alacritty, and git then read
   `~/.config`, so `home/dot_config/nvim` etc. are shared unchanged.
-- **`.chezmoiignore` is OS-aware** `[Implemented]`. Linux-only targets (`.zshrc`, `.oh-my-zsh`,
-  kitty, hypr, tmux, fastfetch, the system instance config) are ignored on every non-Linux
-  OS; KDE `*rc` files and `.local/share/plasma` are ignored everywhere (managed per key and
+- **`.chezmoiignore` is OS-aware** `[Implemented]`. `.zshrc`, `.oh-my-zsh` and kitty are
+  managed on Linux and macOS; Linux-only targets (hypr, fontconfig, `environment.d`, systemd
+  units, the system instance config) are ignored on every other OS; tmux and fastfetch are
+  shared with Windows; KDE `*rc` files and `.local/share/plasma` are ignored everywhere (managed per key and
   as Plasma packages); Windows-only targets (`AppData`,
-  `Documents/PowerShell`, `.wslconfig`, `.config/powershell`) are ignored everywhere except Windows.
+  `Documents/PowerShell`, `.wslconfig`, `.config/powershell`, `.config/wezterm`, `.psmux.conf`) are ignored everywhere except Windows.
   `tests/chezmoiignore.bats` checks the managed set per OS by overriding `.chezmoi.os`
   (`chezmoi --override-data '{"chezmoi":{"os":"windows"}}' managed`). New OS-specific files
   MUST be added to the matching list.
@@ -343,9 +343,10 @@ kde:
         - { file: kcminputrc, group: [Libinput, "1267", "12410", "ELAN1203:00 04F3:307A Touchpad"], key: NaturalScroll, value: "true" }
 ```
 
-- Current keys (owner's picks): custom global shortcuts (Meta+U shut down, Meta+A /
-  Meta+Shift+A activities, Meta+T kitty, Tiles editor unbound), KWin (fcitx5 Wayland input
-  method, Night Color, one desktop), look (Breeze Twilight, contrast, Vivaldi as browser and as
+- Current keys (owner's picks): custom global shortcuts (Meta+U shut down, Meta+S /
+  Meta+Shift+S walk through activities, Meta+A activity switcher, Meta+Q close, Meta+F maximize,
+  Meta+T kitty, Meta+B browser, Meta+1..9 desktops, Tiles editor unbound), KWin (fcitx5 Wayland
+  input method, Night Color, nine desktops), look (Breeze Twilight, contrast, Vivaldi as browser and as
   the `mimeapps.list` handler for http/https/html), touchpad and mouse (`kcminputrc`, per
   device, only on `HwngPC`), power (display stays on while on AC), the Kuro splash
   (`ksplashrc` keys; the theme itself is a Plasma package, see below), the lock screen
@@ -606,7 +607,8 @@ already elevated. Step 4 is planned; step 5 belongs to the apps step.
 - Linux: the systemd **user** timer `dots-sync.timer` (2 minutes after the user manager starts,
   i.e. at login, then every 6 hours) runs `dots-sync.service`:
   `dots sync --check --notify`. `notify-send --action=sync='Sync now'` waits for a click;
-  *Sync now* opens `$TERMINAL`, kitty or konsole (`--hold`) running `dots sync`. Unit files
+  *Sync now* opens `$TERMINAL`, kitty or konsole (`--hold`) running `dots sync`; the service has
+  `KillMode=process`, or systemd would stop that terminal when the check ends. Unit files
   live in `home/dot_config/systemd/user/` (Linux-only in `.chezmoiignore`); the `auto-check` step
   (`setup-sync.sh`) enables the timer.
 - Windows: the Scheduled Task `\dots\dots-sync` (at logon after 2 minutes, then every 6
@@ -660,9 +662,9 @@ changes, which go straight to `main`). Answering no unstages everything. It repl
 │   │   ├── chezmoi-root/           # system instance config     [Implemented]
 │   │   └── systemd/user/           # dots-sync timer + service  [Implemented]
 │   ├── dot_config/powershell/      # shared pwsh profile (Windows) [Implemented]
-│   ├── AppData/                    # Windows-only configs       [Planned, when one is managed]
+│   ├── AppData/                    # Windows Terminal settings, per key [Implemented]
 │   └── dot_wslconfig               # Windows-only               [Planned: platform]
-├── root/                           # system chezmoi source      [Implemented, manual]
+├── root/                           # system chezmoi source      [Implemented]
 ├── kde/plasma/look-and-feel/      # Plasma packages (Kuro splash), copied by the desktop-settings step [Implemented]
 ├── pkgbuilds/boot-themes/         # 7 GRUB + 1 Plymouth theme   [Implemented]
 ├── scripts/
@@ -684,9 +686,9 @@ changes, which go straight to `main`). Answering no unstages everything. It repl
 
 ### 5.1 Freshly installed Windows 11 (owner already installed the OS and signed in)
 
-1. Download and run `bootstrap.ps1` → installs `Git.Git`, `twpayne.chezmoi`,
-   `charmbracelet.gum`, `jqlang.jq`, `Microsoft.PowerShell` → `chezmoi init TienHwng/dotfiles`
-   → open `pwsh` → `dots bootstrap`.
+1. Download and run `bootstrap.ps1` → installs chezmoi into `~\.local\bin` → `chezmoi init
+   TienHwng/dotfiles` → `dots.ps1 bootstrap` in the same window (Git, gum, jq and PowerShell 7 come
+   with its `apps` step).
 2. L1: `gh auth login`; install Bitwarden desktop → **manual step with instructions**: sign in,
    enable the SSH agent.
 3. L2: winget + Scoop: list → confirm → install.

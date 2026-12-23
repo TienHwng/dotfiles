@@ -13,10 +13,11 @@ Status tags are defined in [README.md](README.md); designs are in [design.md](de
 | Bootstrap (CachyOS/Arch) | `scripts/unix/bootstrap.sh` installs prerequisites and chezmoi, then runs `dots bootstrap` (packages via paru, git, accounts, fonts, shell, apply, wallpaper, each previewed and confirmed) |
 | Maintenance | `update.sh`, `backup.sh` (repo tarball + local chezmoi config), `cleanup.sh` (caches) |
 | Package data | Manifest `home/.chezmoidata/packages.yaml` read through `scripts/package-list.tmpl`; `install-packages.sh --diff` report |
-| Windows | `scripts/windows/bootstrap.ps1` → `dots.ps1 bootstrap` (winget for GUI apps, Scoop for CLI tools and Nerd Fonts, `XDG_CONFIG_HOME`, profile stub → `~/.config/powershell/profile.ps1` with oh-my-posh); Pester + PSScriptAnalyzer + `windows-latest` CI; not yet run on a real Windows install |
+| Windows | `scripts/windows/bootstrap.ps1` → `dots.ps1 bootstrap` (winget for GUI apps, Scoop for CLI tools and Nerd Fonts, `XDG_CONFIG_HOME`, profile stub → `~/.config/powershell/profile.ps1` with oh-my-posh); Pester + PSScriptAnalyzer + `windows-latest` CI; in daily use on the laptop, not yet run on a fresh Windows install |
+| Terminal | `dots theme` (one Catppuccin flavor for every terminal app on both OSes, from `theme.yaml`), `dots bench` (start-up times) |
 | System config | `dots system-settings` on Linux: `pkgbuilds/boot-themes` packages, then `root/` (GRUB and SDDM templates, Plymouth theme, pacman drop-in, grub-mkconfig/initramfs hooks) with sudo; `cmr` stays the manual path |
 | Quality | Bats and Pester tests, template validation, ShellCheck, shfmt, PSScriptAnalyzer, ownership tests, gitleaks, GitHub Actions (Ubuntu, Arch Linux container, Windows jobs) |
-| Commands | `just` / `make` recipes: `bootstrap-unix[-dry]`, `packages-*`, `update-*`, `bootstrap-windows`, `preview`, `doctor`, `test`, `lint`, `templates`, `secrets`, `hooks`, `validate`, `test-windows`, `lint-windows` |
+| Commands | `just` / `make` recipes: `bootstrap-unix[-dry]`, `packages-*`, `update-*`, `bootstrap-windows`, `preview`, `doctor`, `syntax`, `test`, `lint`, `templates`, `secrets`, `hooks`, `validate`, `test-windows`, `lint-windows` |
 
 Known gaps in the current state:
 
@@ -76,7 +77,6 @@ Do not build these unless the owner asks.
 
 | Feature | Note |
 |---|---|
-| Theme switcher | One `theme.toml` as the single source of colours for kitty, tmux, fastfetch, btop, etc. |
 | `winget configure` | Optional `.dsc.yaml` export of the Windows setup |
 | Self-update and release automation | Only if the repository is used by others |
 

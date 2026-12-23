@@ -16,7 +16,8 @@ Usage:
 Fonts come from the nerdFonts list in home/.chezmoidata/packages.yaml.
 Each entry is a Nerd Fonts release archive name, for example JetBrainsMono
 or FiraCode. A font fontconfig already lists (from a distribution package such
-as ttf-meslo-nerd) is skipped.
+as ttf-meslo-nerd) is skipped, with --force too: its package manager updates it.
+--force reinstalls the fonts this script installed.
 EOF
 }
 
@@ -83,8 +84,9 @@ while IFS= read -r font; do
     continue
   fi
   # Installed by the system package manager: the family is <name>[variant] Nerd Font
-  # (JetBrainsMono Nerd Font, MesloLGS Nerd Font)
-  if [[ "$FORCE" == '0' ]] && has fc-list \
+  # (JetBrainsMono Nerd Font, MesloLGS Nerd Font). Not ours to reinstall either (--force, dots
+  # update): the copy would only shadow the package's
+  if [[ ! -d "$target_dir" ]] && has fc-list \
     && grep -Eq "^${font}[A-Za-z]* Nerd Font" < <(fc-list : family); then
     log_success "$font is already installed (system font)"
     continue

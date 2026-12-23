@@ -76,3 +76,15 @@ load test_helper
   [ "$status" -eq 0 ]
   [ "$(cat "$args_file")" = '-n true' ]
 }
+
+@test "confirm takes y and yes, and nothing else as a yes" {
+  local answer
+  for answer in y Y yes YES; do
+    run bash -c 'source "$1"; confirm "Go?" no <<<"$2"' _ "$PROJECT_ROOT/scripts/unix/lib/common.sh" "$answer"
+    [ "$status" -eq 0 ]
+  done
+  for answer in n no yep ''; do
+    run bash -c 'source "$1"; confirm "Go?" no <<<"$2"' _ "$PROJECT_ROOT/scripts/unix/lib/common.sh" "$answer"
+    [ "$status" -ne 0 ]
+  done
+}

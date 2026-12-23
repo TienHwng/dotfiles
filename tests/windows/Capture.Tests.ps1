@@ -36,6 +36,16 @@ Describe 'capture.ps1' {
         $script:Templates[0] | Should -Match '\.gitconfig \(.+dot_gitconfig\.tmpl\)'
     }
 
+    It 'decodes the names Git quotes, so git add finds files with spaces or accents' {
+        Mock Invoke-RepoGit { @('?? "docs/ghi ch\303\272 m\341\273\233i.md"', '?? "docs/a \"b\".md"') } -ParameterFilter { $Arguments[0] -eq 'status' }
+
+        $payloads = @(Get-CaptureItem | ForEach-Object { $_.Payload })
+
+        $payloads[0] | Should -BeExactly "docs/ghi ch$([char]0x00FA) m$([char]0x1EDB)i.md"
+        $payloads[1] | Should -BeExactly 'docs/a "b".md'
+        ConvertFrom-GitPath 'docs/plain.md' | Should -BeExactly 'docs/plain.md'
+    }
+
     It 'offers registry values that differ from windows.yaml' {
         Mock Test-RegistryAvailable { $true }
         Mock Test-Command { $true }
@@ -117,6 +127,32 @@ Describe 'package-diff.ps1' {
         Mock Get-ManifestList { @('JetBrainsMono') } -ParameterFilter { $List -eq 'nerdFonts' }
         Mock Get-InstalledWingetId { @('Microsoft.PowerShell', 'Valve.Steam') }
         Mock Get-InstalledScoopApp { @('vlc', 'JetBrainsMono-NF', '7zip') }
+        # Not this machine's Scoop folder or fonts
+        Mock Get-ScoopRoot { $TestDrive }
+        Mock Test-NerdFontRegistered { $false }
+    }
+
+    It 'counts a Nerd Font installed outside Scoop as installed' {
+        Mock Get-InstalledScoopApp { @('vlc', 'ripgrep') }
+        @(Get-MissingPackage | ForEach-Object { $_.Name }) | Should -Be @('JetBrainsMono-NF')
+
+        Mock Test-NerdFontRegistered { $Font -eq 'JetBrainsMono' }
+        @(Get-MissingPackage).Count | Should -Be 0
+    }
+
+    It 'writes the bucket of a Scoop app that is not from main' {
+        foreach ($app in @{ lazygit = 'extras'; ruff = 'main' }.GetEnumerator()) {
+            $current = Join-Path $TestDrive "apps\$($app.Key)\current"
+            New-Item -ItemType Directory -Path $current -Force | Out-Null
+            Set-Content -LiteralPath (Join-Path $current 'scoop-install.json') -Value "{ `"bucket`": `"$($app.Value)`" }"
+        }
+
+        Add-ManifestPackage 'scoop' @('lazygit', 'ruff', 'unknown')
+
+        $lines = Get-Content -LiteralPath $script:PackagesYaml
+        $lines | Should -Contain '    - extras/lazygit'
+        $lines | Should -Contain '    - ruff'
+        $lines | Should -Contain '    - unknown'
     }
 
     It 'lists installed packages outside the manifest, bucket and font names included' {

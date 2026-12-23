@@ -187,7 +187,7 @@ nothing to change.
 | `doctor` | | | Health checks; exits non-zero when a required check fails. | no |
 | `theme` | `[<flavor>] --dry-run --non-interactive` | `[<flavor>] -DryRun -NonInteractive` | Show the Catppuccin flavor, or switch tmux/psmux, kitty, WezTerm, Windows Terminal, PowerShell and Neovim to another; reloads tmux and kitty, then commits and pushes `theme.yaml`. | yes, asks |
 | `bench` | `--runs N --dry-run` | `-Runs N -DryRun` | Time the shell, fastfetch, Neovim and a new tmux/psmux window (median of N runs), compared with the last run. | only its history file |
-| `update` | `--packages --fonts --dry-run` | `-Packages -Fonts -DryRun` | Upgrade what is installed: Linux lists pending upgrades (`checkupdates`, AUR) then `paru -Syu` and the missing manifest packages; Windows upgrades the manifest's WinGet and Scoop packages; both reinstall the Nerd Fonts. Neither option means both. Never pulls the repository (that is `sync`). | yes, asks |
+| `update` | `--packages --fonts --dry-run` | `-Packages -Fonts -DryRun` | Upgrade what is installed: Linux lists pending upgrades (`checkupdates`, AUR) then `paru -Syu` and the missing manifest packages; Windows upgrades the manifest's WinGet and Scoop packages; both reinstall the Nerd Fonts they installed (fonts from a package or put in by hand are left alone). Neither option means both. Never pulls the repository (that is `sync`). | yes, asks |
 | `backup` | `--destination DIR --dry-run` | `-Destination PATH -DryRun` | Tarball of the repository and local chezmoi configs (default `~/dotfiles-backups`, or `DOTFILES_BACKUP_DIR`). | writes the backup |
 | `cleanup` | `--yes --dry-run` | `-Yes -DryRun` | Clear package-manager and chezmoi caches (Linux also the chezmoi binary in `~/.local/bin`). | yes, asks unless `--yes` |
 | `help` | | | Short reference. | no |
@@ -299,5 +299,5 @@ gives a plain pwsh without psmux.
 | Vietnamese typing or another KDE setting lost | `dots desktop-settings` |
 | No notification about new commits | `dots doctor`, then `dots auto-check` |
 | `dots capture` says "Captures commit to main" | `git -C ~/.local/share/chezmoi switch main` |
-| A step failed halfway | run `dots <step>` again; every step is safe to repeat |
+| A step failed | `dots` stops there with an error; fix what it says and run `dots <step>` or `dots bootstrap` again (every step is safe to repeat), or skip it |
 | Not sure what a command would do | add `--dry-run` / `-DryRun` |

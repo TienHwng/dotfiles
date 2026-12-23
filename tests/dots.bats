@@ -105,6 +105,50 @@ mock_package_tools() {
   [[ "$output" == *'Stopped before fonts'* ]]
 }
 
+# Runs dots with run_step replaced: it prints the step and fails for the one named $FAIL
+dots_with_failing_step() {
+  run env FAIL="$1" bash -c '
+    source "$1"
+    shift
+    run_step() { printf "ran %s\n" "$1"; [[ "$1" != "$FAIL" ]]; }
+    step_enabled() { return 0; }
+    main "$@"
+  ' _ "$DOTS" "${@:2}"
+}
+
+@test "a step that fails stops dots with an error, whether it runs first or last" {
+  dots_with_failing_step git-config bootstrap --non-interactive
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'ran git-config'* ]]
+  [[ "$output" != *'ran github-login'* ]]
+  [[ "$output" == *'The git-config step failed'* ]]
+  [[ "$output" != *'Bootstrap complete'* ]]
+
+  dots_with_failing_step auto-check bootstrap --non-interactive
+  [ "$status" -ne 0 ]
+  [[ "$output" != *'Bootstrap complete'* ]]
+
+  dots_with_failing_step fonts fonts --non-interactive
+  [ "$status" -ne 0 ]
+}
+
+@test "a dry run warns about a step that fails and goes on" {
+  dots_with_failing_step git-config bootstrap --dry-run --non-interactive
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'The git-config dry run reported a problem'* ]]
+  [[ "$output" == *'ran system-settings'* ]]
+  [[ "$output" == *'Bootstrap complete'* ]]
+}
+
+@test "git-config writes no ~/.gitconfig while the Git identity is missing" {
+  command -v chezmoi >/dev/null || skip 'chezmoi is not installed'
+
+  run "$DOTS" git-config --non-interactive
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'Git identity is incomplete'* ]]
+  [ ! -e "$HOME/.gitconfig" ]
+}
+
 @test "bootstrap.sh hands its steps to dots bootstrap" {
   run env DOTFILES_PLATFORM=arch "$PROJECT_ROOT/scripts/unix/bootstrap.sh" \
     --dry-run --non-interactive --skip-packages --skip-git --skip-accounts \

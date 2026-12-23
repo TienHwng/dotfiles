@@ -119,6 +119,11 @@ push_change() {
 
   [ "$status" -eq 0 ]
   [ "$output" = $'apps\nfonts\ndotfiles\ndesktop-settings\nsystem-settings' ]
+
+  # The Kuro splash lives in kde/, which the desktop-settings step copies
+  run bash -c 'source "$1"; printf "%s\n" "$2" | steps_for_paths' _ "$PROJECT_ROOT/scripts/unix/dots" \
+    'kde/plasma/look-and-feel/a2n.kuro/metadata.json'
+  [ "$output" = 'desktop-settings' ]
 }
 
 @test "dots status reports upstream, local edits and the timer" {
@@ -135,6 +140,8 @@ push_change() {
   units="$PROJECT_ROOT/home/dot_config/systemd/user"
   grep -qx 'OnUnitActiveSec=6h' "$units/dots-sync.timer"
   grep -qx 'ExecStart=%h/.local/bin/dots sync --check --notify' "$units/dots-sync.service"
+  # Without it systemd stops the terminal "Sync now" opened as soon as sync.sh ends
+  grep -qx 'KillMode=process' "$units/dots-sync.service"
   if command -v systemd-analyze >/dev/null; then
     run systemd-analyze --user verify "$units/dots-sync.timer"
     [[ "$output" != *'Unknown'* ]]

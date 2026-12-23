@@ -48,8 +48,8 @@ function Resolve-DotfilesRepo([string]$Value) {
     if ($Value -match '^(https?|ssh|file)://' -or
         $Value -match '^git@' -or
         [System.IO.Path]::IsPathRooted($Value) -or
-        $Value.StartsWith('.\\') -or
-        $Value.StartsWith('..\\') -or
+        $Value.StartsWith('.\') -or
+        $Value.StartsWith('..\') -or
         $Value.StartsWith('./') -or
         $Value.StartsWith('../')) {
         return $Value

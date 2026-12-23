@@ -40,10 +40,10 @@ confirm() {
 
   if [[ "$default" == 'yes' ]]; then
     read -r -p "$prompt [Y/n] " answer
-    [[ -z "$answer" || "$answer" =~ ^[Yy]$ ]]
+    [[ -z "$answer" || "$answer" =~ ^[Yy]([Ee][Ss])?$ ]]
   else
     read -r -p "$prompt [y/N] " answer
-    [[ "$answer" =~ ^[Yy]$ ]]
+    [[ "$answer" =~ ^[Yy]([Ee][Ss])?$ ]]
   fi
 }
 
@@ -145,13 +145,13 @@ detect_platform() {
   fi
 }
 
-# Print one package per line from a manifest list (arch, apt, brew, brewCask,
-# winget, scoop, nerdFonts) in home/.chezmoidata/packages.yaml.
 # The firmware's manufacturer ("ASUSTeK COMPUTER INC."); empty when unknown
 machine_vendor() {
   cat /sys/class/dmi/id/sys_vendor 2>/dev/null || true
 }
 
+# Print one package per line from a manifest list (arch, apt, brew, brewCask,
+# winget, scoop, nerdFonts) in home/.chezmoidata/packages.yaml.
 manifest_list() {
   local list="$1" root output vendor
 

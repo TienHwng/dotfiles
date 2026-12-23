@@ -252,6 +252,20 @@ Describe 'Windows step scripts in a dry run' {
 }
 
 Describe 'bootstrap.ps1 downloaded on its own' {
+    It 'keeps a relative Windows path as the repository' {
+        $ast = [System.Management.Automation.Language.Parser]::ParseFile(
+            (Join-Path $WindowsScripts 'bootstrap.ps1'), [ref]$null, [ref]$null)
+        $function = $ast.Find({
+                param($node)
+                $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Resolve-DotfilesRepo'
+            }, $true)
+        . ([scriptblock]::Create($function.Extent.Text))
+
+        Resolve-DotfilesRepo '.\mirror' | Should -Be '.\mirror'
+        Resolve-DotfilesRepo '..\mirror' | Should -Be '..\mirror'
+        Resolve-DotfilesRepo 'TienHwng/dotfiles' | Should -Be 'https://github.com/TienHwng/dotfiles.git'
+    }
+
     It 'runs without the repository library until the clone' {
         if (-not $HasChezmoi) {
             Set-ItResult -Skipped -Because 'chezmoi is not installed'

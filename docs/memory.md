@@ -11,7 +11,7 @@ the date when it matters. Remove what stops being true. Do not store secrets or 
 identity beyond what is already public in the repository. Current next steps belong in
 [handoff.md](handoff.md) and [roadmap.md](roadmap.md), not here.
 
-Last updated: 2026-12-10 (terminal start-up, dots bench, Windows Terminal look).
+Last updated: 2026-12-23 (repository review: failing steps, capture, Sync now).
 
 ---
 
@@ -337,6 +337,18 @@ General:
 
 Bash and tools:
 
+- **`cmd || ...` turns `set -e` off inside `cmd`, functions included (2026-12-23).**
+  `run_steps ... || return 0` made `dots bootstrap` go on after a failed step, print "Bootstrap
+  complete" and exit 0; `git-config` even wrote a `~/.gitconfig` with no name. `run_steps` now
+  calls `step_failed` (die) itself, and commands in `run_step` that must stop it need `|| return`.
+- **Tab-separated records lose values that hold a tab (2026-12-23).** KDE shortcuts with two keys
+  are `Alt+F4<TAB>Meta+Q,...`: `dots capture` wrote only `Alt+F4` back into `kde.yaml`. The
+  payload now carries `TAB_MARK` instead, and YAML gets `\t`.
+- `git status --porcelain` quotes names with spaces or accents; use `-z` (Bash) or
+  `ConvertFrom-GitPath` (PowerShell, where the console code page garbles raw UTF-8).
+- A `Type=oneshot` systemd service kills what it started when it ends, a terminal opened with `&`
+  and `disown` too: `dots-sync.service` sets `KillMode=process` for the *Sync now* terminal
+  (2026-12-23, from systemd's documented behaviour; not yet clicked on CachyOS).
 - `awk -v` expands backslashes; pass values through `ENVIRON` when they may contain them.
 - `printf '- ...'` takes the format for an option: use `printf -- '- ...'`.
 - `scripts/unix/lib/common.sh` is Bash; source it from `bash`, not from the owner's zsh.

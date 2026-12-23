@@ -42,6 +42,25 @@ function Get-InstalledScoopApp {
     return @(Get-ChildItem -LiteralPath $apps -Directory | Where-Object Name -NE 'scoop' | ForEach-Object Name)
 }
 
+# The name packages.yaml takes for an installed Scoop app: "bucket/app", so a fresh machine adds
+# the bucket first, or just the app from the main bucket
+function Get-ScoopManifestName([string]$App) {
+    $current = Join-Path (Get-ScoopRoot) "apps\$App\current"
+    # Scoop writes scoop-install.json; older versions wrote install.json
+    foreach ($file in @('scoop-install.json', 'install.json')) {
+        $path = Join-Path $current $file
+        if (-not (Test-Path -LiteralPath $path)) {
+            continue
+        }
+        $info = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
+        if ($info.PSObject.Properties['bucket'] -and $info.bucket -and $info.bucket -ne 'main') {
+            return "$($info.bucket)/$App"
+        }
+        break
+    }
+    return $App
+}
+
 # Names the manifest lists per manager; Scoop entries without their bucket, fonts as <font>-NF
 function Get-ManifestName([string]$Manager) {
     if ($Manager -eq 'winget') {
@@ -70,6 +89,11 @@ function Get-MissingPackage {
     foreach ($manager in @('winget', 'scoop')) {
         $installed = if ($manager -eq 'winget') { Get-InstalledWingetId } else { Get-InstalledScoopApp }
         foreach ($name in Get-ManifestName $manager) {
+            # A Nerd Font installed by hand counts, as in install-fonts.ps1
+            if ($manager -eq 'scoop' -and $name -like '*-NF' -and
+                (Test-NerdFontRegistered ($name -replace '-NF$', ''))) {
+                continue
+            }
             if ($installed -notcontains $name) {
                 $missing.Add([pscustomobject]@{ Manager = $manager; Name = $name })
             }
@@ -84,6 +108,9 @@ function Add-ManifestPackage([string]$Manager, [string[]]$Name) {
     $start = $lines.FindIndex({ param($line) $line -match "^  ${Manager}:" })
     if ($start -lt 0) {
         Stop-Tool "No '${Manager}:' list in packages.yaml"
+    }
+    if ($Manager -eq 'scoop') {
+        $Name = @($Name | ForEach-Object { Get-ScoopManifestName $_ })
     }
     $items = @($Name | ForEach-Object { "    - $_" })
     if ($lines[$start] -match '\[\]\s*$') {

@@ -34,6 +34,10 @@ doctor:
     chezmoi doctor
     chezmoi verify
 
+syntax:
+    find scripts/unix tests -type f -name '*.sh' -print0 | xargs -0 -n1 bash -n
+    bash -n scripts/unix/dots
+
 test:
     bats tests
 
@@ -57,4 +61,4 @@ secrets:
 hooks:
     git config core.hooksPath .githooks
 
-validate: lint test templates secrets
+validate: syntax lint test templates secrets

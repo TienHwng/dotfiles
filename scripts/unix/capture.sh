@@ -41,6 +41,9 @@ ROOT_DIR="$(repo_root)"
 KDE_YAML="$ROOT_DIR/home/.chezmoidata/kde.yaml"
 PACKAGES_YAML="$ROOT_DIR/home/.chezmoidata/packages.yaml"
 SEP=$'\x1f'
+# Stands for a tab inside a value: tabs separate the fields of an item, and a shortcut with two
+# keys holds one ("Alt+F4<TAB>Meta+Q,...")
+TAB_MARK=$'\x1e'
 
 # One item per line: kind<TAB>payload<TAB>label
 items=()
@@ -56,12 +59,16 @@ repo_git() {
 
 collect_repo_files() {
   local line path
-  while IFS= read -r line; do
+  # -z: without it Git quotes names with spaces or accents, and git add finds no such file
+  while IFS= read -r -d '' line; do
     [[ -n "$line" ]] || continue
     path="${line:3}"
-    path="${path##* -> }"
     items+=("file"$'\t'"$path"$'\t'"file      ${line:0:2} $path")
-  done < <(repo_git status --porcelain=v1 --untracked-files=all)
+    # A rename or copy is followed by the old name
+    if [[ "${line:0:2}" == *[RC]* ]]; then
+      IFS= read -r -d '' _ || true
+    fi
+  done < <(repo_git status --porcelain=v1 -z --untracked-files=all)
 }
 
 # Targets edited by hand since chezmoi wrote them (first status column)
@@ -94,7 +101,7 @@ collect_kde_keys() {
     done
     current="$(kreadconfig6 --file "$file" "${group_args[@]}" --key "$key")"
     [[ -n "$current" && "$current" != "$value" ]] || continue
-    items+=("kde"$'\t'"$file$SEP$groups$SEP$key$SEP$current"$'\t'"kde       $file [${groups//$SEP/][}] $key: $value -> $current")
+    items+=("kde"$'\t'"$file$SEP$groups$SEP$key$SEP${current//$'\t'/$TAB_MARK}"$'\t'"kde       $file [${groups//$SEP/][}] $key: ${value//$'\t'/ | } -> ${current//$'\t'/ | }")
   done < <(chezmoi --source "$ROOT_DIR" execute-template <"$ROOT_DIR/scripts/kde-settings.tmpl")
 }
 
@@ -187,8 +194,7 @@ pick_lines() {
 set_kde_value() {
   local file="$1" groups="$2" key="$3" value="$4" host
   host="$(chezmoi --source "$ROOT_DIR/home" execute-template '{{ .chezmoi.hostname }}')"
-  value="${value//\\/\\\\}"
-  value="\"${value//\"/\\\"}\""
+  value="$(yaml_quoted "$value")"
 
   # ENVIRON, not -v: awk would turn the backslashes of the quoted value into escapes
   F="$file" G="$groups" K="$key" V="$value" HOST="$host" SEP="$SEP" awk '
@@ -284,14 +290,20 @@ uninstall_packages() {
   esac
 }
 
+# A double-quoted YAML scalar, tabs written as \t like the entries in kde.yaml
+yaml_quoted() {
+  local text="${1//\\/\\\\}"
+  text="${text//\"/\\\"}"
+  printf '"%s"' "${text//$'\t'/\\t}"
+}
+
 # A YAML flow scalar: plain when safe, else double-quoted
 yaml_scalar() {
   local text="$1"
   if [[ "$text" =~ ^[A-Za-z_][A-Za-z0-9_.+\ -]*$ && "$text" != *' ' ]]; then
     printf '%s' "$text"
   else
-    text="${text//\\/\\\\}"
-    printf '"%s"' "${text//\"/\\\"}"
+    yaml_quoted "$text"
   fi
 }
 
@@ -303,9 +315,8 @@ kde_entry() {
   for group in "${list[@]}"; do
     joined+="${joined:+, }$(yaml_scalar "$group")"
   done
-  value="${value//\\/\\\\}"
-  printf -- '- { file: %s, group: [%s], key: %s, value: "%s" }' \
-    "$file" "$joined" "$(yaml_scalar "$key")" "${value//\"/\\\"}"
+  printf -- '- { file: %s, group: [%s], key: %s, value: %s }' \
+    "$file" "$joined" "$(yaml_scalar "$key")" "$(yaml_quoted "$value")"
 }
 
 # Appends an entry line to kde.settings (HOST empty) or to kde.machines.HOST.settings,
@@ -400,7 +411,7 @@ discover_kde() {
     # kreadconfig6 decodes KConfig escapes that the raw file keeps
     value="$(kreadconfig6 --file "$file" "${group_args[@]}" --key "$key")"
     old="$(awk -F'\t' -v f="$file" -v g="$groups" -v k="$key" '$1 == f && $2 == g && $3 == k { print $4; exit }' "$before")"
-    label="$file [${groups//$SEP/][}] $key: ${old:-<unset>} -> $value"
+    label="$file [${groups//$SEP/][}] $key: ${old:-<unset>} -> ${value//$'\t'/ | }"
     labels+=("$label")
     entries+=("$label"$'\t'"$(kde_entry "$file" "$groups" "$key" "$value")")
   done
@@ -463,7 +474,7 @@ capture_item() {
       set_kde_value "${parts[0]}" "$(
         IFS="$SEP"
         printf '%s' "${parts[*]:1:${#parts[@]}-3}"
-      )" "${parts[-2]}" "${parts[-1]}"
+      )" "${parts[-2]}" "${parts[-1]//$TAB_MARK/$'\t'}"
       repo_git add -- "$KDE_YAML"
       ;;
     packages)

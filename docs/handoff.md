@@ -6,7 +6,7 @@ nothing is shared between the two OSes except this GitHub repository. Read this 
 then [memory.md](memory.md) (also loaded through [../CLAUDE.md](../CLAUDE.md)),
 [README.md](README.md), and the parts of [design.md](design.md) you touch. The owner should not have to explain anything again.
 
-Last updated: 2026-11-03 (step names and descriptions).
+Last updated: 2026-12-23 (state of the Windows laptop, checked read-only).
 
 ---
 
@@ -19,18 +19,19 @@ analyzer commands in section 5 before pushing, then check the CI run (`gh run li
 
 ## 2. Where things stand
 
-Every roadmap phase P0–P7 is written and tested in CI. What has run for real:
+Every roadmap phase P0–P7 is written and tested in CI. What has run for real (Windows column
+checked 2026-12-23 with `dots status` and the dry runs of the steps):
 
 | Area | CachyOS | Windows |
 |---|---|---|
-| Bootstrap, packages, dotfiles (P1–P3) | Daily use | **Never run** |
-| Wallpaper (P4) | Done | Not run |
-| KDE keys / HKCU registry (P5a/P5b) | Done | Not run |
-| `dots system-settings` (P5b/P5c/P6) | Done 2026-10-29: 8 theme packages, pacman drop-in, broken `IgnorePkg` line gone, rescue GRUB entry removed, GRUB/Plymouth/SDDM fine after reboot | Not run (UTC clock, Fast Startup off, OpenSSH agent off, NVIDIA App) |
-| Sync timer / task (P7a) | Timer enabled | Not registered |
+| Bootstrap, packages, dotfiles (P1–P3) | Daily use | Daily use: apps, fonts, profile and dotfiles in place. Never run on a fresh install |
+| Wallpaper (P4) | Done | Not run (`Pictures\wallpapers` does not exist) |
+| KDE keys / HKCU registry (P5a/P5b) | Done | Explorer values match; `AppsUseLightTheme` is still 1 (light apps) |
+| `dots system-settings` (P5b/P5c/P6) | Done 2026-10-29: 8 theme packages, pacman drop-in, broken `IgnorePkg` line gone, rescue GRUB entry removed, GRUB/Plymouth/SDDM fine after reboot | Nothing left to change: UTC clock, Fast Startup off, OpenSSH agent off, NVIDIA App 11.0.9.603 |
+| Sync timer / task (P7a) | Timer enabled | Not registered (run `dots auto-check`) |
 | Capture (P7b) | Dry-run only | Not run |
 | Kuro splash | Moved to `kde/plasma/look-and-feel/a2n.kuro`, copied as real files by the desktop-settings step (Plasma refused the chezmoi symlinks, so the theme had vanished) | Not applicable |
-| Bitwarden SSH agent (PoC-3) | Not installed yet | Not installed yet |
+| Bitwarden SSH agent (PoC-3) | Not installed yet | Desktop app and `bw` installed; the agent not checked |
 
 The authoritative list of open items is the "Deferred owner tasks" table in
 [roadmap.md](roadmap.md). The Windows part of it is section 3 below.
@@ -58,8 +59,9 @@ First Windows session (2026-10-29), read-only checks before any `dots` step ran:
 ## 3. What to do on Windows, in order
 
 The owner starts from the README quick start in **Windows PowerShell 5.1** (downloads
-`bootstrap.ps1`, which installs Git, chezmoi, gum, jq and PowerShell 7, clones this
-repository to `%USERPROFILE%\.local\share\chezmoi`, and hands over to `dots.ps1 bootstrap`).
+`bootstrap.ps1`, which installs chezmoi and clones this
+repository to `%USERPROFILE%\.local\share\chezmoi`, and hands over to `dots.ps1 bootstrap`, whose `apps` step
+installs Git, gum, jq and PowerShell 7).
 Then they open Claude Code in that folder. From there:
 
 1. **Check the clone.** `git -C $env:USERPROFILE\.local\share\chezmoi status -sb` should be

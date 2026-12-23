@@ -764,9 +764,9 @@ chezmoi() {
         return 2
       fi
 
-      # Only add entries; do not run a full dotfiles apply
+      # Only these entries; do not run a full dotfiles apply
       command chezmoi add "$@" &&
-      command chezmoi apply
+      command chezmoi apply "$@"
       ;;
 
     unlink)

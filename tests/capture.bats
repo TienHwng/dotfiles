@@ -61,6 +61,18 @@ capture() {
   [ "$(git -C "$work" status --porcelain)" = '?? docs/added.md' ]
 }
 
+@test "capture commits a file whose name has spaces or accents" {
+  printf 'x\n' >"$work/docs/ghi chú mới.md"
+  printf '1\n\ny\n' >"$answers"
+
+  capture
+
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'file      ?? docs/ghi chú mới.md'* ]]
+  [ -z "$(git -C "$work" status --porcelain)" ]
+  [ "$(git -C "$upstream" -c core.quotePath=false show --name-only --format= main)" = 'docs/ghi chú mới.md' ]
+}
+
 @test "capture answered no unstages everything and pushes nothing" {
   printf 'new\n' >"$work/docs/note.md"
   printf '1\nmy message\nn\n' >"$answers"
@@ -117,6 +129,36 @@ EOF
   grep -qxF '        - { file: kcminputrc, group: [Mouse], key: X, value: "9" }' "$yaml"
   grep -qxF '    - { file: kcminputrc, group: [Mouse], key: X, value: "1" }' "$yaml"
   grep -qxF '        - { file: kcminputrc, group: [Mouse], key: X, value: "3" }' "$yaml"
+}
+
+@test "a captured KDE shortcut with two keys keeps both and its description" {
+  yaml="$BATS_TEST_TMPDIR/kde.yaml"
+  printf 'kde:\n  settings:\n    - { file: kglobalshortcutsrc, group: [kwin], key: Window Close, value: "Alt+F4\\tMeta+Q,Alt+F4,Close Window" }\n' >"$yaml"
+  # kreadconfig6 prints the running value; chezmoi renders the one line kde.yaml holds
+  cat >"$mock_bin/kreadconfig6" <<'MOCK'
+#!/usr/bin/env bash
+printf 'Alt+F4\tMeta+W,Alt+F4,Close Window\n'
+MOCK
+  cat >"$mock_bin/chezmoi" <<'MOCK'
+#!/usr/bin/env bash
+[[ "$*" == *chezmoi.hostname* ]] && { echo HwngPC; exit 0; }
+printf 'kglobalshortcutsrc\tkwin\tWindow Close\tAlt+F4\tMeta+Q,Alt+F4,Close Window\n'
+MOCK
+  chmod +x "$mock_bin/kreadconfig6" "$mock_bin/chezmoi"
+
+  run env PATH="$mock_bin:$PATH" bash -c '
+    source "$1/scripts/unix/capture.sh"
+    KDE_YAML="$2"
+    repo_git() { :; }
+    collect_kde_keys
+    IFS="$(printf "\t")" read -r kind payload label <<<"${items[0]}"
+    printf "%s\n" "$label"
+    capture_item "$kind" "$payload"
+  ' _ "$PROJECT_ROOT" "$yaml"
+
+  [ "$status" -eq 0 ]
+  [ "$output" = 'kde       kglobalshortcutsrc [kwin] Window Close: Alt+F4 | Meta+Q,Alt+F4,Close Window -> Alt+F4 | Meta+W,Alt+F4,Close Window' ]
+  grep -qxF '    - { file: kglobalshortcutsrc, group: [kwin], key: Window Close, value: "Alt+F4\tMeta+W,Alt+F4,Close Window" }' "$yaml"
 }
 
 @test "captured packages are appended to the platform list" {

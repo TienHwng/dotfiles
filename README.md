@@ -61,7 +61,7 @@ PowerShell 7 is already installed, `pwsh -NoProfile -ExecutionPolicy Bypass -Fil
 the same. The apps step installs PowerShell 7, and the shell-setup step points its profile at
 the shared `~/.config/powershell/profile.ps1`; use PowerShell 7 from then on.
 
-The bootstrap installs `chezmoi` (plus `git`, `gum`, and `jq` on CachyOS), clones this
+The bootstrap installs `chezmoi` (plus `git`, `curl` and `unzip` on Linux when missing), clones this
 repository into the chezmoi source directory, and starts `dots bootstrap`. Each step shows a preview
 and asks before running; you can skip any step. At the end it prints the manual checklist
 (sign in to Bitwarden and to apps with their own sync).
@@ -87,11 +87,13 @@ The full guide, with everyday jobs, every option and troubleshooting, is
 | `dots status` | Behind/ahead, drift count, sync timer state |
 | `dots <step>` | Run one bootstrap step on its own, e.g. `dots desktop-settings` (also repairs the Kuro splash); steps: `apps`, `git-config`, `github-login`, `fonts`, `shell-setup`, `dotfiles`, `desktop-settings`, `wallpaper`, `auto-check`, `system-settings`. Each says what it will do to the computer before its preview |
 | `dots doctor` | Health checks |
+| `dots theme [<flavor>]` | Show or switch the Catppuccin flavor of every terminal app, on both machines |
+| `dots bench` | Time how long the terminal takes to start, compared with the last run |
 | `dots update` | Upgrade installed packages and fonts |
 | `dots backup` | Tarball of the repository plus the local, untracked chezmoi configs |
 | `dots cleanup` | Clear package-manager and chezmoi caches |
 
-`bootstrap`, `apps`, `sync`, `status`, `capture`, `doctor`, `update`, `backup`, and `cleanup` work
+`bootstrap`, `apps`, `sync`, `status`, `capture`, `doctor`, `theme`, `bench`, `update`, `backup`, and `cleanup` work
 today on both OSes; `system-settings` previews as you, then applies with sudo (Linux) or in an
 administrator window (Windows). At login and every 6 hours a timer
 (Linux) or Scheduled Task (Windows) runs `dots sync --check --notify`: it only fetches, and
@@ -171,6 +173,7 @@ secrets from Bitwarden through chezmoi's `bitwarden*` functions; none does yet.
 ├── home/                 # user-level chezmoi source
 ├── root/                 # system-level chezmoi source (second instance, Linux)
 ├── kde/                  # Plasma packages (Kuro splash), installed by the desktop-settings step
+├── pkgbuilds/            # boot theme packages, built by dots system-settings on Arch and CachyOS
 ├── scripts/unix/         # Bash scripts and the dots CLI
 ├── scripts/windows/      # PowerShell scripts and dots.ps1 (Windows PowerShell 5.1 and 7)
 ├── tests/                # Bats, Pester (tests/windows), template validation

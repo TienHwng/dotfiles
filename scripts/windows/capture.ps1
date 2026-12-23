@@ -45,6 +45,34 @@ function Get-ChezmoiSourcePath([string]$Target) {
     return "$(& chezmoi --source (Join-Path (Get-RepoRoot) 'home') source-path $Target 2>$null)".Trim()
 }
 
+# The real path behind one git status prints. Git quotes names with spaces or accents
+# ("ghi ch\303\272.txt": UTF-8 bytes in octal), and git add finds no file by the quoted name.
+# Decoding it here also avoids the console's code page, which would garble raw UTF-8.
+function ConvertFrom-GitPath([string]$Path) {
+    if ($Path -notmatch '^"(.*)"$') {
+        return $Path
+    }
+    $text = $Matches[1]
+    $escapes = @{ 'a' = 7; 'b' = 8; 't' = 9; 'n' = 10; 'v' = 11; 'f' = 12; 'r' = 13 }
+    $bytes = [System.Collections.Generic.List[byte]]::new()
+    for ($i = 0; $i -lt $text.Length; $i++) {
+        if ($text[$i] -ne '\') {
+            $bytes.AddRange([byte[]][Text.Encoding]::UTF8.GetBytes([string]$text[$i]))
+            continue
+        }
+        $i++
+        if ($text.Substring($i) -match '^[0-3][0-7]{2}') {
+            $bytes.Add([Convert]::ToByte($Matches[0], 8))
+            $i += 2
+        } elseif ($escapes.ContainsKey([string]$text[$i])) {
+            $bytes.Add([byte]$escapes[[string]$text[$i]])
+        } else {
+            $bytes.Add([byte]$text[$i])
+        }
+    }
+    return [Text.Encoding]::UTF8.GetString($bytes.ToArray())
+}
+
 function New-CaptureItem([string]$Kind, $Payload, [string]$Label) {
     return [pscustomobject]@{ Kind = $Kind; Payload = $Payload; Label = $Label }
 }
@@ -56,7 +84,7 @@ function Get-CaptureItem {
         if ("$line".Length -lt 4) {
             continue
         }
-        $path = ("$line".Substring(3) -split ' -> ')[-1]
+        $path = ConvertFrom-GitPath (("$line".Substring(3) -split ' -> ')[-1])
         $items.Add((New-CaptureItem 'file' $path ("file      {0} {1}" -f "$line".Substring(0, 2), $path)))
     }
 

@@ -193,4 +193,14 @@ EOF
   [[ "$output" == *'install Nerd Font JetBrainsMono'* ]]
   [[ "$output" == *'Meslo is already installed (system font)'* ]]
   [[ "$output" != *'install Nerd Font Meslo'* ]]
+
+  # --force (dots update) leaves the package's font alone, and reinstalls only our own copy
+  run env PATH="$mock_bin:$PATH" "$PROJECT_ROOT/scripts/unix/install-fonts.sh" --force --dry-run
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'Meslo is already installed (system font)'* ]]
+
+  mkdir -p "$XDG_DATA_HOME/fonts/NerdFonts/Meslo"
+  run env PATH="$mock_bin:$PATH" "$PROJECT_ROOT/scripts/unix/install-fonts.sh" --force --dry-run
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'install Nerd Font Meslo'* ]]
 }
