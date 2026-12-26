@@ -11,7 +11,7 @@ the date when it matters. Remove what stops being true. Do not store secrets or 
 identity beyond what is already public in the repository. Current next steps belong in
 [handoff.md](handoff.md) and [roadmap.md](roadmap.md), not here.
 
-Last updated: 2026-12-23 (repository review: failing steps, capture, Sync now).
+Last updated: 2026-12-26 (old Windows backup: tnka logo, parked tiling configs).
 
 ---
 
@@ -194,6 +194,12 @@ Each of these cost the owner a round trip:
   running panel and rebuilds it (remove, then build) after asking; `dots capture` writes the
   running one back. The second screen has no panel, by choice. The whole
   `plasma-org.kde.plasma.desktop-appletsrc` stays ignored.
+- **Old Windows backup (2026-12-26)**, `C:\.Backup\Working On\back up\User - Hung`, reviewed: the
+  fastfetch logo `tnka` came in next to the others (the owner wants more logos to choose from,
+  never one replacing another). komorebi, whkd and YASB: configs only, parked in the repository and
+  **not** in the manifest; the owner may install them one day and nothing may break then, so all
+  whkd keys are `Ctrl+Win+Alt` (their UniKey switches on Ctrl+Shift, Windows' input language on
+  Alt+Shift). The rest of that folder (wezterm, cava, jgit, cagent) is obsolete.
 - **Identity:** Git over HTTPS through `gh`, no commit signing. Bitwarden (bitwarden.com, US)
   serves SSH keys through its SSH agent; no secret templates yet. Testing the agent (PoC-3) is
   deferred by the owner.

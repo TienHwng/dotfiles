@@ -43,5 +43,10 @@ AppData
 Documents/PowerShell
 .config/powershell
 .config/wezterm
+.config/whkdrc
+.config/yasb
 .wslconfig
+applications.json
+komorebi.bar.json
+komorebi.json
 {{- end }}

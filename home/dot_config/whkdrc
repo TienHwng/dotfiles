@@ -1,0 +1,83 @@
+# Keys for komorebi (tiling windows on Windows), read by whkd. Neither is installed by dots: this
+# file only waits for them, see docs/usage.md ("Tiling windows on Windows").
+#
+# whkd takes its keys away from every program, so all of them are Ctrl+Win+Alt+<key>, which
+# nothing else here uses:
+#   Alt+j/k moves lines in Neovim, Alt+arrows in VS Code and browsers;
+#   Ctrl+Alt+1..3 are headings in Word, Ctrl+Alt+letters are taken in Word and VS Code;
+#   Ctrl+Shift switches UniKey, Alt+Shift the Windows input language: so never Shift.
+# PowerToys' Mouse Without Borders (off) also defaults to Ctrl+Win+Alt+E, L and R.
+.shell powershell
+
+# Turn every key below off and on again
+.pause ctrl + win + alt + z
+
+# Restart whkd (after editing this file), reload komorebi.json, show the keys
+ctrl + win + alt + o          : taskkill /f /im whkd.exe; Start-Process whkd -WindowStyle hidden
+ctrl + win + alt + c          : komorebic reload-configuration
+ctrl + win + alt + oem_2      : komorebic toggle-shortcuts # oem_2 is /
+
+ctrl + win + alt + q          : komorebic close
+ctrl + win + alt + m          : komorebic minimize
+
+# Focus windows
+ctrl + win + alt + h          : komorebic focus left
+ctrl + win + alt + j          : komorebic focus down
+ctrl + win + alt + k          : komorebic focus up
+ctrl + win + alt + l          : komorebic focus right
+ctrl + win + alt + oem_comma  : komorebic cycle-focus previous
+ctrl + win + alt + oem_period : komorebic cycle-focus next
+
+# Move windows
+ctrl + win + alt + left       : komorebic move left
+ctrl + win + alt + down       : komorebic move down
+ctrl + win + alt + up         : komorebic move up
+ctrl + win + alt + right      : komorebic move right
+ctrl + win + alt + return     : komorebic promote
+
+# Stack windows
+ctrl + win + alt + a          : komorebic stack left
+ctrl + win + alt + s          : komorebic stack down
+ctrl + win + alt + w          : komorebic stack up
+ctrl + win + alt + d          : komorebic stack right
+ctrl + win + alt + oem_1      : komorebic unstack # oem_1 is ;
+ctrl + win + alt + oem_4      : komorebic cycle-stack previous # oem_4 is [
+ctrl + win + alt + oem_6      : komorebic cycle-stack next # oem_6 is ]
+
+# Resize: = and - for the width, Home and End for the height
+ctrl + win + alt + oem_plus   : komorebic resize-axis horizontal increase
+ctrl + win + alt + oem_minus  : komorebic resize-axis horizontal decrease
+ctrl + win + alt + home       : komorebic resize-axis vertical increase
+ctrl + win + alt + end        : komorebic resize-axis vertical decrease
+
+# Manipulate windows
+ctrl + win + alt + t          : komorebic toggle-float
+ctrl + win + alt + f          : komorebic toggle-monocle
+
+# Window manager options
+ctrl + win + alt + g          : komorebic retile
+ctrl + win + alt + p          : komorebic toggle-pause
+
+# Layouts
+ctrl + win + alt + x          : komorebic flip-layout horizontal
+ctrl + win + alt + y          : komorebic flip-layout vertical
+
+# Workspaces
+ctrl + win + alt + 1          : komorebic focus-workspace 0
+ctrl + win + alt + 2          : komorebic focus-workspace 1
+ctrl + win + alt + 3          : komorebic focus-workspace 2
+ctrl + win + alt + 4          : komorebic focus-workspace 3
+ctrl + win + alt + 5          : komorebic focus-workspace 4
+ctrl + win + alt + 6          : komorebic focus-workspace 5
+ctrl + win + alt + 7          : komorebic focus-workspace 6
+ctrl + win + alt + 8          : komorebic focus-workspace 7
+
+# Move windows across workspaces
+ctrl + win + alt + f1         : komorebic move-to-workspace 0
+ctrl + win + alt + f2         : komorebic move-to-workspace 1
+ctrl + win + alt + f3         : komorebic move-to-workspace 2
+ctrl + win + alt + f4         : komorebic move-to-workspace 3
+ctrl + win + alt + f5         : komorebic move-to-workspace 4
+ctrl + win + alt + f6         : komorebic move-to-workspace 5
+ctrl + win + alt + f7         : komorebic move-to-workspace 6
+ctrl + win + alt + f8         : komorebic move-to-workspace 7

@@ -258,8 +258,8 @@ a key changes.
 Windows runs the same chain as Linux, with WezTerm in kitty's place: WezTerm starts psmux (tmux
 for Windows) with your `tmux.conf`, psmux opens pwsh, and fastfetch shows in the first pane.
 `$env:DOTS_NO_TMUX = '1'` before `wezterm start` gives a plain pwsh. Inside psmux its logo is ASCII art, since Windows cannot pass a real picture
-through psmux yet: pick it with `$env:DOTS_FASTFETCH_LOGO` (`kuro`, `night` or `hwng`, the files in
-`~/.config/fastfetch/logo/ascii`; set it in `$PROFILE` to keep it). So the tmux keys, bar and `Ctrl+h/j/k/l` between Neovim and panes are the same as
+through psmux yet: pick it with `DOTS_FASTFETCH_LOGO` (`kuro`, the default, `night`, `hwng` or `tnka`: the files in
+`~/.config/fastfetch/logo/ascii`; see below). So the tmux keys, bar and `Ctrl+h/j/k/l` between Neovim and panes are the same as
 on Linux (prefix `Ctrl+A`). WezTerm itself only has kitty's keys:
 
 | Keys | Does |
@@ -277,6 +277,45 @@ on Linux (prefix `Ctrl+A`). WezTerm itself only has kitty's keys:
 `$env:DOTS_NO_TMUX = 1` before starting WezTerm (or in a WezTerm `set_environment_variables`)
 gives a plain pwsh without psmux.
 
+To look at a fastfetch logo, then keep it (close every WezTerm window and open it again; `$null`
+in place of the name goes back to `kuro`):
+
+```powershell
+$env:DOTS_FASTFETCH_LOGO = 'tnka'; $env:DOTS_FASTFETCH = '1'; pwsh -NoLogo
+```
+
+```powershell
+[Environment]::SetEnvironmentVariable('DOTS_FASTFETCH_LOGO', 'tnka', 'User')
+```
+
+### Tiling windows on Windows (komorebi, whkd, YASB)
+
+`dots` does **not** install these three; it only keeps their configs ready, so installing them
+one day starts with safe settings: `~/komorebi.json`, `~/komorebi.bar.json`, `~/.config/whkdrc`
+and `~/.config/yasb/`. Without the programs the files do nothing. To try them:
+
+```powershell
+winget install LGUG2Z.komorebi LGUG2Z.whkd AmN.yasb
+```
+
+```powershell
+komorebic fetch-app-specific-configuration
+```
+
+```powershell
+komorebic start --whkd
+```
+
+- The second command downloads komorebi's rules for programs that tile badly into
+  `~/applications.json` (`dots` puts an empty one there so that komorebi starts at all, and never
+  overwrites it). Do not run `komorebic quickstart`; if you do, answer `N` to every "overwrite".
+- Every key is `Ctrl+Win+Alt` and one more: `h` `j` `k` `l` focus, arrows move the window, `1`..`8`
+  workspace, `F1`..`F8` send the window there, `q` close, `t` float, `f` one window alone, `z` all
+  keys off and on. The rest is in `~/.config/whkdrc`.
+- To stop: `komorebic stop --whkd`. If windows stay hidden after a crash: `komorebic restore-windows`.
+- FancyZones (PowerToys) also arranges windows; turn it off while komorebi runs.
+- komorebi and whkd are free for personal use only.
+
 ---
 
 ## 6. Environment variables
@@ -291,6 +330,7 @@ gives a plain pwsh without psmux.
 | `DOTFILES_OS_ID` | Override the distribution ID from `/etc/os-release` (`cachyos` adds the CachyOS-only packages). |
 | `DOTFILES_BACKUP_DIR` | Default destination of `dots backup`. |
 | `TERMINAL` | Terminal the *Sync now* button opens on Linux (default kitty, then konsole). |
+| `DOTS_FASTFETCH_LOGO` | ASCII logo of fastfetch on Windows: `kuro` (default), `night`, `hwng`, `tnka`. |
 | `DOTS_NO_TMUX=1` | kitty (zsh) or WezTerm (pwsh) opens a plain shell instead of tmux / psmux. |
 
 ---

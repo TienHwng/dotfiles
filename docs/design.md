@@ -298,8 +298,8 @@ Rules:
   (`warm-pool-size 1`) instead of three, since each spare loads the profile while the first pane
   does. Startup measured 2026-12-10, a cold psmux session to the prompt: 8.0 s before, 3.4 s after.
   fastfetch then runs in the session's first pane (`DOTS_FASTFETCH`, cleared from the
-  session) with an ASCII art logo (`~/.config/fastfetch/logo/ascii/<name>.txt`, `DOTS_FASTFETCH_LOGO`,
-  default `kuro`, coloured Catppuccin Mocha by the profile), since the console host under every pane
+  session) with an ASCII art logo (`~/.config/fastfetch/logo/ascii/<name>.txt`, `DOTS_FASTFETCH_LOGO`:
+  `kuro` by default, `night`, `hwng`, `tnka`, coloured Catppuccin Mocha by the profile), since the console host under every pane
   drops image escapes and psmux 3.4.0 draws no sixel, and in any window outside psmux. fastfetch
   runs once: the number of lines it prints, needed to centre the logo, is cached in
   `%LOCALAPPDATA%\dots\fastfetch-lines.txt` and counted again only when `config.jsonc` or
@@ -309,6 +309,13 @@ Rules:
   `Microsoft.PowerShell_profile.ps1` on 2026-10-29; the shell-setup step still warns while that file
   exists).
 - Windows-only app configs, when one is managed, live under `home/AppData/…`.
+- komorebi, whkd and YASB (tiling on Windows) have managed configs but are **not** in the package
+  manifest: `home/komorebi.json`, `home/komorebi.bar.json`, `home/dot_config/whkdrc`,
+  `home/dot_config/yasb/`, and `home/create_applications.json` (an empty rules file, since komorebi
+  0.1.41 exits when the one it names is missing; `create_` never overwrites the downloaded one).
+  Every whkd key is `Ctrl+Win+Alt+<key>`, because whkd takes a key away from every program;
+  `tests/windows/Tiling.Tests.ps1` keeps it so. Their colours do not follow `dots theme`.
+  `[Implemented]` (configs only; never run with the programs)
 - Apps with their own sync are not configured here. `dots bootstrap` ends by printing
   "sign in to sync" reminders for them.
 - zsh plugins: `.zshrc` enables `zsh-autosuggestions` and `zsh-syntax-highlighting` through

@@ -23,6 +23,10 @@ managed_for_os() {
   [[ "$output" == *'.config/tmux/tmux.conf'* ]]
   [[ "$output" == *'.psmux.conf'* ]]
   [[ "$output" == *'.config/fastfetch/config.jsonc'* ]]
+  # Tiling configs, parked: the programs are not installed
+  [[ "$output" == *'.config/whkdrc'* ]]
+  [[ "$output" == *'.config/yasb/config.yaml'* ]]
+  [[ "$output" == *'komorebi.json'* ]]
   [[ "$output" == *'AppData/Local/Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState/settings.json'* ]]
 
   local linux_only
@@ -52,6 +56,10 @@ managed_for_os() {
   [[ "$output" != *'AppData'* ]]
   [[ "$output" == *'.config/tmux/tmux.conf'* ]]
   [[ "$output" != *'.config/wezterm'* ]]
+  [[ "$output" != *'komorebi'* ]]
+  [[ "$output" != *'applications.json'* ]]
+  [[ "$output" != *'.config/whkdrc'* ]]
+  [[ "$output" != *'.config/yasb'* ]]
 }
 
 @test "macOS gets zsh and kitty like Linux, but no Linux system files or Windows ones" {
@@ -69,6 +77,10 @@ managed_for_os() {
   [[ "$output" != *'.config/fontconfig'* ]]
   [[ "$output" != *'.config/powershell'* ]]
   [[ "$output" != *'AppData'* ]]
+  [[ "$output" != *'komorebi'* ]]
+  [[ "$output" != *'applications.json'* ]]
+  [[ "$output" != *'.config/whkdrc'* ]]
+  [[ "$output" != *'.config/yasb'* ]]
 }
 
 @test "Windows Terminal settings: the look is set per key and the owner's other keys stay" {

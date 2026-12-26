@@ -152,8 +152,8 @@ if (($env:WEZTERM_PANE -or $env:TMUX) -and $ExecutionContext.SessionState.Invoke
 # config.jsonc: the inbox console host under every psmux pane drops image escapes, other
 # terminals lack the kitty image protocol, and psmux 3.4.0 cannot draw sixel. psmux's main branch
 # can (sixel on, conpty-host auto); see docs/handoff.md. The art lives in
-# ~/.config/fastfetch/logo/ascii/<name>.txt, picked by DOTS_FASTFETCH_LOGO (default kuro); its
-# $1..$9 are the Catppuccin flavor's colours below.
+# ~/.config/fastfetch/logo/ascii/<name>.txt (kuro, night, hwng, tnka), picked by
+# DOTS_FASTFETCH_LOGO (default kuro); its $1..$9 are the Catppuccin flavor's colours below.
 # Returns @{ Args; Rows } for the ASCII logo, or nothing when the file is missing
 function Get-DotsAsciiLogo {
     $configDir = if ($env:XDG_CONFIG_HOME) { $env:XDG_CONFIG_HOME } else { Join-Path $HOME '.config' }
@@ -166,6 +166,13 @@ function Get-DotsAsciiLogo {
     $palette = @('{{ template "rgb" $c.mauve }}', '{{ template "rgb" $c.pink }}', '{{ template "rgb" $c.blue }}',
         '{{ template "rgb" $c.sapphire }}', '{{ template "rgb" $c.lavender }}', '{{ template "rgb" $c.peach }}',
         '{{ template "rgb" $c.yellow }}', '{{ template "rgb" $c.text }}', '{{ template "rgb" $c.overlay0 }}')
+    if ($name -eq 'tnka') {
+        # This one fades from top to bottom, two rows per colour:
+        # rosewater, flamingo, pink, peach, yellow, green, teal, sky, sapphire
+        $palette = @('{{ template "rgb" $c.rosewater }}', '{{ template "rgb" $c.flamingo }}', '{{ template "rgb" $c.pink }}',
+            '{{ template "rgb" $c.peach }}', '{{ template "rgb" $c.yellow }}', '{{ template "rgb" $c.green }}',
+            '{{ template "rgb" $c.teal }}', '{{ template "rgb" $c.sky }}', '{{ template "rgb" $c.sapphire }}')
+    }
     $logoArgs = @('--logo-type', 'file', '--logo', $file)
     for ($i = 0; $i -lt $palette.Count; $i++) {
         $logoArgs += @("--logo-color-$($i + 1)", "38;2;$($palette[$i])")
